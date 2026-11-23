@@ -1,4 +1,4 @@
-.PHONY: help sync check lint format types arch test coverage lock clean
+.PHONY: help sync check lint format types arch test coverage eval lock clean
 
 help:
 	@echo "Targets:"
@@ -37,6 +37,10 @@ test:
 
 coverage:
 	uv run pytest -m "not e2e and not docker and not voice" --cov=clinic_whatsapp_agent --cov-report=term-missing -q
+
+eval:
+	uv run clinic-wa eval --model fake --gate --out evals/reports/fake-latest.json
+	uv run clinic-wa eval --write-docs
 
 lock:
 	uv lock --check

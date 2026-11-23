@@ -15,6 +15,7 @@ from clinic_whatsapp_agent.adapters.cli.chat import chat_command
 from clinic_whatsapp_agent.adapters.cli.clock import clock_app
 from clinic_whatsapp_agent.adapters.cli.docs import docs_app
 from clinic_whatsapp_agent.adapters.cli.doctor import doctor
+from clinic_whatsapp_agent.adapters.cli.eval import eval_command
 from clinic_whatsapp_agent.adapters.cli.graph import graph_command
 from clinic_whatsapp_agent.adapters.cli.knowledge import knowledge_app
 from clinic_whatsapp_agent.adapters.cli.reminders import reminders_app
@@ -50,6 +51,7 @@ app.add_typer(clock_app, name="clock")
 app.add_typer(voice_app, name="voice")
 app.command("chat")(chat_command)
 app.command("doctor")(doctor)
+app.command("eval")(eval_command)
 app.command("graph")(graph_command)
 
 
