@@ -7,17 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-23
+
 ### Added
 
-- Initial project scaffold with `uv`, `ruff`, `mypy`, `pytest`, import-linter
-  architecture contracts and the `clinic-wa version` command.
-- CI skeleton for lint, cross-platform tests and security checks.
-- Spanish-first documentation shell and the first architecture decision records.
-- Complete Spanish architecture, policy, SDK, channels and packaging guides, the
-  ADR index and the S1–S84 traceability table.
-- Generated third-party notices with license and checksum inventory for Python,
-  UI, sidecar, models, fonts and media assets.
-- Project-native light/dark hero SVGs, the Spanish README and its English mirror
-  with the generated evaluation metrics, screenshots and demo GIF.
-- Documentation consistency tests for links, generated blocks, hero determinism
-  and spec traceability.
+- LangGraph patient assistant with persistent SQLite checkpoints, typed state,
+  tool calling, risk-based `interrupt()` approvals and resumable conversations.
+- Deterministic policy-as-code: P0–P4 data classification, identity verification
+  with lockout, sealed `AuthorizedCall`, input guardrails and an output filter
+  that blocks cross-patient and clinical data before it reaches any channel.
+- Repo-local hybrid RAG over the public knowledge base (FTS5 + sqlite-vec + RRF)
+  with a physically isolated operator index and idempotent ingestion.
+- WhatsApp simulator channel plus the optional unofficial `whatsapp-web.js` Node
+  sidecar with HMAC-signed localhost HTTP, dedupe, ordering and outbox retries.
+- Voice-note transcription, media/location handling and 24-hour appointment
+  reminders with deterministic quick replies.
+- FastAPI REST + SSE API, local argon2 accounts, hash-chained audit log, traces
+  and a Spanish React operator console with approvals, patients and evaluation.
+- Deterministic evaluation suite with 60 scenarios (19 adversarial), leak and
+  policy-violation gates, committed fake and Ollama reports.
+- SDK facade, Typer CLI, PyInstaller onedir bundles, installers, Docker Compose
+  bundle, CI/CD workflows and a Spanish-first documentation set.
+- Spanish README and English mirror with a generated hero, screenshots and GIF,
+  generated third-party notices and an S1–S84 traceability table.

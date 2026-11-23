@@ -571,7 +571,7 @@
   "info": {
     "description": "API local del asistente de WhatsApp y de la consola de recepción. Clínica ficticia con datos sintéticos.",
     "title": "Clínica Dental Ceibo — API de recepción",
-    "version": "0.1.0.dev0"
+    "version": "0.1.0"
   },
   "openapi": "3.1.0",
   "paths": {

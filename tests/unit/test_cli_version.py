@@ -11,14 +11,14 @@ def test_version_command_prints_name_and_version() -> None:
     result = runner.invoke(app, ["version"])
 
     assert result.exit_code == 0
-    assert "clinic-wa 0.1.0.dev0" in result.stdout
+    assert "clinic-wa 0.1.0" in result.stdout
 
 
 def test_version_command_json() -> None:
     result = runner.invoke(app, ["version", "--json"])
 
     assert result.exit_code == 0
-    assert '"version": "0.1.0.dev0"' in result.stdout
+    assert '"version": "0.1.0"' in result.stdout
 
 
 def test_help_lists_version() -> None:

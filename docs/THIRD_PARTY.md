@@ -40,7 +40,7 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | cffi | 2.1.1 | MIT-0 |
 | charset-normalizer | 3.5.2 | MIT |
 | click | 8.5.1 | BSD-3-Clause |
-| clinic-whatsapp-agent | 0.1.0.dev0 | MIT |
+| clinic-whatsapp-agent | 0.1.0 | MIT |
 | colorama | 0.4.6 | BSD-3-Clause |
 | coverage | 7.17.4 | Apache-2.0 |
 | ctranslate2 | 4.9.1 | MIT |

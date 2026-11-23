@@ -42,8 +42,8 @@ describe("UI toolchain pins", () => {
     }
   });
 
-  it("keeps the development version and pnpm manager", () => {
-    expect(PACKAGE.version).toBe("0.1.0-dev.0");
+  it("keeps the release version and pnpm manager", () => {
+    expect(PACKAGE.version).toBe("0.1.0");
     expect(PACKAGE.packageManager).toBe("pnpm@12.21.0");
   });
 });

@@ -1,6 +1,6 @@
 [project]
 name = "clinic-whatsapp-agent"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "WhatsApp-style patient assistant for the fictional Clinica Dental Ceibo, built on LangGraph and a repo-local RAG."
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
