@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from clinic_whatsapp_agent.adapters.persistence.audit import HashChainedAuditLog
 from clinic_whatsapp_agent.adapters.persistence.db import (
     make_engine,
     make_session_factory,
@@ -38,3 +39,9 @@ def engine(db_path: Path) -> Iterator[Engine]:
 def session_factory(engine: Engine) -> sessionmaker[Session]:
     """Return a session factory bound to the test engine."""
     return make_session_factory(engine)
+
+
+@pytest.fixture
+def audit(engine: Engine) -> HashChainedAuditLog:
+    """Return a hash-chained audit log over the test database."""
+    return HashChainedAuditLog(engine)
