@@ -5,6 +5,12 @@
 Aceptada (2026-11-23). Implementada en T21 (spec de PyInstaller, smoke del bundle e instaladores);
 la publicación de artefactos en el Release queda para T22/T24.
 
+**Pendiente (external):** el host de ejecución es Linux y GitHub Actions está bloqueado por el
+límite de facturación de la cuenta, así que T21 solo construye y prueba el bundle `linux-x64` y el
+instalador POSIX. Los bundles `windows-x64` y `macos-arm64` se construirán y smoke-testearán en la
+matriz de CI (T22); `install.ps1` se validó aquí con PowerShell 7 en Linux (parseo, `-Check` y ciclo
+instalar/desinstalar contra activos `file://`), no ejecutando `clinic-wa.exe`.
+
 ## Context
 
 El contrato de distribución exige que el producto se use de cinco formas: SDK, CLI, REST + SSE, UI
