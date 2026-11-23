@@ -50,7 +50,7 @@ irm https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica/releases/latest/
 ### `uv tool`
 
 ```bash
-uv tool install --from https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica/releases/download/v0.1.0/clinic_whatsapp_agent-0.1.0-py3-none-any.whl clinic-wa
+uv tool install --from https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica/releases/download/v0.1.0/clinic_whatsapp_agent-0.1.0-py3-none-any.whl clinic-whatsapp-agent
 clinic-wa serve --demo --fake
 ```
 

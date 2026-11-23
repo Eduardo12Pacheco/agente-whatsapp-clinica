@@ -47,7 +47,7 @@ conserva `CLINIC_HOME`), reejecución idempotente y las variables `CLINIC_INSTAL
 ### 2. `uv tool install` desde el wheel del release
 
 ```bash
-uv tool install --from https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica/releases/download/v0.1.0/clinic_whatsapp_agent-0.1.0-py3-none-any.whl clinic-wa
+uv tool install --from https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica/releases/download/v0.1.0/clinic_whatsapp_agent-0.1.0-py3-none-any.whl clinic-whatsapp-agent
 ```
 
 Sustituya la URL por la versión publicada. El wheel lleva la UI compilada; `clinic-wa serve` sirve la
