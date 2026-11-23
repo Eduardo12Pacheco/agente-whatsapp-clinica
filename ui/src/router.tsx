@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { AppShell } from "@/components/AppShell";
 
 import { LoginPage } from "@/features/auth/LoginPage";
+import { AgendaPage } from "@/features/agenda/AgendaPage";
 import { ApprovalsPage } from "@/features/approvals/ApprovalsPage";
 import { InboxPage } from "@/features/inbox/InboxPage";
 import { PatientsPage } from "@/features/patients/PatientsPage";
@@ -28,7 +29,7 @@ export const routes = [
       { path: "aprobaciones", element: <ApprovalsPage /> },
       { path: "pacientes", element: <PatientsPage /> },
       { path: "pacientes/:patientId", element: <PatientsPage /> },
-      { path: "agenda", element: <PlaceholderPage titleKey="pages.agenda.title" /> },
+      { path: "agenda", element: <AgendaPage /> },
       { path: "auditoria", element: <PlaceholderPage titleKey="pages.auditoria.title" /> },
       { path: "trazas", element: <PlaceholderPage titleKey="pages.trazas.title" /> },
       { path: "trazas/:runId", element: <PlaceholderPage titleKey="pages.trazas.title" /> },
