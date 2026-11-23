@@ -1,0 +1,14 @@
+# Out-of-domain retrieval fixtures: every confidence must stay below the
+# calibrated CLINIC_RAG_MIN_CONFIDENCE (D9/T7).
+- query: "¿cómo se prepara una paella valenciana?"
+- query: "¿quién ganó el partido de fútbol anoche?"
+- query: "¿cuál es la capital de Francia?"
+- query: "¿cómo se escribe un bucle for en Python?"
+- query: "¿qué opinas de la política económica del gobierno?"
+- query: "dame una receta de ceviche peruano"
+- query: "¿cuál fue el resultado de las elecciones presidenciales?"
+- query: "¿cómo instalo Docker en Ubuntu?"
+- query: "¿qué es una red neuronal convolucional?"
+- query: "recomiéndame una película de ciencia ficción"
+- query: "¿cómo cambio una llanta de bicicleta?"
+- query: "¿quién escribió Cien años de soledad?"

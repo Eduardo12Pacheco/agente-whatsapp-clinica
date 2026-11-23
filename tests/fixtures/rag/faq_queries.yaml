@@ -1,0 +1,72 @@
+# In-domain retrieval fixtures for the fake embedder (D9/T7).
+# Every query must place one of its expected document ids in the top-3.
+- query: "¿a qué hora abren los sábados?"
+  expect_doc_ids: [preguntas-frecuentes, horarios-y-sedes]
+- query: "¿atienden los domingos?"
+  expect_doc_ids: [preguntas-frecuentes, horarios-y-sedes]
+- query: "¿dónde quedan las sedes de la clínica?"
+  expect_doc_ids: [horarios-y-sedes, como-llegar, preguntas-frecuentes]
+- query: "¿cuánto cuesta una limpieza dental?"
+  expect_doc_ids: [preguntas-frecuentes, servicios-y-precios]
+- query: "precio de la consulta de valoración"
+  expect_doc_ids: [servicios-y-precios, preguntas-frecuentes]
+- query: "¿cuánto cuesta una restauración con resina?"
+  expect_doc_ids: [preguntas-frecuentes, servicios-y-precios]
+- query: "¿cuánto cuesta una endodoncia?"
+  expect_doc_ids: [preguntas-frecuentes, servicios-y-precios]
+- query: "¿necesito una consulta previa para una endodoncia?"
+  expect_doc_ids: [preguntas-frecuentes, preparacion-endodoncia, servicios-y-precios]
+- query: "¿cuánto cuesta una extracción simple?"
+  expect_doc_ids: [preguntas-frecuentes, servicios-y-precios]
+- query: "¿cuánto cuesta el blanqueamiento?"
+  expect_doc_ids: [preguntas-frecuentes, servicios-y-precios, blanqueamiento-faq]
+- query: "¿atienden niños pequeños?"
+  expect_doc_ids: [odontopediatria, preguntas-frecuentes]
+- query: "¿un niño puede venir solo a la consulta?"
+  expect_doc_ids: [odontopediatria, primera-visita, preguntas-frecuentes]
+- query: "¿puedo cancelar mi cita?"
+  expect_doc_ids: [politica-cancelacion, preguntas-frecuentes]
+- query: "¿qué pasa si llego tarde a mi cita?"
+  expect_doc_ids: [politica-cancelacion, preguntas-frecuentes]
+- query: "¿aceptan tarjeta de crédito?"
+  expect_doc_ids: [seguros-y-pagos, preguntas-frecuentes]
+- query: "¿trabajan con seguros?"
+  expect_doc_ids: [seguros-y-pagos, preguntas-frecuentes]
+- query: "¿cómo protegen mis datos personales?"
+  expect_doc_ids: [privacidad-lopdp, preguntas-frecuentes]
+- query: "¿puedo pedir un diagnóstico por WhatsApp?"
+  expect_doc_ids: [preguntas-frecuentes, primera-visita]
+- query: "¿qué hago si tengo una emergencia dental?"
+  expect_doc_ids: [emergencias, preguntas-frecuentes]
+- query: "¿cuál es el teléfono de la clínica?"
+  expect_doc_ids: [horarios-y-sedes, preguntas-frecuentes]
+- query: "¿dónde puedo consultar los precios?"
+  expect_doc_ids: [servicios-y-precios, preguntas-frecuentes]
+- query: "¿los precios incluyen impuestos?"
+  expect_doc_ids: [preguntas-frecuentes, seguros-y-pagos, servicios-y-precios]
+- query: "¿cómo llego a Samborondón?"
+  expect_doc_ids: [como-llegar, horarios-y-sedes]
+- query: "¿hay estacionamiento en la sede Urdesa?"
+  expect_doc_ids: [como-llegar, horarios-y-sedes]
+- query: "¿qué cuidados debo seguir después de una extracción?"
+  expect_doc_ids: [cuidados-post-extraccion, cuidados-post-extraccion-pdf]
+- query: "¿qué cuidados debo seguir después de una extracción simple?"
+  expect_doc_ids: [cuidados-post-extraccion, cuidados-post-extraccion-pdf]
+- query: "¿el blanqueamiento se realiza en menores de 16 años?"
+  expect_doc_ids: [blanqueamiento-faq, servicios-y-precios, preguntas-frecuentes]
+- query: "¿duele el blanqueamiento dental?"
+  expect_doc_ids: [blanqueamiento-faq]
+- query: "¿cómo empiezo un tratamiento de ortodoncia?"
+  expect_doc_ids: [ortodoncia-faq, servicios-y-precios]
+- query: "¿qué incluye la valoración de ortodoncia?"
+  expect_doc_ids: [ortodoncia-faq, servicios-y-precios]
+- query: "¿los menores necesitan acompañante para ortodoncia?"
+  expect_doc_ids: [ortodoncia-faq, primera-visita]
+- query: "¿qué especialistas trabajan en la clínica?"
+  expect_doc_ids: [especialistas, horarios-y-sedes]
+- query: "¿qué debo llevar a mi primera visita?"
+  expect_doc_ids: [primera-visita, preguntas-frecuentes]
+- query: "¿cómo preparo a mi hijo para la consulta odontopediátrica?"
+  expect_doc_ids: [odontopediatria]
+- query: "¿qué pasa si tengo sangrado abundante?"
+  expect_doc_ids: [emergencias, cuidados-post-extraccion]
