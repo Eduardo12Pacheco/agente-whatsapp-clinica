@@ -481,7 +481,18 @@ class ReminderRepository(Protocol):
 
     async def due(self, now: datetime, *, limit: int = 100) -> builtins.list[Reminder]: ...
 
-    async def mark_sent(self, reminder_id: str, *, at: datetime) -> None: ...
+    async def mark_sent(
+        self, reminder_id: str, *, at: datetime, conversation_id: str | None = None
+    ) -> None: ...
+
+    async def rearm_for_appointment(
+        self,
+        appointment_id: str,
+        *,
+        kind: str,
+        due_at: datetime,
+        conversation_id: str | None = None,
+    ) -> Reminder | None: ...
 
     async def mark_replied(self, reminder_id: str, *, at: datetime, action: str) -> None: ...
 

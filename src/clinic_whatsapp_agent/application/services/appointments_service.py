@@ -40,6 +40,7 @@ __all__ = [
     "AppointmentsService",
     "format_local_datetime",
     "format_local_time",
+    "format_long_date",
     "slot_payload",
 ]
 
@@ -78,12 +79,14 @@ _MONTHS_LONG = (
 )
 
 
+def format_long_date(value: datetime) -> str:
+    """Return ``miércoles 2 de diciembre`` for a clinic-local datetime."""
+    return f"{_WEEKDAYS[value.weekday()]} {value.day} de {_MONTHS_LONG[value.month - 1]}"
+
+
 def format_local_datetime(value: datetime) -> str:
     """Return ``miércoles 2 de diciembre, 10:00`` for a clinic-local datetime."""
-    return (
-        f"{_WEEKDAYS[value.weekday()]} {value.day} de {_MONTHS_LONG[value.month - 1]}, "
-        f"{value.strftime('%H:%M')}"
-    )
+    return f"{format_long_date(value)}, {value.strftime('%H:%M')}"
 
 
 def format_local_time(value: datetime) -> str:
@@ -357,11 +360,15 @@ class AppointmentsService:
         )
 
     async def _refresh_reminder(self, appointment: Appointment, conversation_id: str) -> None:
-        """Recreate a pending reminder when the row has no reminder yet (T11 refines)."""
+        """Re-arm the unique reminder row with the new ``due_at`` (D23)."""
         existing = await self._reminders.get_for_appointment(appointment.id, kind=_REMINDER_KIND)
         if existing is None:
             await self._create_reminder(appointment, conversation_id)
             return
-        if existing.status == "pending":
-            await self._reminders.mark_skipped(existing.id, reason="appointment_changed")
-        # T11 owns re-arming the unique reminder row with the new due_at.
+        if existing.status in {"pending", "sent", "replied", "expired", "skipped"}:
+            await self._reminders.rearm_for_appointment(
+                appointment.id,
+                kind=_REMINDER_KIND,
+                due_at=appointment.start_at - timedelta(hours=self._lead_hours),
+                conversation_id=conversation_id,
+            )

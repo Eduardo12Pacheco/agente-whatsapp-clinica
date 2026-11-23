@@ -1157,15 +1157,48 @@ class SqlReminderRepository(_Repository):
 
         return await self._run(body)
 
-    async def mark_sent(self, reminder_id: str, *, at: datetime) -> None:
+    async def mark_sent(
+        self, reminder_id: str, *, at: datetime, conversation_id: str | None = None
+    ) -> None:
         def body(session: Session) -> None:
             row = session.get(ReminderTable, reminder_id)
             if row is not None:
                 row.status = "sent"
                 row.sent_at = at
                 row.attempts += 1
+                if conversation_id is not None:
+                    row.conversation_id = conversation_id
 
         await self._run(body, write=True)
+
+    async def rearm_for_appointment(
+        self,
+        appointment_id: str,
+        *,
+        kind: str,
+        due_at: datetime,
+        conversation_id: str | None = None,
+    ) -> Reminder | None:
+        def body(session: Session) -> Reminder | None:
+            row = session.scalar(
+                select(ReminderTable).where(
+                    ReminderTable.appointment_id == appointment_id,
+                    ReminderTable.kind == kind,
+                )
+            )
+            if row is None:
+                return None
+            row.due_at = due_at
+            row.status = "pending"
+            row.sent_at = None
+            row.replied_at = None
+            row.reply_action = None
+            row.skip_reason = None
+            if conversation_id is not None:
+                row.conversation_id = conversation_id
+            return _reminder(row)
+
+        return await self._run(body, write=True)
 
     async def mark_replied(self, reminder_id: str, *, at: datetime, action: str) -> None:
         def body(session: Session) -> None:

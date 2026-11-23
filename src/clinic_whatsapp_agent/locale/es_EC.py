@@ -157,12 +157,25 @@ class Msg:
         "Su cita del {date_time} en la sede {branch} fue cancelada. {cancellation_policy}"
     )
     cancel_confirmation_no_details: str = "Su cita fue cancelada."
-    confirm_done: str = "Gracias, su cita quedó confirmada."
+    confirm_done: str = (
+        "Gracias, su cita quedó confirmada. Registramos su confirmación para el recordatorio."
+    )
     no_appointments: str = "No tiene citas próximas registradas."
     slots_none: str = "No encontré horarios disponibles para ese servicio en el rango solicitado."
     slots_intro: str = "Estos son los horarios disponibles:"
 
-    # Reminders and media (completed by later tasks)
+    # Reminders
+    reminder_24h: str = (
+        "Recordatorio de Clínica Dental Ceibo: tiene una cita el {fecha} a las "
+        "{hora} en la sede {sede}. Responda: 1) Confirmar  2) Reprogramar  3) Cancelar."
+    )
+    reminder_confirm: str = "Confirmar"
+    reminder_reschedule: str = "Reprogramar"
+    reminder_cancel: str = "Cancelar"
+    reminder_quick_replies: tuple[str, ...] = ("Confirmar", "Reprogramar", "Cancelar")
+    reminder_webjs_rendering: str = "1) Confirmar  2) Reprogramar  3) Cancelar"
+
+    # Media (completed by T10)
     voice_unavailable: str = (
         "Por ahora no puedo escuchar notas de voz. ¿Podría escribirme su consulta?"
     )
