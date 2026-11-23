@@ -44,3 +44,6 @@ Thumbs.db
 # Logs
 *.log
 logs/
+
+# Compose bundle generated files
+packaging/compose/app/*.whl

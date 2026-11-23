@@ -1,0 +1,4 @@
+# Developer entry point: run `docker compose up` from the repository root.
+# The release bundle ships packaging/compose/docker-compose.yml as the root file.
+include:
+  - packaging/compose/docker-compose.yml
