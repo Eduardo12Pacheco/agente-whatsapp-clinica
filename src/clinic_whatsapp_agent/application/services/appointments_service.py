@@ -43,7 +43,7 @@ __all__ = [
     "slot_payload",
 ]
 
-_ID_RNG = random.Random(20261122)  # noqa: S311 - deterministic ids, not secrets
+_ID_RNG = random.Random()  # noqa: S311 - process-seeded identifiers, never secrets
 _REMINDER_KIND = "t_minus_24h"
 _DEFAULT_RANGE_DAYS = 21
 _MAX_RANGE_DAYS = 60

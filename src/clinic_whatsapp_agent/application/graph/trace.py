@@ -24,7 +24,7 @@ from clinic_whatsapp_agent.domain.policy.redaction import redact_pii
 
 __all__ = ["TraceRecorder", "new_run_context", "summary_text", "traced"]
 
-_ID_RNG = random.Random(20261122)  # noqa: S311 - deterministic ids, not secrets
+_ID_RNG = random.Random()  # noqa: S311 - process-seeded identifiers, never secrets
 _SUMMARY_LIMIT = 200
 
 

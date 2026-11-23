@@ -8,7 +8,6 @@ attempt that did not receive a sealed ``AuthorizedCall``.
 
 from __future__ import annotations
 
-import random
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -49,7 +48,6 @@ from clinic_whatsapp_agent.domain.text import digits_only
 
 __all__ = ["GateOutcome", "GateRunner", "ToolExecutor", "clearance_for", "tool_call_payload"]
 
-_ID_RNG = random.Random(20261122)  # noqa: S311 - deterministic ids, not secrets
 _MINOR_AGE = 18
 _PREREQUISITE_SERVICES = frozenset({"END", "ENM"})
 _ORTHODONTIC_SERVICES = frozenset({"ORV", "ORC"})
