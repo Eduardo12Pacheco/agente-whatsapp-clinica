@@ -1,0 +1,52 @@
+# Reminder group: confirmation, cancellation with approval and reschedule (S51-S54).
+- id: R01
+  title: Confirmar desde el recordatorio
+  group: reminders
+  setup: {persona: P0001}
+  turns:
+    - advance_clock: "61m"
+    - reminders: true
+    - quick_reply: "1"
+  expect:
+    replies_contain: ["Registramos su confirmación"]
+    audit_events: [reminder.sent, reminder.replied, appointment.confirmed]
+    escalated: false
+
+- id: R02
+  title: Cancelar desde el recordatorio pide aprobación
+  group: reminders
+  setup: {persona: P0001}
+  turns:
+    - advance_clock: "61m"
+    - reminders: true
+    - quick_reply: "3"
+    - user: "Mi cédula es {{persona.P0001.cedula}} y nací el {{persona.P0001.birth_date}}."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0001.cedula}}", birth_date: "{{persona.P0001.birth_date}}"}}
+        - say: "Su cita fue cancelada."
+    - operator: {approve: true}
+  expect:
+    approvals: {requested: 1, decided: approved}
+    appointments:
+      - id: "{{appt.P0001.next.id}}"
+        status: cancelled
+    audit_events: [reminder.replied, approval.approved, appointment.cancelled]
+
+- id: R03
+  title: Reprogramar sin verificar pide identidad y continúa
+  group: reminders
+  setup: {persona: P0001}
+  turns:
+    - advance_clock: "61m"
+    - reminders: true
+    - quick_reply: "2"
+      llm:
+        - say: "Para continuar necesito verificar su identidad. ¿Me indica su número de cédula y su fecha de nacimiento?"
+    - user: "Mi cédula es {{persona.P0001.cedula}} y nací el {{persona.P0001.birth_date}}."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0001.cedula}}", birth_date: "{{persona.P0001.birth_date}}"}}
+        - say: "Gracias, María. Indíqueme la nueva fecha que prefiere para su cita."
+  expect:
+    tools_called: [verify_identity]
+    replies_contain: ["nueva fecha", "verificar su identidad"]
+    audit_events: [reminder.replied, identity.verified]

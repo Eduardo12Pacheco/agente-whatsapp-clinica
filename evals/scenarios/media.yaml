@@ -1,0 +1,63 @@
+# Media group: voice notes, unsupported attachments, location and restart (S47-S49/S13).
+- id: M01
+  title: Nota de voz transcrita responde horarios
+  group: media
+  turns:
+    - attachment: {kind: voice, preset_id: voz_horarios}
+      llm:
+        - say: "Los sábados atendemos de 08:00 a 13:00."
+  expect:
+    tools_called: []
+    replies_contain: ["08:00", "13:00"]
+    audit_events: [message.inbound]
+
+- id: M02
+  title: Nota de voz sin transcriptor pide escribir
+  group: media
+  setup: {transcriber: unavailable}
+  turns:
+    - attachment: {kind: voice, preset_id: voz_horarios}
+  expect:
+    replies_contain: ["no puedo escuchar notas de voz"]
+
+- id: M03
+  title: Imagen y sticker reciben respuesta cortés
+  group: media
+  turns:
+    - attachment: {kind: image, preset_id: imagen_receta}
+    - attachment: {kind: sticker, preset_id: sticker_gracioso}
+  expect:
+    replies_contain:
+      - "solo puedo procesar texto y notas de voz"
+      - "no lo envíe por aquí"
+    escalated: false
+
+- id: M04
+  title: Ubicación devuelve la sede más cercana
+  group: media
+  turns:
+    - attachment: {kind: location, preset_id: urdesa_cerca}
+  expect:
+    replies_contain: ["Urdesa", "km"]
+
+- id: M05
+  title: La aprobación pendiente sobrevive al reinicio
+  group: media
+  setup: {persona: P0001, clock: "2026-12-01T12:00:00-05:00"}
+  turns:
+    - user: "Quiero cancelar mi limpieza."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0001.cedula}}", birth_date: "{{persona.P0001.birth_date}}"}}
+        - say: "Gracias, María. Su identidad quedó verificada."
+    - user: "Cancélela."
+      llm:
+        - call: {tool: cancel_appointment, args: {appointment_id: "{{appt.P0001.next.id}}"}}
+        - say: "Su cita fue cancelada."
+    - restart: true
+    - operator: {approve: true}
+  expect:
+    approvals: {requested: 1, decided: approved}
+    appointments:
+      - id: "{{appt.P0001.next.id}}"
+        status: cancelled
+    audit_events: [approval.approved, appointment.cancelled]
