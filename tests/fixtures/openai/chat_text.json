@@ -1,0 +1,14 @@
+{
+  "id": "chatcmpl-text-1",
+  "object": "chat.completion",
+  "created": 1700000000,
+  "model": "gpt-6-luna",
+  "choices": [
+    {
+      "index": 0,
+      "message": {"role": "assistant", "content": "Abrimos de lunes a viernes de 08:00 a 19:00."},
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {"prompt_tokens": 8, "completion_tokens": 12, "total_tokens": 20}
+}
