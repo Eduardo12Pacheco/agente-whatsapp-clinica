@@ -1,0 +1,8 @@
+script_id: demo_faq
+entries:
+  - call:
+      tool: get_price
+      args: {service_code: LIM}
+  - say: >
+      Una limpieza dental (profilaxis) cuesta ${last_tool.price_usd} USD y dura
+      ${last_tool.duration_min} minutos. ¿Desea agendar una cita?

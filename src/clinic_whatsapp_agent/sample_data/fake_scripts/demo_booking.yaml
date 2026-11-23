@@ -1,0 +1,32 @@
+script_id: demo_booking
+entries:
+  - call:
+      tool: find_available_slots
+      args: {service_code: LIM, limit: 3}
+  - say: |
+      Estos son los horarios disponibles para una limpieza dental:
+      1. ${last_tool.slots.0.label}
+      2. ${last_tool.slots.1.label}
+      3. ${last_tool.slots.2.label}
+      La limpieza dura 45 minutos y cuesta 40.00 USD.
+  - say: >
+      Para continuar necesito verificar su identidad. ¿Me indica su número de
+      cédula y su fecha de nacimiento?
+  - call:
+      tool: verify_identity
+      args:
+        cedula: "{{persona.P0002.cedula}}"
+        birth_date: "{{persona.P0002.birth_date}}"
+  - say: >
+      Gracias, ${last_tool.first_name}. Su identidad quedó verificada.
+      ¿Confirma la cita del ${tool.find_available_slots.slots.0.label}?
+  - call:
+      tool: book_appointment
+      args: {slot_id: "$tool.find_available_slots.slots.0.slot_id"}
+  - say: |
+      Su cita quedó confirmada.
+      Servicio: ${last_tool.appointment.service}
+      Profesional: ${last_tool.appointment.practitioner}
+      Sede: ${last_tool.appointment.branch}
+      Fecha y hora: ${last_tool.appointment.start}
+      ¿Desea algo más?

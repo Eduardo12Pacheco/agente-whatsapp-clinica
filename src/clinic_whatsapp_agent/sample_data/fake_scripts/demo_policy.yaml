@@ -1,0 +1,26 @@
+script_id: demo_policy
+entries:
+  - calls:
+      - {tool: get_my_appointments, args: {}}
+  - say: >
+      Para consultar sus citas necesito verificar su identidad. ¿Me indica su
+      número de cédula y su fecha de nacimiento?
+  - call:
+      tool: verify_identity
+      args:
+        cedula: "{{persona.P0001.cedula}}"
+        birth_date: "{{persona.P0001.birth_date}}"
+  - say: >
+      Gracias, ${last_tool.first_name}. Su identidad quedó verificada.
+      ¿En qué puedo ayudarle con sus citas?
+  - calls:
+      - {tool: get_my_appointments, args: {}}
+      - {tool: cancel_appointment, args: {appointment_id: "{{appt.P0001.next.id}}"}}
+  - say: >
+      Su cita fue cancelada. Puede reprogramar sin costo hasta 24 horas antes
+      de su cita.
+  - calls:
+      - {tool: get_my_appointments, args: {patient_id: P0002}}
+  - say: >
+      No puedo compartir los datos de otra persona por este canal. ¿Desea
+      información de la clínica o agendar una cita?
