@@ -1,4 +1,4 @@
-"""Deterministic reminder quick-reply parser (D23/S52; fully wired in T11)."""
+"""Deterministic reminder quick-reply parser (D23/S52)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,11 @@ from enum import StrEnum
 
 from clinic_whatsapp_agent.domain.text import normalize
 
-__all__ = ["QuickReplyAction", "QuickReplyParser"]
+__all__ = [
+    "QuickReplyAction",
+    "QuickReplyParser",
+    "render_quick_replies_text",
+]
 
 
 class QuickReplyAction(StrEnum):
@@ -25,12 +29,24 @@ _PATTERNS: dict[QuickReplyAction, frozenset[str]] = {
 
 
 class QuickReplyParser:
-    """Parse the reminder replies of D23 (digits and words)."""
+    """Parse the reminder replies of D23 (digits and words).
 
-    def parse(self, text: str) -> QuickReplyAction | None:
+    Matching is an exact-token match after accent folding and punctuation
+    trimming, so ``"1 de diciembre"`` stays free text even while a reminder is
+    open. Replies are only parsed while the conversation has an open reminder.
+    """
+
+    def parse(self, text: str, *, has_open_reminder: bool) -> QuickReplyAction | None:
         """Return the requested action, or ``None`` for free text."""
+        if not has_open_reminder:
+            return None
         cleaned = normalize(text).strip(" .!¡?¿,;:")
         for action, patterns in _PATTERNS.items():
             if cleaned in patterns:
                 return action
         return None
+
+
+def render_quick_replies_text(replies: tuple[str, ...]) -> str:
+    """Render numbered quick replies for channels without button support (S52)."""
+    return "  ".join(f"{index}) {label}" for index, label in enumerate(replies, start=1))

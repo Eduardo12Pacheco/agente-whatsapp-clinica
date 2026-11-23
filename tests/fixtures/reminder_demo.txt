@@ -1,0 +1,6 @@
+# Reminder demo (persona P0001): advance the demo clock, deliver the due
+# reminder, confirm with the quick reply and check the deterministic response.
+/clock +61m
+/reminders run
+1
+/expect "confirmación"

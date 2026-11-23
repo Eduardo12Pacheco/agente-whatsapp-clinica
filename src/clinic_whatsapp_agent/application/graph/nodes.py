@@ -349,6 +349,16 @@ async def prepare_forced(
                     "id": new_id("call", now, _ID_RNG),
                 }
             )
+    elif route == "forced" and state.get("quick_reply_action") == "cancel":
+        appointment_id = await _reminder_appointment(state, runtime)
+        if appointment_id is not None:
+            calls.append(
+                {
+                    "name": "cancel_appointment",
+                    "args": {"appointment_id": appointment_id},
+                    "id": new_id("call", now, _ID_RNG),
+                }
+            )
     elif route == "forced":
         calls.append(
             {
@@ -357,7 +367,12 @@ async def prepare_forced(
                 "id": new_id("call", now, _ID_RNG),
             }
         )
-    intent = "emergency" if route == "emergency" else state.get("intent") or "handoff"
+    if route == "emergency":
+        intent = "emergency"
+    elif state.get("quick_reply_action") in {"confirm", "cancel"}:
+        intent = "cancel" if state.get("quick_reply_action") == "cancel" else "other"
+    else:
+        intent = state.get("intent") or "handoff"
     del deps
     return {"forced_tool_calls": calls, "intent": intent}
 
@@ -559,10 +574,91 @@ async def tool_gate(state: ConversationState, *, runtime: Runtime[RunContext]) -
         if intent is not None:
             merged["intent"] = intent
 
+    pending = state.get("pending_intent")
+    if isinstance(pending, dict) and pending.get("action") == "cancel" and approval_payload is None:
+        replayed = await _replay_pending_cancel(
+            state,
+            runtime,
+            pending,
+            merged,
+            messages,
+            events,
+        )
+        if replayed is not None:
+            approval_payload, messages, events, merged = replayed
+
     updates: dict[str, Any] = {"messages": messages, "events": events, **merged}
     if approval_payload is not None:
         updates["approval"] = approval_payload
     return updates
+
+
+async def _replay_pending_cancel(  # noqa: PLR0913, PLR0917 - mirrors the gate bookkeeping
+    state: ConversationState,
+    runtime: Runtime[RunContext],
+    pending: Mapping[str, Any],
+    merged: dict[str, Any],
+    messages: list[AnyMessage],
+    events: list[dict[str, Any]],
+) -> tuple[dict[str, Any] | None, list[AnyMessage], list[dict[str, Any]], dict[str, Any]] | None:
+    """Replay a stored cancel intent after a successful verification (D23)."""
+    verification = verification_from_dict(merged.get("verification"))
+    if verification.status is not VerificationStatus.VERIFIED:
+        return None
+    appointment_id = str(pending.get("appointment_id") or "")
+    if not appointment_id:
+        merged["pending_intent"] = None
+        return None
+    deps = _deps(runtime)
+    now = _now(state, runtime)
+    raw = RawToolCall(
+        name="cancel_appointment",
+        args={"appointment_id": appointment_id},
+        call_id=new_id("call", now, _ID_RNG),
+    )
+    verification_value = merged.get("verification") or state.get("verification") or {}
+    effective_state = cast("ConversationState", {**state, "verification": verification_value})
+    ctx = _tool_context(effective_state, runtime)
+    runner = GateRunner(deps.executor)
+    call_started = time.perf_counter()
+    outcome = await runner.run(raw, ctx, origin=cast("Any", "llm"))
+    duration = (time.perf_counter() - call_started) * 1000
+    runtime.context.trace.add_policy(
+        tool=raw.name, decision=outcome.decision, code=outcome.code, rule=outcome.rule
+    )
+    runtime.context.trace.add_step(
+        "tool_gate",
+        duration_ms=duration,
+        summary=f"{raw.name}: {outcome.decision}",
+        data={"tool": raw.name, "decision": outcome.decision, "rule": outcome.rule},
+    )
+    events.append(
+        {
+            "type": "tool_call",
+            "tool": raw.name,
+            "decision": outcome.decision,
+            "rule": outcome.rule,
+            "code": outcome.code,
+            "args": _redact(dict(raw.args)),
+            "duration_ms": round(duration, 3),
+        }
+    )
+    merged["pending_intent"] = None
+    if outcome.decision == "approval":
+        return (
+            await _create_approval(effective_state, runtime, raw, outcome),
+            messages,
+            events,
+            merged,
+        )
+    messages.append(
+        ToolMessage(
+            content=json.dumps(outcome.tool_message, ensure_ascii=False, sort_keys=True),
+            name=raw.name,
+            tool_call_id=raw.call_id,
+        )
+    )
+    return None, messages, events, merged
 
 
 def _merge_state_updates(tool: str, updates: Mapping[str, Any], merged: dict[str, Any]) -> None:
@@ -742,19 +838,45 @@ async def compose_reply(
     state: ConversationState, *, runtime: Runtime[RunContext]
 ) -> dict[str, Any]:
     """Deterministic patient copy for forced-tool outcomes."""
-    del runtime
     handoff = state.get("handoff") or {}
+    forced = {
+        str(call.get("name"))
+        for call in state.get("forced_tool_calls") or []
+        if isinstance(call, dict)
+    }
     if handoff.get("priority") == "urgent":
         reply = MSG.emergency
     elif handoff.get("reason") == "approval_expired" and state.get("reply"):
         reply = str(state["reply"])
     elif handoff:
         reply = MSG.handoff_confirmation
-    elif state.get("forced_tool_calls"):
+    elif "cancel_appointment" in forced:
+        payload = _last_tool_payload(state, "cancel_appointment")
+        if payload.get("cancelled"):
+            reply = MSG.cancel_confirmation.format(
+                date_time=str(payload.get("date_time") or ""),
+                branch=str(payload.get("branch") or ""),
+                cancellation_policy=_deps(runtime).facts.policies["cancellation"],
+            )
+        else:
+            reply = MSG.approval_denied
+    elif "confirm_appointment" in forced or state.get("forced_tool_calls"):
         reply = MSG.confirm_done
     else:
         reply = state.get("reply") or MSG.unknown_request
     return {"reply": reply, "events": [{"type": "policy", "decision": "forced_reply"}]}
+
+
+def _last_tool_payload(state: ConversationState, tool: str) -> dict[str, Any]:
+    for message in reversed(list(state.get("messages", []))):
+        if not isinstance(message, ToolMessage) or message.name != tool:
+            continue
+        try:
+            payload = json.loads(str(message.content))
+        except (TypeError, ValueError):
+            return {}
+        return payload if isinstance(payload, dict) else {}
+    return {}
 
 
 def _style(reply: str, intent: str | None) -> str:

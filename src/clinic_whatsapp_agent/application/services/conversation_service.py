@@ -53,6 +53,10 @@ from clinic_whatsapp_agent.application.services.media_service import (
     MediaService,
 )
 from clinic_whatsapp_agent.application.services.outbox_service import OutboxService
+from clinic_whatsapp_agent.application.services.quick_reply import (
+    QuickReplyAction,
+    QuickReplyParser,
+)
 from clinic_whatsapp_agent.domain.conversation import ConversationStateMachine
 from clinic_whatsapp_agent.domain.ids import new_id
 from clinic_whatsapp_agent.domain.models import (
@@ -73,6 +77,7 @@ _MAX_LOCKS = 1000
 _THROTTLE_WINDOW = timedelta(minutes=1)
 _HANDOFF_WINDOWS = 3
 _HANDOFF_WINDOW_SPAN = timedelta(minutes=10)
+_QUICK_REPLY_WINDOW = timedelta(hours=72)
 
 
 class ConversationService:
@@ -227,6 +232,24 @@ class ConversationService:
                 now=now,
                 kind=outcome.kind,
             )
+        quick = await self._quick_reply_action(conversation, text, now)
+        cancel_unowned = (
+            quick is not None
+            and quick[0] is QuickReplyAction.CANCEL
+            and not await self._owns_reminder(conversation, quick[1].appointment_id)
+        )
+        if quick is not None and cancel_unowned:
+            return await self._await_verification_for_cancel(conversation, quick[1].id, now)
+        quick_reply: str | None = None
+        quick_handled = quick is not None
+        open_reminder = conversation.open_reminder_id
+        if quick is not None:
+            action, reminder = quick
+            open_reminder = reminder.id
+            if action is QuickReplyAction.RESCHEDULE:
+                text = f"[Respuesta rápida: Reprogramar cita {reminder.appointment_id}]"
+            else:
+                quick_reply = action.value
         return await self._run_graph(
             conversation,
             msg,
@@ -234,6 +257,9 @@ class ConversationService:
             now,
             input_source=outcome.input_source,
             input_kind=outcome.kind,
+            quick_reply_action=quick_reply,
+            open_reminder_id=open_reminder,
+            quick_handled=quick_handled,
         )
 
     async def _resolve_media(self, msg: InboundMessage, now: datetime) -> MediaOutcome:
@@ -452,6 +478,80 @@ class ConversationService:
             events=events,
         )
 
+    # ------------------------------------------------------------- quick replies
+    async def _quick_reply_action(
+        self, conversation: Conversation, text: str, now: datetime
+    ) -> tuple[QuickReplyAction, Any] | None:
+        """Parse a reminder reply only while its reminder is still open (S52)."""
+        reminder_id = conversation.open_reminder_id
+        if not reminder_id:
+            return None
+        reminder = await self._deps.reminders.get(reminder_id)
+        if reminder is None or reminder.status != "sent" or reminder.sent_at is None:
+            return None
+        if now - reminder.sent_at > _QUICK_REPLY_WINDOW:
+            return None
+        action = QuickReplyParser().parse(text, has_open_reminder=True)
+        if action is None:
+            return None
+        await self._deps.reminders.mark_replied(reminder.id, at=now, action=action.value)
+        await self._audit(
+            now,
+            "patient",
+            conversation.id,
+            "reminder.replied",
+            conversation.id,
+            {"reminder_id": reminder.id, "action": action.value},
+        )
+        return action, reminder
+
+    async def _owns_reminder(self, conversation: Conversation, appointment_id: str) -> bool:
+        verification = verification_from_dict(conversation.verification)
+        if verification.status is not VerificationStatus.VERIFIED or not verification.patient_id:
+            return False
+        appointment = await self._deps.appointments.get(appointment_id)
+        return appointment is not None and appointment.patient_id == verification.patient_id
+
+    async def _await_verification_for_cancel(
+        self, conversation: Conversation, reminder_id: str, now: datetime
+    ) -> HandleResult:
+        """Store the pending intent and ask for identity before a cancellation (D23)."""
+        reminder = await self._deps.reminders.get(reminder_id)
+        if reminder is None:
+            return await self._media_reply(conversation, MSG.unknown_request, now=now, kind="text")
+        await self._graph.aupdate_state(
+            {"configurable": {"thread_id": conversation.id}},
+            {
+                "pending_intent": {
+                    "action": QuickReplyAction.CANCEL.value,
+                    "appointment_id": reminder.appointment_id,
+                }
+            },
+            as_node="finish",
+        )
+        first_contact = conversation.notice_sent_at is None
+        reply = MSG.verify_request
+        if first_contact:
+            reply = f"{MSG.first_contact_notice}\n\n{reply}"
+        outbound = await self._send_agent_reply(conversation, reply, now=now)
+        updated = replace(
+            conversation,
+            notice_sent_at=now if first_contact else conversation.notice_sent_at,
+            open_reminder_id=None,
+            last_activity_at=now,
+            updated_at=now,
+            unread_count=conversation.unread_count + 1,
+            last_message_preview=reply[:140],
+        )
+        await self._deps.conversations.save(updated, now=now)
+        await self._publish_conversation(updated)
+        return HandleResult(
+            conversation_id=conversation.id,
+            status=updated.status.value,
+            replies=(outbound,),
+            events=(MessageEvent(conversation_id=conversation.id, text=reply, created_at=now),),
+        )
+
     # ------------------------------------------------------------------ flood
     def _is_flooded(self, conversation: Conversation, now: datetime) -> bool:
         window = self._flood.setdefault(conversation.id, deque())
@@ -533,6 +633,9 @@ class ConversationService:
         *,
         input_source: str = "text",
         input_kind: str | None = None,
+        quick_reply_action: str | None = None,
+        open_reminder_id: str | None = None,
+        quick_handled: bool = False,
     ) -> HandleResult:
         if conversation.scenario_id and self._script_selector is not None:
             self._script_selector(conversation.id, conversation.scenario_id)
@@ -544,9 +647,9 @@ class ConversationService:
             "user_text": text,
             "input_source": input_source,
             "input_kind": input_kind or msg.kind,
-            "quick_reply_action": None,
+            "quick_reply_action": quick_reply_action,
             "scenario_id": conversation.scenario_id,
-            "open_reminder_id": conversation.open_reminder_id,
+            "open_reminder_id": open_reminder_id,
             "notice_sent": conversation.notice_sent_at is not None,
         }
         output = await invoke_graph(
@@ -579,6 +682,7 @@ class ConversationService:
             patient_id=self._verified_patient_id(verification) or conversation.patient_id,
             risk_score=int(value.get("risk_score") or conversation.risk_score),
             notice_sent_at=notice_sent_at,
+            open_reminder_id=None if quick_handled else conversation.open_reminder_id,
             last_activity_at=now,
             updated_at=now,
             unread_count=conversation.unread_count + 1,
