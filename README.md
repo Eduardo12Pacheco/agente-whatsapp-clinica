@@ -13,6 +13,6 @@ Estado: en construcción (v0.1.0.dev0).
 <!-- METRICS:START -->
 | Modo | Modelo | Escenarios | Adversarios | Éxito | Fugas | Violaciones | p50 (ms) | p95 (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake | scripted | 60 | 19 | 100.0 % | 0 | 0 | 24.1 | 82.0 |
-| ollama | pendiente | — | — | — | — | — | — | — |
+| fake | scripted | 60 | 19 | 100.0 % | 0 | 0 | 25.9 | 64.3 |
+| ollama | qwen2.5:7b-instruct | 60 | 19 | 80.0 % | 0 | 0 | 803.0 | 9804.6 |
 <!-- METRICS:END -->
