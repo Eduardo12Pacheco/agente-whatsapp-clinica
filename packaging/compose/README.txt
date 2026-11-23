@@ -13,10 +13,11 @@ Requisitos
 
 Puesta en marcha
 ----------------
-1. Cree el archivo `.env` y cambie los dos secretos:
+1. Genere el archivo `.env` con secretos aleatorios (se imprimen una vez):
 
-       cp .env.example .env
-       # edite CLINIC_WEBJS_SHARED_SECRET y CLINIC_ADMIN_PASSWORD
+       ./compose-init.sh
+
+   También puede copiar `.env.example` a `.env` y editar los dos secretos a mano.
 
 2. Levante la aplicación y Ollama:
 

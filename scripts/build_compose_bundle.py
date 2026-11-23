@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPOSE_DIR = ROOT / "packaging" / "compose"
 SIDECAR_DIR = ROOT / "sidecar"
 SIDECAR_FILES = ("Dockerfile", "package.json", "package-lock.json", "README.md")
+BUNDLE_DIR = "agente-whatsapp-clinica-compose"
 BUNDLE_ENV_CONTEXT = "SIDECAR_BUILD_CONTEXT=./sidecar"
 
 
@@ -31,16 +32,20 @@ def build_bundle(wheel: Path, out: Path) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
 
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.write(COMPOSE_DIR / "docker-compose.yml", "docker-compose.yml")
-        archive.write(COMPOSE_DIR / "app" / "Dockerfile", "app/Dockerfile")
-        archive.write(wheel, f"app/{wheel.name}")
+        archive.write(COMPOSE_DIR / "docker-compose.yml", f"{BUNDLE_DIR}/docker-compose.yml")
+        archive.write(COMPOSE_DIR / "compose-init.sh", f"{BUNDLE_DIR}/compose-init.sh")
+        archive.write(COMPOSE_DIR / "app" / "Dockerfile", f"{BUNDLE_DIR}/app/Dockerfile")
+        archive.write(wheel, f"{BUNDLE_DIR}/app/{wheel.name}")
         for name in SIDECAR_FILES:
-            archive.write(SIDECAR_DIR / name, f"sidecar/{name}")
+            archive.write(SIDECAR_DIR / name, f"{BUNDLE_DIR}/sidecar/{name}")
         for path in sorted((SIDECAR_DIR / "src").rglob("*")):
             if path.is_file():
-                archive.write(path, f"sidecar/src/{path.relative_to(SIDECAR_DIR / 'src')}")
-        archive.writestr(".env.example", _env_example())
-        archive.write(COMPOSE_DIR / "README.txt", "README.txt")
+                archive.write(
+                    path,
+                    f"{BUNDLE_DIR}/sidecar/src/{path.relative_to(SIDECAR_DIR / 'src')}",
+                )
+        archive.writestr(f"{BUNDLE_DIR}/.env.example", _env_example())
+        archive.write(COMPOSE_DIR / "README.txt", f"{BUNDLE_DIR}/README.txt")
     return out
 
 

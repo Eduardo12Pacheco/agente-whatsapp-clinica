@@ -129,22 +129,69 @@ def test_compose_bundle_builder_packages_runtime_files(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     with zipfile.ZipFile(out) as archive:
         names = set(archive.namelist())
+    prefix = "agente-whatsapp-clinica-compose"
     required = {
-        "docker-compose.yml",
-        "app/Dockerfile",
-        f"app/{wheel.name}",
-        "sidecar/Dockerfile",
-        "sidecar/package.json",
-        "sidecar/package-lock.json",
-        "sidecar/src/main.js",
-        ".env.example",
-        "README.txt",
+        f"{prefix}/docker-compose.yml",
+        f"{prefix}/compose-init.sh",
+        f"{prefix}/app/Dockerfile",
+        f"{prefix}/app/{wheel.name}",
+        f"{prefix}/sidecar/Dockerfile",
+        f"{prefix}/sidecar/package.json",
+        f"{prefix}/sidecar/package-lock.json",
+        f"{prefix}/sidecar/src/main.js",
+        f"{prefix}/.env.example",
+        f"{prefix}/README.txt",
     }
     assert required <= names
     assert not any("node_modules" in name for name in names)
     assert not any("/test/" in name for name in names)
-    example = zipfile.ZipFile(out).read(".env.example").decode(encoding="utf-8")
+    example = zipfile.ZipFile(out).read(f"{prefix}/.env.example").decode(encoding="utf-8")
     assert "SIDECAR_BUILD_CONTEXT=./sidecar" in example
+
+
+def test_compose_bundle_setup_script_creates_private_env(tmp_path: Path) -> None:
+    script = COMPOSE_DIR / "compose-init.sh"
+    assert script.is_file()
+    syntax = subprocess.run(  # noqa: S603
+        ["bash", "-n", str(script)],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert syntax.returncode == 0, syntax.stderr
+    bundle = tmp_path / "agente-whatsapp-clinica-compose"
+    bundle.mkdir()
+    bundled_script = bundle / script.name
+    bundled_script.write_bytes(script.read_bytes())
+    (bundle / ".env.example").write_text(
+        "CLINIC_WEBJS_SHARED_SECRET=change-me\n"
+        "CLINIC_ADMIN_PASSWORD=change-me\n"
+        "SIDECAR_BUILD_CONTEXT=./sidecar\n",
+        encoding="utf-8",
+    )
+    result = subprocess.run(  # noqa: S603
+        ["bash", str(bundled_script)],  # noqa: S607
+        cwd=bundle,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    env = (bundle / ".env").read_text(encoding="utf-8")
+    assert "change-me" not in env
+    assert "CLINIC_WEBJS_SHARED_SECRET=" in env
+    assert "CLINIC_ADMIN_PASSWORD=" in env
+    assert (bundle / ".env").stat().st_mode & 0o777 == 0o600
+    second = subprocess.run(  # noqa: S603
+        ["bash", str(bundled_script)],  # noqa: S607
+        cwd=bundle,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert second.returncode == 0
+    assert "Keeping existing" in second.stdout
+    assert (bundle / ".env").read_text(encoding="utf-8") == env
 
 
 def test_compose_readme_documents_loopback_and_ollama() -> None:
@@ -152,6 +199,7 @@ def test_compose_readme_documents_loopback_and_ollama() -> None:
     assert "127.0.0.1" in readme
     assert "ollama" in readme.lower()
     assert "whatsapp" in readme.lower()
+    assert "./compose-init.sh" in readme
 
 
 @pytest.mark.parametrize(
