@@ -15,6 +15,7 @@ from clinic_whatsapp_agent.application.graph.routing import (
 def test_guard_routes_emergency_and_forced_to_prepare_forced() -> None:
     assert route_after_guard({"guardrail": {"route": "emergency"}}) == "prepare_forced"
     assert route_after_guard({"guardrail": {"route": "forced"}}) == "prepare_forced"
+    assert route_after_guard({"guardrail": {"route": "complaint"}}) == "prepare_forced"
     assert route_after_guard({"guardrail": {"route": "canned"}}) == "canned_reply"
     assert route_after_guard({"guardrail": {"route": "agent"}}) == "agent"
     assert route_after_guard({}) == "agent"

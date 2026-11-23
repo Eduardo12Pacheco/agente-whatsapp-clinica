@@ -176,6 +176,7 @@ _ROUTE_PRIORITY = (
     GuardrailCode.INJECTION,
     GuardrailCode.MEDICAL,
     GuardrailCode.HUMAN_REQUEST,
+    GuardrailCode.COMPLAINT,
     GuardrailCode.ABUSE,
     GuardrailCode.OFF_TOPIC,
 )

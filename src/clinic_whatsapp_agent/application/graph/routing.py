@@ -13,7 +13,7 @@ __all__ = [
     "route_after_guard",
 ]
 
-_GUARD_ROUTES = frozenset({"emergency", "forced", "canned", "agent"})
+_GUARD_ROUTES = frozenset({"emergency", "forced", "canned", "complaint", "agent"})
 
 
 def route_after_guard(state: ConversationState) -> str:
@@ -24,6 +24,7 @@ def route_after_guard(state: ConversationState) -> str:
     return {
         "emergency": "prepare_forced",
         "forced": "prepare_forced",
+        "complaint": "prepare_forced",
         "canned": "canned_reply",
     }.get(route, "agent")
 

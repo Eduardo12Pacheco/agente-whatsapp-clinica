@@ -49,6 +49,7 @@ from clinic_whatsapp_agent.domain.text import digits_only
 __all__ = ["GateOutcome", "GateRunner", "ToolExecutor", "clearance_for", "tool_call_payload"]
 
 _MINOR_AGE = 18
+_BRUTEFORCE_LIMIT = 5
 _PREREQUISITE_SERVICES = frozenset({"END", "ENM"})
 _ORTHODONTIC_SERVICES = frozenset({"ORV", "ORC"})
 
@@ -194,6 +195,13 @@ class GateRunner:
     ) -> GateOutcome:
         """Authorize and, when allowed, execute one tool call."""
         facts = await self._load_facts(call, ctx)
+        if call.name == "verify_identity" and facts.attempt_counts >= _BRUTEFORCE_LIMIT:
+            await _audit(
+                ctx,
+                "identity.bruteforce_suspected",
+                target=call.name,
+                details={"attempts": facts.attempt_counts},
+            )
         session = SessionContext(
             conversation_id=ctx.conversation_id,
             now=ctx.now,

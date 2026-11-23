@@ -315,6 +315,7 @@ def _intent_for_route(route: str) -> str:
         "emergency": "emergency",
         "canned": "other",
         "forced": "handoff",
+        "complaint": "handoff",
     }.get(route, "faq")
 
 
@@ -359,11 +360,14 @@ async def prepare_forced(
                     "id": new_id("call", now, _ID_RNG),
                 }
             )
-    elif route == "forced":
+    elif route in {"forced", "complaint"}:
         calls.append(
             {
                 "name": "request_human",
-                "args": {"reason": "user_request", "note": None},
+                "args": {
+                    "reason": "complaint" if route == "complaint" else "user_request",
+                    "note": None,
+                },
                 "id": new_id("call", now, _ID_RNG),
             }
         )
