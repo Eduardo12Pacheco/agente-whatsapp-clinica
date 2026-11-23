@@ -29,6 +29,10 @@ def _signature(name: str) -> str:
     value: Any = getattr(package, name)
     if name == "AgentEvent":
         return "TypeAlias"
+    if name == "Settings":
+        # Pydantic's generated __init__ embeds platform-specific env defaults
+        # (PosixPath/WindowsPath); the settings fields are pinned by the docs test.
+        return "pydantic-settings model (CLINIC_ prefix)"
     try:
         return str(inspect.signature(value))
     except (TypeError, ValueError):
