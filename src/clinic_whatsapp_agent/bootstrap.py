@@ -1,0 +1,96 @@
+"""Composition root: build the configured ports from :class:`Settings`.
+
+T6 wires the clock, secret store, chat model and embeddings; later tasks extend
+this module with repositories, the graph and the application services.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from datetime import datetime
+from pathlib import Path
+
+from clinic_whatsapp_agent.adapters.clock import DemoClock, FrozenClock, SystemClock
+from clinic_whatsapp_agent.adapters.embeddings.factory import (
+    build_embedder as _build_embedder,
+)
+from clinic_whatsapp_agent.adapters.llm.factory import build_chat_model as _build_chat_model
+from clinic_whatsapp_agent.adapters.llm.fake import ScriptRuntime
+from clinic_whatsapp_agent.adapters.llm.scripts import Script, ScriptContext
+from clinic_whatsapp_agent.adapters.secrets import FileSecretStore
+from clinic_whatsapp_agent.application.ports import (
+    ChatModelPort,
+    Clock,
+    EmbeddingsPort,
+    SecretStorePort,
+)
+from clinic_whatsapp_agent.config import ClockMode, Settings
+
+__all__ = [
+    "build_chat_model",
+    "build_clock",
+    "build_embedder",
+    "build_secret_store",
+]
+
+
+def build_secret_store(settings: Settings) -> FileSecretStore:
+    """Open (and create on first write) the 0600 JSON secret store."""
+    return FileSecretStore(settings.secrets_path)
+
+
+def build_clock(
+    settings: Settings,
+    *,
+    mode: ClockMode | None = None,
+    frozen_at: datetime | None = None,
+) -> Clock:
+    """Build the clock selected by ``mode`` (or ``settings.clock``)."""
+    selected = mode or settings.clock
+    if selected == "demo":
+        return DemoClock()
+    if selected == "frozen":
+        if frozen_at is None:
+            raise ValueError("the frozen clock requires frozen_at")
+        return FrozenClock(frozen_at)
+    return SystemClock()
+
+
+def build_chat_model(  # noqa: PLR0913 - mirrors the factory options
+    settings: Settings,
+    *,
+    secret_store: SecretStorePort | None = None,
+    fake_runtime: ScriptRuntime | None = None,
+    fake_scripts: Mapping[str, Script] | None = None,
+    fake_script_paths: Sequence[str | Path] | None = None,
+    fake_default_script: str | None = None,
+    fake_strict: bool = True,
+    script_context: ScriptContext | None = None,
+) -> ChatModelPort:
+    """Build the configured chat-model adapter, creating the secret store if needed."""
+    store = secret_store
+    if store is None and settings.model_provider == "openai":
+        store = build_secret_store(settings)
+    return _build_chat_model(
+        settings,
+        secret_store=store,
+        fake_runtime=fake_runtime,
+        fake_scripts=fake_scripts,
+        fake_script_paths=fake_script_paths,
+        fake_default_script=fake_default_script,
+        fake_strict=fake_strict,
+        script_context=script_context,
+    )
+
+
+def build_embedder(
+    settings: Settings,
+    *,
+    secret_store: SecretStorePort | None = None,
+    api_key: str | None = None,
+) -> EmbeddingsPort:
+    """Build the configured embeddings adapter, creating the secret store if needed."""
+    store = secret_store
+    if store is None and settings.embed_provider == "openai":
+        store = build_secret_store(settings)
+    return _build_embedder(settings, secret_store=store, api_key=api_key)
