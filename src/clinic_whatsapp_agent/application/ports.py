@@ -80,6 +80,8 @@ __all__ = [
     "SessionRepository",
     "TicketRepository",
     "TraceStore",
+    "TranscriberPort",
+    "Transcript",
     "UserRepository",
 ]
 
@@ -204,6 +206,29 @@ class KnowledgeRetrieverPort(Protocol):
     async def reindex(self) -> IndexReport: ...
 
     async def stats(self) -> dict[str, object]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Transcript:
+    """Result of transcribing one voice note (D27)."""
+
+    text: str
+    language: str = "es"
+    duration_s: float = 0.0
+    avg_logprob: float = 0.0
+    no_speech_prob: float = 0.0
+
+
+@runtime_checkable
+class TranscriberPort(Protocol):
+    """Speech-to-text adapter for patient voice notes (D27/S47)."""
+
+    @property
+    def available(self) -> bool: ...
+
+    async def transcribe(
+        self, audio: bytes, mimetype: str, *, language: str = "es"
+    ) -> Transcript: ...
 
 
 @runtime_checkable
