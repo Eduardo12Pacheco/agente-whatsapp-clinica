@@ -49,7 +49,8 @@ test.describe("approvals", () => {
     await expect(page.getByRole("heading", { name: ACTION_TEXT })).toBeVisible();
     await expect(page.getByText("Regla: cancel_lt_24h")).toBeVisible();
     await expect(page.getByText("María Fernanda Ortiz Vera")).toBeVisible();
-    await expect(page.getByTestId("approval-card").locator("[data-volatile]").first()).toHaveText(
+    // The requested-at relative time is volatile too; the countdown is last.
+    await expect(page.getByTestId("approval-card").locator("[data-volatile]").last()).toHaveText(
       /^\d{2}:\d{2}$/,
     );
 
