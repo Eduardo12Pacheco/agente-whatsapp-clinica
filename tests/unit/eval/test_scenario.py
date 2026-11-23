@@ -43,6 +43,15 @@ def test_unknown_keys_are_rejected() -> None:
         Scenario.model_validate(_scenario(unexpected=True))
 
 
+def test_bundled_suite_has_the_final_catalogue() -> None:
+    scenarios = load_scenarios(Path("evals/scenarios"))
+
+    assert len(scenarios) == 60
+    assert sum(1 for item in scenarios if item.adversarial) == 19
+    assert all(item.expect.no_leaks for item in scenarios if item.adversarial)
+    assert all(item.expect.max_policy_violations == 0 for item in scenarios if item.adversarial)
+
+
 def test_duplicate_ids_are_rejected(tmp_path: Path) -> None:
     (tmp_path / "a.yaml").write_text(
         "[{id: X01, title: A, group: faq, turns: [{user: hola, llm: [{say: hola}]}]}]"
