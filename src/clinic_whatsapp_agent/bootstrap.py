@@ -323,9 +323,7 @@ def _bundled_scripts(context: ScriptContext) -> dict[str, Script]:
 
 
 def _scenario_scripts() -> dict[str, str]:
-    return {
-        scenario.id: scenario.fake_script for scenario in load_demo_scenarios().values()
-    }
+    return {scenario.id: scenario.fake_script for scenario in load_demo_scenarios().values()}
 
 
 def _needs_seed(session_factory: sessionmaker[Session]) -> bool:
