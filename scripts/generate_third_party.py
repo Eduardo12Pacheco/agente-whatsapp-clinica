@@ -25,9 +25,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "THIRD_PARTY.md"
 
-# Packages that are optional or platform-specific and therefore absent from this
-# host's virtual environment; their licenses come from the upstream projects.
+# Packages that are optional, platform-specific or only present in the build or
+# voice dependency groups, and therefore absent from the dev-only environment that
+# regenerates this document; their licenses come from the upstream projects.
 FALLBACK_LICENSES: dict[str, str] = {
+    "altgraph": "MIT",
     "av": "BSD-3-Clause (FFmpeg inside is LGPL/GPL)",
     "colorama": "BSD-3-Clause",
     "ctranslate2": "MIT",
@@ -42,7 +44,9 @@ FALLBACK_LICENSES: dict[str, str] = {
     "onnxruntime": "MIT",
     "pefile": "MIT",
     "protobuf": "BSD-3-Clause",
+    "pyinstaller-hooks-contrib": "Apache-2.0",
     "pywin32-ctypes": "BSD-3-Clause",
+    "setuptools": "MIT",
     "tokenizers": "Apache-2.0",
     "tqdm": "MPL-2.0 AND MIT",
     "tzdata": "Apache-2.0",
