@@ -16,12 +16,27 @@ test.describe("app shell", () => {
     await expect(page.getByRole("button", { name: /Buscar/ })).toBeVisible();
   });
 
-  test("theme toggle switches data-theme and persists after reload", async ({ page }) => {
+  test("theme toggle switches data-theme and persists after reload without a flash", async ({ page }) => {
     await page.goto("/bandeja");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.getByTestId("theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await page.addInitScript(() => {
+      const state = window as unknown as { __themeSetWhileLoading: boolean };
+      state.__themeSetWhileLoading = false;
+      const observer = new MutationObserver(() => {
+        if (document.documentElement.getAttribute("data-theme")) {
+          state.__themeSetWhileLoading = document.readyState === "loading";
+          observer.disconnect();
+        }
+      });
+      observer.observe(document, { subtree: true, attributes: true, attributeFilter: ["data-theme"] });
+    });
     await page.reload();
+    await expect(
+      page.evaluate(() => (window as unknown as { __themeSetWhileLoading: boolean }).__themeSetWhileLoading),
+    ).resolves.toBe(true);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.getByTestId("theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
