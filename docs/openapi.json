@@ -522,6 +522,49 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WebjsLinkRequest": {
+        "description": "Explicit ToS-risk acknowledgement required before linking (S40).",
+        "properties": {
+          "acknowledge_tos_risk": {
+            "default": false,
+            "title": "Acknowledge Tos Risk",
+            "type": "boolean"
+          },
+          "text_version": {
+            "default": "",
+            "title": "Text Version",
+            "type": "string"
+          }
+        },
+        "title": "WebjsLinkRequest",
+        "type": "object"
+      },
+      "WebjsStatusEvent": {
+        "description": "State pushed by the sidecar (D21).",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "state": {
+            "minLength": 1,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "WebjsStatusEvent",
+        "type": "object"
       }
     }
   },
@@ -1317,6 +1360,157 @@
           }
         },
         "summary": "Scenarios",
+        "tags": [
+          "channels"
+        ]
+      }
+    },
+    "/api/v1/channels/webjs/inbound": {
+      "post": {
+        "description": "Parse ``clinic.webjs.inbound/v1`` and run the shared conversation path.",
+        "operationId": "webjs_inbound_api_v1_channels_webjs_inbound_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Webjs Inbound Api V1 Channels Webjs Inbound Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Webjs Inbound",
+        "tags": [
+          "channels"
+        ]
+      }
+    },
+    "/api/v1/channels/webjs/link": {
+      "post": {
+        "description": "Audit the ToS acknowledgement and ask the sidecar to start (S40).",
+        "operationId": "webjs_link_api_v1_channels_webjs_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebjsLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Webjs Link Api V1 Channels Webjs Link Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Webjs Link",
+        "tags": [
+          "channels"
+        ]
+      }
+    },
+    "/api/v1/channels/webjs/status": {
+      "get": {
+        "description": "Return the webjs connection state for Ajustes > Canales.",
+        "operationId": "webjs_status_api_v1_channels_webjs_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Webjs Status Api V1 Channels Webjs Status Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Webjs Status",
+        "tags": [
+          "channels"
+        ]
+      }
+    },
+    "/api/v1/channels/webjs/status-events": {
+      "post": {
+        "description": "Cache the sidecar state and fan it out to the UI over SSE.",
+        "operationId": "webjs_status_events_api_v1_channels_webjs_status_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebjsStatusEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Webjs Status Events",
+        "tags": [
+          "channels"
+        ]
+      }
+    },
+    "/api/v1/channels/webjs/unlink": {
+      "post": {
+        "description": "Ask the sidecar to log out and remove the local session.",
+        "operationId": "webjs_unlink_api_v1_channels_webjs_unlink_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Webjs Unlink Api V1 Channels Webjs Unlink Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Webjs Unlink",
         "tags": [
           "channels"
         ]

@@ -29,6 +29,7 @@ from clinic_whatsapp_agent.adapters.api.routes import (
     reminders,
     traces,
     users,
+    webjs,
 )
 from clinic_whatsapp_agent.adapters.api.routes import (
     eval as eval_routes,
@@ -83,7 +84,10 @@ class _LocalSecurityMiddleware(BaseHTTPMiddleware):
                     return _with_headers(
                         json_error(403, "origin_mismatch", "El origen de la solicitud no coincide.")
                     )
-            is_webhook = path.startswith("/api/v1/channels/webjs/")
+            is_webhook = path in {
+                "/api/v1/channels/webjs/inbound",
+                "/api/v1/channels/webjs/status-events",
+            }
             if path not in _CSRF_EXEMPT and not is_webhook:
                 cookie = request.cookies.get(CSRF_COOKIE)
                 header = request.headers.get(CSRF_HEADER)
@@ -118,6 +122,7 @@ def _register_routers(app: FastAPI) -> None:
         knowledge,
         reminders,
         users,
+        webjs,
     ):
         app.include_router(module.router, prefix=prefix)
 
@@ -143,6 +148,7 @@ def create_app(
         if start_workers:
             await container.reminder_scheduler.start()
             await container.approval_expiry_worker.start()
+            await container.outbox_worker.start()
         monitor = asyncio.create_task(
             _model_status_loop(context, interval_s=model_poll_seconds),
             name="clinic-wa-model-status",
@@ -154,6 +160,7 @@ def create_app(
             with suppress(asyncio.CancelledError):
                 await monitor
             if start_workers:
+                await container.outbox_worker.stop()
                 await container.reminder_scheduler.stop()
                 await container.approval_expiry_worker.stop()
 

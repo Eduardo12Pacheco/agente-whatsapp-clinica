@@ -86,6 +86,18 @@ class OutboxService:
             return False
         if item.channel != "simulator" and not getattr(channel, "inline_delivery", False):
             return False
+        return await self.deliver(item)
+
+    async def deliver(self, item: OutboxItem) -> bool:
+        """Send one outbox row through its channel and record the outcome.
+
+        The outbox worker calls this for every non-inline channel, so retries,
+        dead letters and audits follow exactly the same path as inline sends.
+        """
+        channel = self._channels.get(item.channel)
+        if channel is None:
+            await self._fail(item, "channel_not_registered")
+            return False
         now = self._clock.now()
         payload = item.payload
         message = OutboundMessage(
@@ -146,9 +158,19 @@ class OutboxService:
                 event=event,
                 conversation_id=item.conversation_id,
                 target=item.id,
-                details={"error": redacted},
+                details={"error": redacted, "attempts": attempts},
             )
         )
+        if self._events is not None and event == "outbox.dead_letter":
+            await self._events.publish(
+                "channel.status",
+                {
+                    "channel": item.channel,
+                    "state": "dead_letter",
+                    "conversation_id": item.conversation_id,
+                    "message_id": item.id,
+                },
+            )
 
     @staticmethod
     def payload_of(item: OutboxItem) -> dict[str, Any]:

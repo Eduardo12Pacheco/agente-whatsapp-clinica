@@ -17,13 +17,16 @@ from pathlib import Path
 from typing import Any
 
 import aiosqlite
+import httpx
 import yaml
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from clinic_whatsapp_agent.adapters.channels.outbox_worker import OutboxWorker
 from clinic_whatsapp_agent.adapters.channels.registry import ChannelRegistry
 from clinic_whatsapp_agent.adapters.channels.simulator import SimulatorChannel
+from clinic_whatsapp_agent.adapters.channels.webjs import WebjsChannel
 from clinic_whatsapp_agent.adapters.clock import DemoClock, FrozenClock, SystemClock
 from clinic_whatsapp_agent.adapters.embeddings.factory import (
     build_embedder as _build_embedder,
@@ -354,6 +357,8 @@ class Container:
     reminders_service: RemindersService
     reminder_scheduler: ReminderScheduler
     approval_expiry_worker: ApprovalExpiryWorker
+    outbox_worker: OutboxWorker
+    webjs_channel: WebjsChannel | None
     traces: SqlTraceStore
     catalog: SqlCatalogRepository
     users: SqlUserRepository
@@ -366,6 +371,8 @@ class Container:
 
     async def aclose(self) -> None:
         """Release the checkpointer connection, SQLAlchemy engine and indexes."""
+        await self.outbox_worker.stop()
+        await self.channels.stop_all()
         await self.checkpointer_cm.__aexit__(None, None, None)
         self.knowledge.close()
         self.engine.dispose()
@@ -428,6 +435,7 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
     auto_seed: bool = True,
     event_bus: InMemoryEventBus | None = None,
     transcriber: TranscriberPort | None = None,
+    webjs_client: httpx.AsyncClient | None = None,
 ) -> Container:
     """Build every adapter and service the CLI/SDK/API need."""
     settings.home.mkdir(parents=True, exist_ok=True)
@@ -506,9 +514,18 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
     output_filter = OutputFilter(protected, contacts, prompt, internal_document_shingles())
 
     bus = event_bus or InMemoryEventBus()
-    registry = ChannelRegistry(list(channels or [SimulatorChannel()]))
+    if channels is None:
+        default_channels: list[ChannelPort] = [SimulatorChannel()]
+        if settings.webjs_enabled:
+            default_channels.append(WebjsChannel(settings, active_clock, client=webjs_client))
+        registry = ChannelRegistry(default_channels)
+    else:
+        registry = ChannelRegistry(list(channels))
     await registry.start_all()
     outbox = OutboxService(outbox_repo, registry, audit, active_clock, events=bus)
+    webjs_channel = registry.get("webjs")
+    if not isinstance(webjs_channel, WebjsChannel):
+        webjs_channel = None
     handoff = HandoffService(
         tickets,
         conversations=conversations_repo,
@@ -593,6 +610,8 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
         approval_expiry_worker=ApprovalExpiryWorker(
             approvals, interval_s=settings.reminder_interval_s
         ),
+        outbox_worker=OutboxWorker(outbox_repo, outbox, active_clock, interval_s=1.0),
+        webjs_channel=webjs_channel,
         traces=traces,
         catalog=catalog,
         users=users,

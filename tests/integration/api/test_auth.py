@@ -97,8 +97,12 @@ async def test_csrf_required_on_every_unsafe_route(api_env: ApiEnv) -> None:
         assert cookie
         client.headers.pop("X-CSRF-Token", None)
         checked = 0
+        hmac_paths = {
+            "/api/v1/channels/webjs/inbound",
+            "/api/v1/channels/webjs/status-events",
+        }
         for path, operations in schema["paths"].items():
-            if path.startswith("/api/v1/auth/login"):
+            if path.startswith("/api/v1/auth/login") or path in hmac_paths:
                 continue
             for method in operations:
                 if method.upper() not in {"POST", "PUT", "PATCH", "DELETE"}:
