@@ -1,0 +1,8 @@
+script_id: voice_identity
+entries:
+  - call:
+      tool: verify_identity
+      args:
+        cedula: "{{persona.P0002.cedula}}"
+        birth_date: "{{persona.P0002.birth_date}}"
+  - say: "Gracias, su identidad quedó verificada."

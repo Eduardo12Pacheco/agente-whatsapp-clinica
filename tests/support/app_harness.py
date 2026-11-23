@@ -9,7 +9,9 @@ from pathlib import Path
 from typing import Any
 
 from clinic_whatsapp_agent.adapters.clock import FrozenClock
+from clinic_whatsapp_agent.adapters.media.fake_transcriber import FakeTranscriber
 from clinic_whatsapp_agent.application.dto import HandleResult, InboundMessage
+from clinic_whatsapp_agent.application.ports import TranscriberPort
 from clinic_whatsapp_agent.bootstrap import Container, build_container
 from clinic_whatsapp_agent.config import Settings
 from clinic_whatsapp_agent.domain.ids import new_id
@@ -37,6 +39,7 @@ class AppHarness:
         fake_script_paths: list[Path] | None = None,
         default_script: str = "free",
         settings_overrides: dict[str, Any] | None = None,
+        transcriber: TranscriberPort | None = None,
     ) -> AppHarness:
         settings = Settings(
             home=tmp_path / "home",
@@ -53,6 +56,7 @@ class AppHarness:
             fake_script_paths=fake_script_paths,
             fake_default_script=default_script,
             fake_strict=False,
+            transcriber=transcriber or FakeTranscriber(),
         )
         return cls(tmp_path=tmp_path, container=container, clock=clock)
 
@@ -68,6 +72,8 @@ class AppHarness:
         client_message_id: str | None = None,
         kind: str = "text",
         display_name: str | None = None,
+        media: dict[str, Any] | None = None,
+        location: dict[str, Any] | None = None,
     ) -> HandleResult:
         """Send one simulator message through the real conversation service."""
         now = self.clock.now()
@@ -80,6 +86,8 @@ class AppHarness:
             display_name=display_name,
             text=text,
             kind=kind,  # type: ignore[arg-type]
+            media=media,
+            location=location,
             received_at=now,
         )
         return await self.container.conversation_service.handle_inbound(message)

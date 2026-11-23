@@ -7,6 +7,7 @@ module; only interfaces (CLI/SDK/API) call :func:`build_container`.
 
 from __future__ import annotations
 
+import importlib.util
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -37,6 +38,11 @@ from clinic_whatsapp_agent.adapters.llm.scripts import (
     ScriptContext,
     load_script_text,
 )
+from clinic_whatsapp_agent.adapters.media.fake_transcriber import FakeTranscriber
+from clinic_whatsapp_agent.adapters.media.faster_whisper_transcriber import (
+    FasterWhisperTranscriber,
+)
+from clinic_whatsapp_agent.adapters.media.transcriber import UnavailableTranscriber
 from clinic_whatsapp_agent.adapters.persistence.audit import HashChainedAuditLog
 from clinic_whatsapp_agent.adapters.persistence.db import (
     make_engine,
@@ -74,12 +80,14 @@ from clinic_whatsapp_agent.application.ports import (
     Clock,
     EmbeddingsPort,
     SecretStorePort,
+    TranscriberPort,
 )
 from clinic_whatsapp_agent.application.services.appointments_service import AppointmentsService
 from clinic_whatsapp_agent.application.services.approvals_service import ApprovalsService
 from clinic_whatsapp_agent.application.services.conversation_service import ConversationService
 from clinic_whatsapp_agent.application.services.handoff_service import HandoffService
 from clinic_whatsapp_agent.application.services.knowledge_service import KnowledgeService
+from clinic_whatsapp_agent.application.services.media_service import MediaService
 from clinic_whatsapp_agent.application.services.outbox_service import OutboxService
 from clinic_whatsapp_agent.application.services.patients_service import PatientsService
 from clinic_whatsapp_agent.config import ClockMode, ModelProvider, Settings
@@ -94,6 +102,7 @@ __all__ = [
     "build_graph",
     "build_knowledge_service",
     "build_secret_store",
+    "build_transcriber",
     "internal_document_shingles",
     "invoke_graph",
     "open_checkpointer",
@@ -166,6 +175,23 @@ def build_embedder(
     if store is None and settings.embed_provider == "openai":
         store = build_secret_store(settings)
     return _build_embedder(settings, secret_store=store, api_key=api_key)
+
+
+def build_transcriber(settings: Settings) -> TranscriberPort:
+    """Build the voice adapter: fake in demo mode, faster-whisper when installed.
+
+    A missing optional dependency or model is not an error: the adapter reports
+    ``available=False`` and the media service asks the patient to write instead
+    (D27/S47).
+    """
+    if settings.model_provider == "fake":
+        return FakeTranscriber()
+    adapter = FasterWhisperTranscriber(settings.voice_model_dir, model_size=settings.voice_model)
+    if adapter.available:
+        return adapter
+    if importlib.util.find_spec("faster_whisper") is None:
+        return UnavailableTranscriber("faster-whisper not installed")
+    return UnavailableTranscriber("whisper model not downloaded")
 
 
 def build_knowledge_service(
@@ -339,6 +365,7 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
     fake_strict: bool = False,
     auto_seed: bool = True,
     event_bus: InMemoryEventBus | None = None,
+    transcriber: TranscriberPort | None = None,
 ) -> Container:
     """Build every adapter and service the CLI/SDK/API need."""
     settings.home.mkdir(parents=True, exist_ok=True)
@@ -373,6 +400,12 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
     await knowledge_service.ensure_indexes()
 
     facts = load_clinic_facts()
+    media_service = MediaService(
+        settings=settings,
+        transcriber=transcriber or build_transcriber(settings),
+        facts=facts,
+        clock=active_clock,
+    )
     patients = SqlPatientRepository(session_factory)
     appointments = SqlAppointmentRepository(session_factory)
     reminders = SqlReminderRepository(session_factory)
@@ -464,6 +497,7 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
         outbox=outbox,
         event_bus=bus,
         script_selector=selector,
+        media_service=media_service,
     )
     approvals = ApprovalsService(approvals_repo, conversation_service, active_clock)
     return Container(

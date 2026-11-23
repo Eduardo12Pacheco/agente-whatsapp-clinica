@@ -1,0 +1,4 @@
+script_id: voice_hours
+entries:
+  - say: >
+      Los sábados atendemos de 08:00 a 13:00. ¿Desea que le ayude a agendar una cita?

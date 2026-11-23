@@ -48,6 +48,10 @@ from clinic_whatsapp_agent.application.ports import (
     EventBusPort,
     InboundEventRepository,
 )
+from clinic_whatsapp_agent.application.services.media_service import (
+    MediaOutcome,
+    MediaService,
+)
 from clinic_whatsapp_agent.application.services.outbox_service import OutboxService
 from clinic_whatsapp_agent.domain.conversation import ConversationStateMachine
 from clinic_whatsapp_agent.domain.ids import new_id
@@ -83,6 +87,7 @@ class ConversationService:
         outbox: OutboxService,
         event_bus: EventBusPort,
         script_selector: Callable[[str, str], None] | None = None,
+        media_service: MediaService | None = None,
     ) -> None:
         self._deps = deps
         self._graph = graph
@@ -90,6 +95,7 @@ class ConversationService:
         self._outbox = outbox
         self._events = event_bus
         self._script_selector = script_selector
+        self._media = media_service
         self._locks: OrderedDict[str, asyncio.Lock] = OrderedDict()
         self._flood: dict[str, deque[datetime]] = {}
         self._throttle_notices: dict[str, datetime] = {}
@@ -190,7 +196,7 @@ class ConversationService:
             )
 
     # --------------------------------------------------------------- pipeline
-    async def _handle_locked(self, msg: InboundMessage) -> HandleResult:
+    async def _handle_locked(self, msg: InboundMessage) -> HandleResult:  # noqa: PLR0911
         now = self._deps.clock.now()
         conversation = await self._get_or_create(msg, now)
         fresh = await self._inbound_events.register(
@@ -202,8 +208,9 @@ class ConversationService:
                 status=conversation.status.value,
                 duplicate=True,
             )
-        text = (msg.text or "").strip()
-        await self._persist_inbound(conversation, msg, text, now)
+        outcome = await self._resolve_media(msg, now)
+        text = (outcome.text or "").strip()
+        await self._persist_inbound(conversation, msg, text, now, meta=outcome.meta)
         emergency = self._is_emergency(text)
         if emergency and conversation.status is not ConversationStatus.BOT:
             return await self._owned_emergency(conversation, msg, text, now)
@@ -213,7 +220,31 @@ class ConversationService:
             return await self._store_for_human(conversation, text, now)
         if conversation.status is ConversationStatus.PENDING_APPROVAL:
             return await self._pending_approval_reply(conversation, now)
-        return await self._run_graph(conversation, msg, text, now)
+        if outcome.route == "reply":
+            return await self._media_reply(
+                conversation,
+                outcome.reply or MSG.media_unsupported,
+                now=now,
+                kind=outcome.kind,
+            )
+        return await self._run_graph(
+            conversation,
+            msg,
+            text,
+            now,
+            input_source=outcome.input_source,
+            input_kind=outcome.kind,
+        )
+
+    async def _resolve_media(self, msg: InboundMessage, now: datetime) -> MediaOutcome:
+        if self._media is None:
+            return MediaOutcome(
+                route="text",
+                text=(msg.text or "").strip(),
+                meta={"source": "text"},
+                kind="text",
+            )
+        return await self._media.resolve(msg, now=now)
 
     async def _get_or_create(self, msg: InboundMessage, now: datetime) -> Conversation:
         conversation = await self._deps.conversations.get_by_chat(msg.channel, msg.external_chat_id)
@@ -258,7 +289,13 @@ class ConversationService:
         return await self._deps.conversations.save(updated, now=now)
 
     async def _persist_inbound(
-        self, conversation: Conversation, msg: InboundMessage, text: str, now: datetime
+        self,
+        conversation: Conversation,
+        msg: InboundMessage,
+        text: str,
+        now: datetime,
+        *,
+        meta: Mapping[str, Any] | None = None,
     ) -> None:
         await self._deps.conversations.add_message(
             Message(
@@ -268,6 +305,7 @@ class ConversationService:
                 sender="patient",
                 kind=msg.kind,
                 body=text,
+                meta=dict(meta or {}),
                 external_id=msg.external_message_id,
                 created_at=now,
             )
@@ -298,6 +336,37 @@ class ConversationService:
         await self._deps.conversations.save(updated, now=now)
         await self._publish_conversation(updated)
         return HandleResult(conversation_id=conversation.id, status=updated.status.value)
+
+    async def _media_reply(
+        self,
+        conversation: Conversation,
+        reply: str,
+        *,
+        now: datetime,
+        kind: str,
+    ) -> HandleResult:
+        outbound = await self._send_agent_reply(conversation, reply, now=now)
+        updated = replace(
+            conversation,
+            last_activity_at=now,
+            updated_at=now,
+            unread_count=conversation.unread_count + 1,
+            last_message_preview=reply[:140],
+        )
+        await self._deps.conversations.save(updated, now=now)
+        await self._publish_conversation(updated)
+        return HandleResult(
+            conversation_id=conversation.id,
+            status=updated.status.value,
+            replies=(outbound,),
+            events=(
+                MessageEvent(
+                    conversation_id=conversation.id,
+                    text=reply,
+                    created_at=now,
+                ),
+            ),
+        )
 
     async def _pending_approval_reply(
         self, conversation: Conversation, now: datetime
@@ -451,12 +520,15 @@ class ConversationService:
         )
 
     # ------------------------------------------------------------------- graph
-    async def _run_graph(
+    async def _run_graph(  # noqa: PLR0913 - explicit pipeline context
         self,
         conversation: Conversation,
         msg: InboundMessage,
         text: str,
         now: datetime,
+        *,
+        input_source: str = "text",
+        input_kind: str | None = None,
     ) -> HandleResult:
         if conversation.scenario_id and self._script_selector is not None:
             self._script_selector(conversation.id, conversation.scenario_id)
@@ -466,8 +538,8 @@ class ConversationService:
             "channel": conversation.channel,
             "chat_phone": msg.sender_phone,
             "user_text": text,
-            "input_source": "text",
-            "input_kind": msg.kind,
+            "input_source": input_source,
+            "input_kind": input_kind or msg.kind,
             "quick_reply_action": None,
             "scenario_id": conversation.scenario_id,
             "open_reminder_id": conversation.open_reminder_id,
@@ -487,6 +559,8 @@ class ConversationService:
             payload = {}
             approval = None
             reply = str(value.get("reply") or "").strip() or MSG.unknown_request
+            if _voice_identity_denied(value):
+                reply = MSG.voice_identity_denied
             target = self._status_for(conversation, value, now)
         verification = dict(value.get("verification") or conversation.verification)
         notice_sent_at = conversation.notice_sent_at
@@ -782,3 +856,13 @@ class ConversationService:
     def redact(value: str) -> str:
         """Expose the shared redaction helper to CLI renderers."""
         return redact_pii(value)
+
+
+def _voice_identity_denied(value: Mapping[str, Any]) -> bool:
+    """Return whether a voice turn tried an identity tool and was denied (S50)."""
+    for event in value.get("events") or []:
+        if not isinstance(event, Mapping):
+            continue
+        if event.get("type") == "tool_call" and event.get("code") == "text_required_for_identity":
+            return True
+    return False
