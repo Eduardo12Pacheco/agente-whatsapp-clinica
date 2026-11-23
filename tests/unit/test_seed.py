@@ -32,8 +32,9 @@ from clinic_whatsapp_agent.adapters.persistence.tables import (
     UserTable,
 )
 from clinic_whatsapp_agent.application.facts import load_clinic_facts
+from clinic_whatsapp_agent.domain.booking_rules import BookingFacts, BookingRules
 from clinic_whatsapp_agent.domain.cedula import validate_cedula
-from clinic_whatsapp_agent.domain.models import AppointmentStatus, age_on
+from clinic_whatsapp_agent.domain.models import AppointmentStatus, Patient, Slot, age_on
 from clinic_whatsapp_agent.domain.schedule import Interval
 
 REFERENCE = date(2026, 12, 1)
@@ -246,6 +247,72 @@ def test_fixed_demo_personas(seeded: tuple[object, sessionmaker[Session]]) -> No
         p0006 = session.get(PatientTable, "P0006")
         assert age_on(p0005.birth_date, REFERENCE) == 9
         assert age_on(p0006.birth_date, REFERENCE) == 15
+
+
+def test_appointments_pass_booking_rules(
+    seeded: tuple[object, sessionmaker[Session]],
+) -> None:
+    _engine, session_factory = seeded
+    facts = load_clinic_facts()
+    demo_now = datetime(2026, 12, 1, 9, 0, tzinfo=facts.tz)
+    with session_factory() as session:
+        patients = {row.id: row for row in session.scalars(select(PatientTable)).all()}
+        appointments = list(
+            session.scalars(select(AppointmentTable).order_by(AppointmentTable.start_at)).all()
+        )
+    history: dict[str, list[AppointmentTable]] = {}
+    for appointment in appointments:
+        patient_row = patients[appointment.patient_id]
+        clinical_facts = BookingFacts(
+            has_prior_consult=any(
+                prior.service_code == "CON" and prior.status in {"scheduled", "completed"}
+                for prior in history.get(appointment.patient_id, [])
+            ),
+            has_referral=patient_row.has_referral,
+            has_orthodontic_history=any(
+                prior.service_code in {"ORV", "ORC"} and prior.status in {"scheduled", "completed"}
+                for prior in history.get(appointment.patient_id, [])
+            ),
+            guardian_on_file=bool(patient_row.guardian_name),
+            overlapping_appointment=False,
+            upcoming_count=sum(
+                1
+                for prior in history.get(appointment.patient_id, [])
+                if prior.status == "scheduled" and prior.start_at >= demo_now
+            ),
+        )
+        patient = _patient_from_row(patient_row)
+        slot = Slot(
+            practitioner_id=appointment.practitioner_id,
+            branch_code=appointment.branch_code,
+            service_code=appointment.service_code,
+            start_at=appointment.start_at.astimezone(facts.tz),
+            duration_min=(appointment.end_at - appointment.start_at).seconds // 60,
+        )
+        denial = BookingRules.check(
+            patient, facts.service(appointment.service_code), slot, clinical_facts
+        )
+        assert denial is None, (appointment.id, denial)
+        history.setdefault(appointment.patient_id, []).append(appointment)
+
+
+def _patient_from_row(row: PatientTable) -> Patient:
+    return Patient(
+        id=row.id,
+        full_name=row.full_name,
+        cedula=row.cedula,
+        birth_date=row.birth_date,
+        sex=row.sex,
+        phone=row.phone or "",
+        email=row.email or "",
+        preferred_branch=row.preferred_branch,
+        insurer=row.insurer,
+        guardian_name=row.guardian_name,
+        guardian_cedula=row.guardian_cedula,
+        consent_lopdp_at=row.consent_lopdp_at,
+        reminder_opt_in=row.reminder_opt_in,
+        has_referral=row.has_referral,
+    )
 
 
 def test_reminders_for_future_scheduled_appointments(
