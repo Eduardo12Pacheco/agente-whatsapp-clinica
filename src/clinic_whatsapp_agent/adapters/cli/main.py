@@ -11,8 +11,10 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from clinic_whatsapp_agent import __version__
+from clinic_whatsapp_agent.adapters.cli.audit import audit_app
 from clinic_whatsapp_agent.adapters.cli.chat import chat_command
 from clinic_whatsapp_agent.adapters.cli.clock import clock_app
+from clinic_whatsapp_agent.adapters.cli.db import db_app
 from clinic_whatsapp_agent.adapters.cli.docs import docs_app
 from clinic_whatsapp_agent.adapters.cli.doctor import doctor
 from clinic_whatsapp_agent.adapters.cli.eval import eval_command
@@ -49,6 +51,8 @@ privacy_app = typer.Typer(
     no_args_is_help=True,
 )
 app.add_typer(privacy_app, name="privacy")
+app.add_typer(audit_app, name="audit")
+app.add_typer(db_app, name="db")
 app.add_typer(docs_app, name="docs")
 app.add_typer(knowledge_app, name="knowledge")
 app.add_typer(reminders_app, name="reminders")
