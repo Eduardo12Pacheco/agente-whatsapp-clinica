@@ -52,3 +52,8 @@ def test_new_id_rejects_invalid_prefixes(prefix: str) -> None:
 def test_new_id_requires_an_aware_datetime() -> None:
     with pytest.raises(ValueError, match="timezone"):
         new_id("conv", datetime(2026, 12, 1, 14, 0), random.Random(1))
+
+
+def test_new_id_rejects_pre_epoch_timestamps() -> None:
+    with pytest.raises(ValueError, match="timestamp"):
+        new_id("conv", datetime(1960, 1, 1, tzinfo=UTC), random.Random(1))

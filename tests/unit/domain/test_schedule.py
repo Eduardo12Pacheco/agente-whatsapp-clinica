@@ -361,3 +361,57 @@ def test_opening_hours_report_closed_days() -> None:
     assert _hours().is_open(SUNDAY) is False
     assert _hours().is_open(TUESDAY) is True
     assert _schedule().is_open(date(2026, 12, 25)) is False
+
+
+def test_opening_hours_reject_invalid_weekdays() -> None:
+    with pytest.raises(ScheduleError, match="weekday"):
+        OpeningHours({7: (time(8, 0), time(19, 0))})
+
+
+def test_opening_hours_reject_inverted_ranges() -> None:
+    with pytest.raises(ScheduleError, match="inverted"):
+        OpeningHours({0: (time(19, 0), time(8, 0))})
+
+
+def test_unknown_practitioner_raises() -> None:
+    with pytest.raises(ScheduleError, match="unknown practitioner"):
+        _schedule().for_practitioner("D99")
+
+
+def test_valid_slot_rejects_a_non_positive_grid() -> None:
+    with pytest.raises(ScheduleError, match="grid"):
+        valid_slot(_service(), _practitioner(), _schedule(), [], NOW, _at(TUESDAY, 10), grid=0)
+
+
+def test_valid_slot_rejects_a_start_before_opening() -> None:
+    early_now = _at(date(2026, 11, 30), 9)
+    assert not valid_slot(
+        _service(), _practitioner(), _schedule(), [], early_now, _at(TUESDAY, 7, 45)
+    )
+
+
+def test_generate_slots_rejects_a_non_positive_grid() -> None:
+    with pytest.raises(ScheduleError, match="grid"):
+        generate_slots(_service(), _practitioner(), _schedule(), [], NOW, TUESDAY, SATURDAY, grid=0)
+
+
+def test_generate_slots_rejects_ranges_over_the_cap() -> None:
+    with pytest.raises(ScheduleError, match="exceeds"):
+        generate_slots(
+            _service(),
+            _practitioner(),
+            _schedule(),
+            [],
+            NOW,
+            date(2026, 12, 1),
+            date(2027, 2, 1),
+        )
+
+
+def test_pick_diverse_handles_an_empty_list() -> None:
+    assert pick_diverse([], limit=5) == []
+
+
+def test_parse_slot_id_rejects_impossible_calendar_dates() -> None:
+    with pytest.raises(ScheduleError, match="invalid slot start"):
+        parse_slot_id("D01|URD|LIM|2026-13-40T10:00")

@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from clinic_whatsapp_agent.domain.classification import Classified, DataClass, strip_to
+from clinic_whatsapp_agent.domain.errors import DomainError, InvalidCedula
 
 
 def test_data_class_is_ordered_from_public_to_secret() -> None:
@@ -64,3 +65,10 @@ def test_strip_to_preserves_insertion_order_and_does_not_mutate_input() -> None:
 
     assert list(result) == ["a", "c"]
     assert len(fields) == 3
+
+
+def test_domain_error_subclasses_are_typed() -> None:
+    error = InvalidCedula()
+
+    assert isinstance(error, DomainError)
+    assert "cédula" in str(error)

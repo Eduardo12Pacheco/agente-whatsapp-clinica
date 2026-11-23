@@ -7,6 +7,7 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -15,6 +16,7 @@ from clinic_whatsapp_agent.domain.cedula import (
     generate_synthetic,
     validate_cedula,
 )
+from clinic_whatsapp_agent.domain.geo import haversine_km
 from clinic_whatsapp_agent.domain.models import Practitioner, Service
 from clinic_whatsapp_agent.domain.schedule import (
     ClinicSchedule,
@@ -24,6 +26,7 @@ from clinic_whatsapp_agent.domain.schedule import (
     PractitionerSchedule,
     generate_slots,
 )
+from clinic_whatsapp_agent.domain.text import normalize, tokenize, word_shingles
 
 
 def _random_digits(rng: random.Random, count: int) -> str:
@@ -145,3 +148,38 @@ def test_generated_slots_never_overlap_existing_intervals(
 @given(day=st.dates(min_value=date(2027, 2, 8), max_value=date(2027, 2, 9)))
 def test_declared_holidays_are_never_open(day: date) -> None:
     assert not _clinic_schedule().is_open(day)
+
+
+@given(
+    lat1=st.floats(min_value=-89.0, max_value=89.0),
+    lon1=st.floats(min_value=-179.0, max_value=179.0),
+    lat2=st.floats(min_value=-89.0, max_value=89.0),
+    lon2=st.floats(min_value=-179.0, max_value=179.0),
+)
+def test_haversine_is_symmetric_and_zero_on_the_same_point(
+    lat1: float, lon1: float, lat2: float, lon2: float
+) -> None:
+    assert haversine_km(lat1, lon1, lat2, lon2) == pytest.approx(
+        haversine_km(lat2, lon2, lat1, lon1)
+    )
+    assert haversine_km(lat1, lon1, lat1, lon1) == pytest.approx(0.0, abs=1e-9)
+
+
+@given(text=st.text(max_size=200))
+def test_normalize_is_idempotent_for_arbitrary_text(text: str) -> None:
+    once = normalize(text)
+
+    assert normalize(once) == once
+    assert "  " not in once
+
+
+@given(text=st.text(min_size=1, max_size=200))
+def test_shingles_are_always_a_subset_of_the_token_stream(text: str) -> None:
+    tokens = tokenize(text)
+    shingles = word_shingles(text, 2)
+
+    for shingle in shingles:
+        parts = shingle.split(" ")
+        assert len(parts) == 2
+        assert all(part for part in parts)
+    assert len(shingles) <= max(len(tokens) - 1, 0)

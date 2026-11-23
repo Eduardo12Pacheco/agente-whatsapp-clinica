@@ -8,6 +8,7 @@ import pytest
 
 from clinic_whatsapp_agent.domain.cedula import (
     check_digit,
+    digits_only,
     generate_synthetic,
     validate_cedula,
 )
@@ -93,3 +94,8 @@ def test_check_digit_rejects_a_bad_prefix() -> None:
         check_digit("123")
     with pytest.raises(ValueError, match="9"):
         check_digit("12345678a")
+
+
+def test_digits_only_keeps_only_decimal_digits() -> None:
+    assert digits_only("+593 99-000") == "59399000"
+    assert digits_only("abc") == ""
