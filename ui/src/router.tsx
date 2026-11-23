@@ -4,6 +4,7 @@ import { AppShell } from "@/components/AppShell";
 
 import { LoginPage } from "@/features/auth/LoginPage";
 import { AgendaPage } from "@/features/agenda/AgendaPage";
+import { AuditPage } from "@/features/audit/AuditPage";
 import { ApprovalsPage } from "@/features/approvals/ApprovalsPage";
 import { InboxPage } from "@/features/inbox/InboxPage";
 import { PatientsPage } from "@/features/patients/PatientsPage";
@@ -30,7 +31,7 @@ export const routes = [
       { path: "pacientes", element: <PatientsPage /> },
       { path: "pacientes/:patientId", element: <PatientsPage /> },
       { path: "agenda", element: <AgendaPage /> },
-      { path: "auditoria", element: <PlaceholderPage titleKey="pages.auditoria.title" /> },
+      { path: "auditoria", element: <AuditPage /> },
       { path: "trazas", element: <PlaceholderPage titleKey="pages.trazas.title" /> },
       { path: "trazas/:runId", element: <PlaceholderPage titleKey="pages.trazas.title" /> },
       { path: "evaluacion", element: <PlaceholderPage titleKey="pages.evaluacion.title" /> },
