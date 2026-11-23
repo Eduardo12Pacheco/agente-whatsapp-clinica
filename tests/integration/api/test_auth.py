@@ -87,3 +87,38 @@ async def test_origin_mismatch(api_env: ApiEnv) -> None:
         )
         assert response.status_code == 403
         assert response.json()["error"]["code"] == "origin_mismatch"
+
+
+async def test_csrf_required_on_every_unsafe_route(api_env: ApiEnv) -> None:
+    schema = api_env.app.openapi()
+    async with api_env.client() as client:
+        await api_env.login(client, "admin")
+        cookie = client.cookies.get("clinic_csrf")
+        assert cookie
+        client.headers.pop("X-CSRF-Token", None)
+        checked = 0
+        for path, operations in schema["paths"].items():
+            if path.startswith("/api/v1/auth/login"):
+                continue
+            for method in operations:
+                if method.upper() not in {"POST", "PUT", "PATCH", "DELETE"}:
+                    continue
+                concrete = path
+                for placeholder in (
+                    "conversation_id",
+                    "approval_id",
+                    "patient_id",
+                    "run_id",
+                    "user_id",
+                    "report_id",
+                    "appointment_id",
+                ):
+                    concrete = concrete.replace("{" + placeholder + "}", "x")
+                response = await client.request(method.upper(), concrete, json={})
+                assert response.status_code == 403, (
+                    f"{method.upper()} {concrete} accepted a request without CSRF: "
+                    f"{response.status_code} {response.text}"
+                )
+                assert response.json()["error"]["code"] == "csrf_failed"
+                checked += 1
+        assert checked >= 20
