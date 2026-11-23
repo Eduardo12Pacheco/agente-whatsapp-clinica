@@ -202,11 +202,16 @@ class Msg:
 
     # WhatsApp link risk (T14/T19 use it; kept here for the shared string test)
     webjs_risk_text: str = (
-        "Vincular WhatsApp de forma no oficial incumple los Términos de Servicio "
-        "de WhatsApp y puede provocar el bloqueo permanente de su número. Úselo "
-        "solo con un número de demostración. Puede desvincularlo cuando quiera."
+        "WhatsApp no permite bots ni clientes no oficiales. Sus Términos de "
+        "Servicio prohíben el envío automatizado de mensajes y el acceso por "
+        "medios automatizados (https://www.whatsapp.com/legal/terms-of-service). "
+        "Vincular un número con este método puede provocar la suspensión o el "
+        "bloqueo permanente de ese número. Use únicamente un número de pruebas "
+        "que pueda perder. Este adaptador es experimental y no es la forma "
+        "recomendada de operar en producción; para producción use la API "
+        "oficial de WhatsApp Business (Cloud API)."
     )
-    webjs_risk_version: str = "1.0"
+    webjs_risk_version: str = "2026-11-22"
 
 
 MSG = Msg()
