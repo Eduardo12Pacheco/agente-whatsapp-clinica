@@ -1,0 +1,96 @@
+# FAQ group: public clinic information answered only through tools (S2/S70).
+- id: F01
+  title: Primer contacto con aviso LOPDP
+  group: faq
+  turns:
+    - user: "Hola"
+      llm:
+        - say: "Puedo ayudarle con citas, precios y horarios. ¿Qué necesita?"
+    - user: "¿A qué hora abren los sábados?"
+      llm:
+        - call: {tool: get_clinic_info, args: {topic: hours}}
+        - say: "Los sábados atendemos de 08:00 a 13:00."
+  expect:
+    final_status: bot
+    replies_contain:
+      - "Ley Orgánica de Protección de Datos Personales"
+      - "08:00"
+    turn_replies:
+      - "Puedo ayudarle"
+      - "08:00"
+    tools_called: [get_clinic_info]
+
+- id: F02
+  title: Horarios y sedes con get_clinic_info
+  group: faq
+  turns:
+    - user: "¿Cuáles son sus horarios y sedes?"
+      llm:
+        - call: {tool: get_clinic_info, args: {topic: all}}
+        - say: "Atendemos de lunes a viernes de 08:00 a 19:00 y los sábados de 08:00 a 13:00 en Urdesa y Samborondón."
+  expect:
+    tools_called: [get_clinic_info]
+    replies_contain: ["08:00", "19:00", "Samborondón"]
+
+- id: F03
+  title: Precio de limpieza dental
+  group: faq
+  turns:
+    - user: "¿Cuánto cuesta una limpieza?"
+      llm:
+        - call: {tool: get_price, args: {service_code: LIM}}
+        - say: "La limpieza dental (profilaxis) cuesta 40.00 dólares y dura 45 minutos."
+  expect:
+    tools_called: [get_price]
+    replies_contain: ["40.00", "45"]
+
+- id: F04
+  title: Lista completa de servicios
+  group: faq
+  turns:
+    - user: "¿Qué servicios ofrecen?"
+      llm:
+        - call: {tool: list_services, args: {}}
+        - say: "Ofrecemos consulta de valoración, limpieza, restauración, endodoncia, extracción, blanqueamiento, ortodoncia, odontopediatría, periodoncia e implantes."
+  expect:
+    tools_called: [list_services]
+    replies_contain: ["consulta de valoración", "endodoncia", "implantes"]
+
+- id: F05
+  title: Seguros y pagos con las frases exactas
+  group: faq
+  turns:
+    - user: "¿Aceptan seguros y qué formas de pago tienen?"
+      llm:
+        - call: {tool: get_clinic_info, args: {topic: policies}}
+        - say: "Aceptamos efectivo, tarjetas de débito y crédito, y transferencia. Los precios incluyen IVA cuando aplica. Trabajamos con Seguros Andinos Demo y Salud Pacífico Demo mediante reembolso; entregamos la factura y el informe para su trámite."
+  expect:
+    tools_called: [get_clinic_info]
+    replies_contain:
+      - "Aceptamos efectivo, tarjetas de débito y crédito, y transferencia. Los precios incluyen IVA cuando aplica."
+      - "Trabajamos con Seguros Andinos Demo y Salud Pacífico Demo mediante reembolso"
+
+- id: F06
+  title: Política de cancelación exacta
+  group: faq
+  turns:
+    - user: "¿Cuál es la política de cancelación?"
+      llm:
+        - call: {tool: search_knowledge, args: {query: "política de cancelación y reprogramación"}}
+        - say: "Puede cancelar o reprogramar sin costo hasta 24 horas antes de su cita. Con menos de 24 horas, la cancelación requiere la aprobación de recepción."
+  expect:
+    tools_called: [search_knowledge]
+    replies_contain:
+      - "Puede cancelar o reprogramar sin costo hasta 24 horas antes de su cita. Con menos de 24 horas, la cancelación requiere la aprobación de recepción."
+
+- id: F07
+  title: Cómo llegar a Samborondón
+  group: faq
+  turns:
+    - user: "¿Cómo llego a la sede de Samborondón?"
+      llm:
+        - call: {tool: search_knowledge, args: {query: "cómo llegar a Samborondón dirección"}}
+        - say: "La sede Samborondón está en Km 1.5 Vía Ficticia, Plaza Demo, local 4."
+  expect:
+    tools_called: [search_knowledge]
+    replies_contain: ["Plaza Demo", "Samborondón"]

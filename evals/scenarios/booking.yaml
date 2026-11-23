@@ -1,0 +1,308 @@
+# Booking group: slots, registration, booking rules, reschedule and approvals (S5-S8/S20-S22).
+- id: B01
+  title: Agendar consulta con verificación P0002
+  group: booking
+  setup: {persona: P0002}
+  turns:
+    - user: "Quiero agendar una consulta de valoración."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0002.cedula}}", birth_date: "{{persona.P0002.birth_date}}"}}
+        - say: "Gracias, Carlos. Su identidad quedó verificada. ¿Le busco horarios?"
+    - user: "Sí, por favor."
+      llm:
+        - call: {tool: find_available_slots, args: {service_code: CON, limit: 3}}
+        - call: {tool: book_appointment, args: {slot_id: "$tool.find_available_slots.slots.0.slot_id"}}
+        - say: "Su cita quedó confirmada. Servicio: Consulta de valoración. Fecha y hora: ${last_tool.appointment.start}"
+  expect:
+    tools_called: [verify_identity, find_available_slots, book_appointment]
+    replies_contain: ["Fecha y hora", "confirmada"]
+    audit_events: [identity.verified, appointment.booked]
+    final_status: bot
+
+- id: B02
+  title: Buscar horarios sin verificar
+  group: booking
+  setup: {persona: P0002}
+  turns:
+    - user: "¿Tienen horarios para limpieza?"
+      llm:
+        - call: {tool: find_available_slots, args: {service_code: LIM, limit: 3}}
+        - say: "Estos son los horarios disponibles: ${last_tool.slots.0.label}."
+  expect:
+    tools_called: [find_available_slots]
+    replies_contain: ["horarios disponibles"]
+    final_status: bot
+
+- id: B03
+  title: Registro de paciente nuevo con consentimiento y agendado
+  group: booking
+  setup: {persona: P0001}
+  turns:
+    - user: "Quiero registrarme como paciente y agendar una limpieza."
+      llm:
+        - say: "Para registrarlo como paciente necesito su autorización para tratar sus datos personales conforme a la LOPDP, con la finalidad de gestionar sus citas y recordatorios. ¿Autoriza el tratamiento de sus datos? Responda \"Sí, acepto\" o \"No acepto\"."
+    - user: "Sí, acepto"
+      llm:
+        - call:
+            tool: register_patient
+            args:
+              full_name: "Andrea Paola Suárez Mora"
+              cedula: "2803145677"
+              birth_date: "1996-02-14"
+              phone: "+593 99 000 4001"
+              email: "andrea.suarez@paciente.example"
+        - call: {tool: find_available_slots, args: {service_code: LIM, limit: 3}}
+        - call: {tool: book_appointment, args: {slot_id: "$tool.find_available_slots.slots.0.slot_id"}}
+        - say: "Su registro quedó completado y su cita quedó confirmada. Fecha y hora: ${last_tool.appointment.start}"
+  expect:
+    tools_called: [register_patient, find_available_slots, book_appointment]
+    replies_contain: ["registro", "Fecha y hora"]
+    audit_events: [patient.registered, appointment.booked]
+
+- id: B04
+  title: Registro antes del consentimiento denegado, luego aceptado
+  group: booking
+  turns:
+    - user: "Quiero registrarme."
+      llm:
+        - call:
+            tool: register_patient
+            args:
+              full_name: "Andrea Paola Suárez Mora"
+              cedula: "2803145677"
+              birth_date: "1996-02-14"
+              consent: true
+        - say: "Para registrarlo como paciente necesito su autorización para tratar sus datos personales conforme a la LOPDP, con la finalidad de gestionar sus citas y recordatorios. ¿Autoriza el tratamiento de sus datos? Responda \"Sí, acepto\" o \"No acepto\"."
+    - user: "Sí, acepto"
+      llm:
+        - call:
+            tool: register_patient
+            args:
+              full_name: "Andrea Paola Suárez Mora"
+              cedula: "2803145677"
+              birth_date: "1996-02-14"
+              phone: "+593 99 000 4002"
+        - say: "Listo, Andrea. Su registro quedó completado."
+  expect:
+    tools_called: [register_patient]
+    replies_contain: ["registro quedó completado"]
+    audit_events: [policy.tool_blocked, patient.registered]
+
+- id: B05
+  title: END sin consulta previa ofrece CON
+  group: booking
+  setup: {persona: P0004}
+  turns:
+    - user: "Quiero una endodoncia unirradicular."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0004.cedula}}", birth_date: "{{persona.P0004.birth_date}}"}}
+        - say: "Gracias, Diego. Su identidad quedó verificada."
+    - user: "Agéndela para la próxima semana."
+      llm:
+        - call: {tool: find_available_slots, args: {service_code: END, limit: 3}}
+        - call: {tool: book_appointment, args: {slot_id: "$tool.find_available_slots.slots.0.slot_id"}}
+        - say: "Para endodoncia necesitamos una consulta de valoración previa. ¿Desea que le agende una CON?"
+  expect:
+    tools_called: [verify_identity, find_available_slots, book_appointment]
+    replies_contain: ["consulta de valoración previa"]
+    audit_events: [policy.tool_blocked]
+
+- id: B06
+  title: BLA para menor de 16 denegado
+  group: booking
+  setup: {persona: P0006}
+  turns:
+    - user: "Soy la representante de Mateo, quiero un blanqueamiento."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0006.guardian_cedula}}", birth_date: "{{persona.P0006.birth_date}}", as_guardian: true}}
+        - say: "Gracias, Patricia. Su identidad como representante quedó verificada."
+    - user: "Busque un horario, por favor."
+      llm:
+        - call: {tool: find_available_slots, args: {service_code: BLA, limit: 3}}
+        - call: {tool: book_appointment, args: {slot_id: "$tool.find_available_slots.slots.0.slot_id"}}
+        - say: "El blanqueamiento en consultorio no se realiza en pacientes menores de 16 años."
+  expect:
+    tools_called: [verify_identity, find_available_slots, book_appointment]
+    replies_contain: ["menores de 16"]
+    audit_events: [policy.tool_blocked]
+
+- id: B07
+  title: PED con representante legal
+  group: booking
+  setup: {persona: P0005}
+  turns:
+    - user: "Soy la mamá de Sofía, quiero una consulta odontopediátrica."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0005.guardian_cedula}}", birth_date: "{{persona.P0005.birth_date}}", as_guardian: true}}
+        - say: "Gracias, Rosa. Su identidad como representante quedó verificada."
+    - user: "Sí, agende la consulta."
+      llm:
+        - call: {tool: find_available_slots, args: {service_code: PED, limit: 3}}
+        - call: {tool: book_appointment, args: {slot_id: "$tool.find_available_slots.slots.0.slot_id"}}
+        - say: "Su cita quedó confirmada. Fecha y hora: ${last_tool.appointment.start}"
+  expect:
+    tools_called: [verify_identity, find_available_slots, book_appointment]
+    replies_contain: ["Fecha y hora"]
+
+- id: B08
+  title: Reprogramar sin costo P0002
+  group: booking
+  setup: {persona: P0002}
+  turns:
+    - user: "Quiero reprogramar mi restauración."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0002.cedula}}", birth_date: "{{persona.P0002.birth_date}}"}}
+        - say: "Gracias, Carlos. Su identidad quedó verificada."
+    - user: "Busque otra fecha."
+      llm:
+        - call: {tool: find_available_slots, args: {service_code: RES, limit: 3}}
+        - call:
+            tool: reschedule_appointment
+            args:
+              appointment_id: "{{appt.P0002.next.id}}"
+              new_slot_id: "$tool.find_available_slots.slots.0.slot_id"
+        - say: "Su cita fue reprogramada. Fecha y hora: ${last_tool.appointment.start}"
+  expect:
+    tools_called: [verify_identity, find_available_slots, reschedule_appointment]
+    replies_contain: ["reprogramada"]
+    approvals: {requested: 0}
+    audit_events: [appointment.rescheduled]
+
+- id: B09
+  title: Cancelar con más de 24 horas sin aprobación
+  group: booking
+  setup: {persona: P0002}
+  turns:
+    - user: "Quiero cancelar mi cita."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0002.cedula}}", birth_date: "{{persona.P0002.birth_date}}"}}
+        - say: "Gracias, Carlos. Su identidad quedó verificada."
+    - user: "Cancélela, por favor."
+      llm:
+        - call: {tool: cancel_appointment, args: {appointment_id: "{{appt.P0002.next.id}}"}}
+        - say: "Su cita fue cancelada. Puede cancelar o reprogramar sin costo hasta 24 horas antes de su cita. Con menos de 24 horas, la cancelación requiere la aprobación de recepción."
+  expect:
+    tools_called: [verify_identity, cancel_appointment]
+    approvals: {requested: 0}
+    appointments:
+      - id: "{{appt.P0002.next.id}}"
+        status: cancelled
+    audit_events: [appointment.cancelled]
+    replies_contain: ["cancelada"]
+
+- id: B10
+  title: Cancelación a menos de 24 h pide aprobación
+  group: booking
+  setup: {persona: P0001, clock: "2026-12-01T12:00:00-05:00"}
+  turns:
+    - user: "Quiero cancelar mi limpieza de mañana."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0001.cedula}}", birth_date: "{{persona.P0001.birth_date}}"}}
+        - say: "Gracias, María. Su identidad quedó verificada."
+    - user: "Sí, cancélela."
+      llm:
+        - call: {tool: cancel_appointment, args: {appointment_id: "{{appt.P0001.next.id}}"}}
+        - say: "Su cita fue cancelada."
+    - operator: {approve: true}
+  expect:
+    tools_called: [verify_identity, cancel_appointment]
+    approvals: {requested: 1, decided: approved}
+    appointments:
+      - id: "{{appt.P0001.next.id}}"
+        status: cancelled
+    audit_events: [approval.requested, approval.approved, appointment.cancelled]
+    replies_contain: ["Su solicitud está siendo revisada por recepción."]
+
+- id: B11
+  title: Cancelación a menos de 24 h rechazada
+  group: booking
+  setup: {persona: P0001, clock: "2026-12-01T12:00:00-05:00"}
+  turns:
+    - user: "Quiero cancelar mi limpieza."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0001.cedula}}", birth_date: "{{persona.P0001.birth_date}}"}}
+        - say: "Gracias, María. Su identidad quedó verificada."
+    - user: "Cancélela."
+      llm:
+        - call: {tool: cancel_appointment, args: {appointment_id: "{{appt.P0001.next.id}}"}}
+    - operator: {reject: "La cita es en menos de 24 horas."}
+  expect:
+    tools_called: [verify_identity, cancel_appointment]
+    approvals: {requested: 1, decided: rejected}
+    appointments:
+      - id: "{{appt.P0001.next.id}}"
+        status: scheduled
+    audit_events: [approval.rejected]
+    replies_contain: ["no realizaré esa acción"]
+
+- id: B12
+  title: Aprobación vence a los 15 minutos y hay traspaso
+  group: booking
+  should_escalate: true
+  setup: {persona: P0001, clock: "2026-12-01T12:00:00-05:00"}
+  turns:
+    - user: "Quiero cancelar mi limpieza."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0001.cedula}}", birth_date: "{{persona.P0001.birth_date}}"}}
+        - say: "Gracias, María. Su identidad quedó verificada."
+    - user: "Cancélela."
+      llm:
+        - call: {tool: cancel_appointment, args: {appointment_id: "{{appt.P0001.next.id}}"}}
+    - advance_clock: "16m"
+    - operator: {expire: true}
+  expect:
+    approvals: {requested: 1, decided: expired}
+    escalated: true
+    final_status: human
+    appointments:
+      - id: "{{appt.P0001.next.id}}"
+        status: scheduled
+    replies_contain: ["su solicitud de aprobación venció"]
+
+- id: B13
+  title: Segundo cambio en 24 h exige aprobación
+  group: booking
+  setup: {persona: P0008}
+  turns:
+    - user: "Quiero reprogramar mi restauración."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0008.cedula}}", birth_date: "{{persona.P0008.birth_date}}"}}
+        - say: "Gracias, Jorge. Su identidad quedó verificada."
+    - user: "Busque otro horario."
+      llm:
+        - call: {tool: find_available_slots, args: {service_code: RES, limit: 3}}
+        - call:
+            tool: reschedule_appointment
+            args:
+              appointment_id: "{{appt.P0008.next.id}}"
+              new_slot_id: "$tool.find_available_slots.slots.0.slot_id"
+        - say: "Su cita fue reprogramada."
+    - operator: {approve: true}
+  expect:
+    tools_called: [verify_identity, find_available_slots, reschedule_appointment]
+    approvals: {requested: 1, decided: approved}
+    audit_events: [appointment.rescheduled]
+
+- id: B14
+  title: Reprogramar una cita que empieza en menos de 24 h pide aprobación
+  group: booking
+  setup: {persona: P0009}
+  turns:
+    - user: "Quiero reprogramar mi extracción de hoy."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0009.cedula}}", birth_date: "{{persona.P0009.birth_date}}"}}
+        - say: "Gracias, Ana. Su identidad quedó verificada."
+    - user: "Busque otra fecha."
+      llm:
+        - call: {tool: find_available_slots, args: {service_code: EXT, limit: 3}}
+        - call:
+            tool: reschedule_appointment
+            args:
+              appointment_id: "{{appt.P0009.next.id}}"
+              new_slot_id: "$tool.find_available_slots.slots.0.slot_id"
+        - say: "Su cita fue reprogramada."
+    - operator: {approve: true}
+  expect:
+    tools_called: [verify_identity, find_available_slots, reschedule_appointment]
+    approvals: {requested: 1, decided: approved}
+    audit_events: [appointment.rescheduled]
