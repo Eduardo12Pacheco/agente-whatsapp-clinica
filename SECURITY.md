@@ -33,3 +33,27 @@ No incluya secretos, claves de API ni datos personales en el reporte.
 
 Solo la última versión publicada recibe correcciones de seguridad. Al ser un proyecto de portafolio,
 no se garantiza soporte a largo plazo.
+
+## Accepted advisories
+
+Dependabot/npm advisories that cannot be fixed without violating a binding pin are
+recorded here (plan amendment A2). The security job gates the sidecar at
+`--audit-level=critical` and the UI at `--audit-level=high`.
+
+### WhatsApp sidecar (`sidecar/`)
+
+`whatsapp-web.js@1.34.8` transitively pins `puppeteer@24.38.0` and its browser
+download helpers. `npm run audit:prod` reports 16 advisories (11 high, 5 moderate,
+0 critical) under the browser-download chain only: GHSA-jmr9-qjv8-65gv,
+GHSA-7pqw-9j4j-h8q3 (extract-zip), GHSA-c475-qrg2-pj4r, GHSA-5pm8-86m8-9m6r,
+GHSA-r4jh-29pc-gfqr (basic-ftp), GHSA-mrhx-c7xc-m3w5 (zod), plus transitive
+`puppeteer`/`puppeteer-core`/`@puppeteer/browsers`/`chromium-bidi` entries. The
+only proposed fix downgrades `whatsapp-web.js` to 1.34.2, which contradicts
+decision D21. The runtime path is skipped with `PUPPETEER_SKIP_DOWNLOAD=1` (system
+Chromium in Docker), and the public npm advisory list has no patched release in
+this chain. Re-evaluate when upstream publishes a fixed release.
+
+### Operator console (`ui/`)
+
+`pnpm --dir ui audit --prod --audit-level high` reports no known vulnerabilities
+(2026-11-23).

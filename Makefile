@@ -1,4 +1,4 @@
-.PHONY: help sync check lint format types arch test coverage eval lock sidecar clean
+.PHONY: help sync check lint format types arch test coverage eval lock sidecar ui e2e clean
 
 help:
 	@echo "Targets:"
@@ -12,12 +12,14 @@ help:
 	@echo "  coverage  pytest with the coverage terminal report"
 	@echo "  lock      Verify uv.lock is up to date"
 	@echo "  sidecar   Typecheck and test the Node WhatsApp sidecar"
+	@echo "  ui        Lint, typecheck, test and API-type drift for the React console"
+	@echo "  e2e       Playwright end-to-end suite (requires the built UI)"
 	@echo "  clean     Remove local caches built by the tools"
 
 sync:
 	uv sync --group dev --extra openai
 
-check: lint types arch lock test sidecar
+check: lint types arch lock test sidecar ui
 
 lint:
 	uv run ruff check .
@@ -39,6 +41,18 @@ test:
 sidecar:
 	PUPPETEER_SKIP_DOWNLOAD=1 npm --prefix sidecar run typecheck
 	PUPPETEER_SKIP_DOWNLOAD=1 npm --prefix sidecar test
+
+ui:
+	pnpm --dir ui lint
+	pnpm --dir ui typecheck
+	pnpm --dir ui test
+	pnpm --dir ui audit --prod --audit-level high
+	pnpm --dir ui gen:api
+	git diff --exit-code ui/src/api/schema.d.ts
+
+e2e:
+	pnpm --dir ui build
+	pnpm --dir ui e2e
 
 coverage:
 	uv run pytest -m "not e2e and not docker and not voice" --cov=clinic_whatsapp_agent --cov-report=term-missing -q
