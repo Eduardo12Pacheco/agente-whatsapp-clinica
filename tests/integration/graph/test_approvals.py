@@ -44,6 +44,9 @@ async def test_cancel_under_24h_interrupts_and_approval_cancels(tmp_path: Path) 
         assert payload["tool"] == "cancel_appointment"
         assert payload["rule"] == "cancel_lt_24h"
         approval = (await harness.deps.approvals.list(status="pending"))[0]
+        assert "Cancelar cita del 2 dic 10:00" in approval.description
+        assert "Limpieza dental (profilaxis)" in approval.description
+        assert "Dra. Valeria Mendoza" in approval.description
         assert harness.appointment(approval.args["appointment_id"]).status == "scheduled"
 
         resumed = await harness.resume(

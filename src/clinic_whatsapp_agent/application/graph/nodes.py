@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import random
 import re
+import time
 from collections.abc import Mapping
 from datetime import datetime, timedelta
 from typing import Any, cast
@@ -86,6 +87,10 @@ _HANDOFF_RISK = 60
 _UNRESOLVED_LIMIT = 2
 _EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e6-\U0001f1ff]+")
 _SENSITIVE_INTENTS = frozenset({"identity", "emergency", "medical", "approval"})
+_ALLOWED_STATE_UPDATES = frozenset(
+    {"retrieval", "handoff", "verification", "registration", "quick_replies", "unresolved_streak"}
+)
+_IDENTITY_WRITERS = frozenset({"verify_identity", "register_patient"})
 _TOOL_INTENTS = {
     "search_knowledge": "faq",
     "get_clinic_info": "faq",
@@ -481,12 +486,25 @@ async def tool_gate(state: ConversationState, *, runtime: Runtime[RunContext]) -
     events: list[dict[str, Any]] = []
     approval_payload: dict[str, Any] | None = None
     for raw in raw_calls:
+        call_started = time.perf_counter()
         outcome = await runner.run(raw, ctx, origin=cast("Any", origin))
+        call_duration = (time.perf_counter() - call_started) * 1000
         runtime.context.trace.add_policy(
             tool=raw.name,
             decision=outcome.decision,
             code=outcome.code,
             rule=outcome.rule,
+        )
+        runtime.context.trace.add_step(
+            "tool_gate",
+            duration_ms=call_duration,
+            summary=f"{raw.name}: {outcome.decision}",
+            data={
+                "tool": raw.name,
+                "decision": outcome.decision,
+                "rule": outcome.rule,
+                "code": outcome.code,
+            },
         )
         events.append(
             {
@@ -507,7 +525,7 @@ async def tool_gate(state: ConversationState, *, runtime: Runtime[RunContext]) -
                 tool_call_id=raw.call_id,
             )
         )
-        merged.update(outcome.state_updates)
+        _merge_state_updates(raw.name, outcome.state_updates, merged)
         retrieval = merged.get("retrieval")
         if isinstance(retrieval, dict) and raw.name == "search_knowledge":
             confidence = float(retrieval.get("confidence") or 0.0)
@@ -523,6 +541,16 @@ async def tool_gate(state: ConversationState, *, runtime: Runtime[RunContext]) -
     if approval_payload is not None:
         updates["approval"] = approval_payload
     return updates
+
+
+def _merge_state_updates(tool: str, updates: Mapping[str, Any], merged: dict[str, Any]) -> None:
+    """Apply the gate's state-update whitelist (only identity tools write identity)."""
+    for key, value in updates.items():
+        if key not in _ALLOWED_STATE_UPDATES:
+            continue
+        if key in {"verification", "registration"} and tool not in _IDENTITY_WRITERS:
+            continue
+        merged[key] = value
 
 
 async def _create_approval(

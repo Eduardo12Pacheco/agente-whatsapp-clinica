@@ -215,3 +215,37 @@ async def test_registration_before_consent_is_denied_and_inserts_nothing(tmp_pat
         assert any(item.get("code") == "consent_required" for item in details)
     finally:
         await harness.close()
+
+
+_RESCHEDULE = """
+script_id: default
+entries:
+  - say: "Necesito verificar su identidad."
+  - calls:
+      - {tool: verify_identity, args: {cedula: "{{persona.P0002.cedula}}", birth_date: "{{persona.P0002.birth_date}}"}}
+      - {tool: find_available_slots, args: {service_code: RES, limit: 2}}
+  - call: {tool: reschedule_appointment, args: {appointment_id: "{{appt.P0002.next.id}}", new_slot_id: "$tool.find_available_slots.slots.0.slot_id"}}
+  - say: "Su cita fue reprogramada."
+"""
+
+
+async def test_verified_patient_reschedules_without_approval_far_from_the_date(
+    tmp_path: Path,
+) -> None:
+    harness = await GraphHarness.create(tmp_path, scripts={"default": _RESCHEDULE})
+    try:
+        await harness.send("Quiero reprogramar mi cita")
+        output = await harness.send("Mi cédula es la de mi registro")
+        assert "reprogramada" in GraphHarness.reply(output)
+        with harness.session() as session:
+            appointment = session.scalars(
+                select(AppointmentTable).where(AppointmentTable.patient_id == "P0002")
+            ).all()
+            rescheduled = [item for item in appointment if item.service_code == "RES"]
+            assert rescheduled
+            assert rescheduled[0].start_at.day != 15
+        events = await harness.audit_events()
+        assert "appointment.rescheduled" in events
+        assert "approval.requested" not in events
+    finally:
+        await harness.close()
