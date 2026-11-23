@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import random
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -67,7 +68,7 @@ class WebjsEnv:
         tamper: bool = False,
     ) -> httpx.Response:
         body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-        timestamp = int(self.clock.now().timestamp()) + timestamp_offset
+        timestamp = int(time.time()) + timestamp_offset
         signature = sign(_SECRET, "POST", path, body, timestamp)
         sent = body + (b" " if tamper else b"")
         return await client.post(
@@ -108,7 +109,7 @@ async def webjs_env(tmp_path: Path) -> Any:
         webjs_shared_secret=_SECRET,  # type: ignore[arg-type]
     )
     clock = FrozenClock(clinic_now(hour=12))
-    sidecar = FakeSidecarState(secret=_SECRET, now=lambda: int(clock.now().timestamp()))
+    sidecar = FakeSidecarState(secret=_SECRET, now=lambda: int(time.time()))
     sidecar_client = httpx.AsyncClient(
         transport=httpx.ASGITransport(app=create_fake_sidecar(sidecar)),
         base_url="http://sidecar",
@@ -145,7 +146,7 @@ async def test_signature_failures_are_rejected(webjs_env: WebjsEnv) -> None:
             _INBOUND,
             content=json.dumps(payload, separators=(",", ":")),
             headers={
-                "X-Clinic-Timestamp": str(int(webjs_env.clock.now().timestamp())),
+                "X-Clinic-Timestamp": str(int(time.time())),
                 "X-Clinic-Signature": "v1=deadbeef",
                 "Content-Type": "application/json",
             },
@@ -159,6 +160,16 @@ async def test_signature_failures_are_rejected(webjs_env: WebjsEnv) -> None:
         assert tampered.status_code == 401
         accepted = await webjs_env.post_signed(client, _INBOUND, payload)
         assert accepted.status_code == 200, accepted.text
+
+
+async def test_hmac_freshness_uses_wall_clock_not_the_business_clock(
+    webjs_env: WebjsEnv,
+) -> None:
+    """The demo clock is days away from wall time; signatures must still pass."""
+    assert abs(webjs_env.clock.now().timestamp() - time.time()) > 300
+    async with webjs_env.client() as client:
+        response = await webjs_env.post_signed(client, _INBOUND, _fixture("text"))
+    assert response.status_code == 200, response.text
 
 
 @pytest.mark.parametrize(
@@ -333,7 +344,7 @@ async def test_invalid_contract_missing_signature_and_oversized_body(webjs_env: 
         assert accepted.status_code == 200
 
         body = b"x" * (3 * 1024 * 1024 + 1)
-        timestamp = int(webjs_env.clock.now().timestamp())
+        timestamp = int(time.time())
         signature = sign(_SECRET, "POST", _INBOUND, body, timestamp)
         oversized = await client.post(
             _INBOUND,

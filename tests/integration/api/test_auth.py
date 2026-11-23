@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
 from tests.integration.api.conftest import ApiEnv
@@ -46,6 +48,16 @@ async def test_login_me_logout(api_env: ApiEnv) -> None:
         after = await client.get("/api/v1/auth/me")
         assert after.status_code == 401
         assert after.json()["error"]["code"] == "unauthenticated"
+
+
+async def test_demo_clock_advance_does_not_expire_operator_sessions(api_env: ApiEnv) -> None:
+    """Auth sessions use wall time; a demo-clock jump must not log operators out."""
+    async with api_env.client() as client:
+        await api_env.login(client, "admin")
+        api_env.clock.advance(timedelta(hours=24))
+        me = await client.get("/api/v1/auth/me")
+        assert me.status_code == 200, me.text
+        assert me.json()["user"]["role"] == "admin"
 
 
 async def test_wrong_password_and_rate_limit(api_env: ApiEnv) -> None:

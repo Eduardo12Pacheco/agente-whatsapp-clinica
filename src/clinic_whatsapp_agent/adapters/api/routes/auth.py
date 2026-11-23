@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 
@@ -81,7 +83,8 @@ async def login(request: Request, payload: LoginRequest) -> JSONResponse:
     context.login_limiter.reset(client, payload.username)
     token = new_session_token()
     csrf = new_csrf_token()
-    now = context.now()
+    # Absolute/idle session windows are wall-clock based (see deps.get_auth).
+    now = datetime.now(UTC)
     created_at, expires_at = create_session_values(now)
     await context.container.sessions.create(
         UserSession(

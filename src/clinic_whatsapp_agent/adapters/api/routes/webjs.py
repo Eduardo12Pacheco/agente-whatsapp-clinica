@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import replace
 from typing import Any
 
@@ -69,7 +70,8 @@ async def verify_webjs_request(request: Request) -> bytes:
         body,
         timestamp,
         signature,
-        now=int(context.now().timestamp()),
+        # The sidecar signs with wall time; the business/demo clock may be far away.
+        now=int(time.time()),
     )
     if not valid:
         raise ApiError(401, "invalid_signature", "La firma de la solicitud no es válida.")

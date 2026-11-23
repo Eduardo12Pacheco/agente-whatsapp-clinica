@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -44,7 +45,7 @@ def _sidecar_channel(
     tmp_path: Path,
 ) -> tuple[WebjsChannel, FakeSidecarState, httpx.AsyncClient]:
     clock = _clock()
-    state = FakeSidecarState(secret="test-secret", now=lambda: int(clock.now().timestamp()))  # noqa: S106
+    state = FakeSidecarState(secret="test-secret", now=lambda: int(time.time()))  # noqa: S106
     transport = httpx.ASGITransport(app=create_fake_sidecar(state))
     client = httpx.AsyncClient(transport=transport, base_url="http://sidecar")
     channel = WebjsChannel(_settings(tmp_path), clock, client=client)
@@ -100,6 +101,25 @@ async def test_send_renders_numbered_quick_replies_and_is_idempotent(tmp_path: P
         assert len(state.sent) == 1
         assert state.sent[0]["body"]["text"].endswith("1) Confirmar  2) Reprogramar  3) Cancelar")
         assert state.sent[0]["idempotency_key"] == "key-1"
+    finally:
+        await client.aclose()
+
+
+async def test_signing_uses_wall_clock_not_the_demo_clock(tmp_path: Path) -> None:
+    """A demo business clock must not make signed sidecar traffic stale (D21)."""
+    channel, _state, client = _sidecar_channel(tmp_path)
+    try:
+        assert abs(channel._clock.now().timestamp() - time.time()) > 300
+        result = await channel.send(
+            OutboundMessage(
+                conversation_id="conv_1",
+                channel="webjs",
+                external_chat_id="593990001001@c.us",
+                text="Hola",
+                idempotency_key="demo-clock-key",
+            )
+        )
+        assert result.ok, result.detail
     finally:
         await client.aclose()
 

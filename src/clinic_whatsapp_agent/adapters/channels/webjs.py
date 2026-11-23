@@ -7,6 +7,7 @@ shared ``clinic.webjs.inbound/v1`` contract into :class:`InboundMessage`.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Literal
@@ -162,7 +163,9 @@ class WebjsChannel:
     def _headers(
         self, method: str, path_with_query: str, body: bytes, *, idempotency_key: str | None = None
     ) -> dict[str, str]:
-        timestamp = int(self._clock.now().timestamp())
+        # HMAC freshness is a protocol concern: the Node sidecar validates against
+        # wall time, so a demo/frozen business clock must never be used here.
+        timestamp = int(time.time())
         signature = sign(shared_secret(self._settings), method, path_with_query, body, timestamp)
         headers = {
             "X-Clinic-Timestamp": str(timestamp),

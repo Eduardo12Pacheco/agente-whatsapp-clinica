@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
 from fastapi import Request
@@ -139,7 +139,9 @@ async def get_auth(request: Request) -> AuthenticatedUser:
     session = await context.container.sessions.get(token_hash(token))
     if session is None:
         raise ApiError(401, "unauthenticated", "La sesión no es válida.")
-    now = context.now()
+    # Session security uses wall time: the demo/frozen business clock may jump
+    # by days (Ajustes > Reloj) and must not expire the operator's session.
+    now = datetime.now(UTC)
     idle = now - session.last_seen_at
     if now >= session.expires_at or idle > _SESSION_IDLE:
         await context.container.sessions.delete(session.token_hash)
