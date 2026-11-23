@@ -64,7 +64,7 @@ jobs:
       - name: Run tests with coverage
         run: >-
           uv run pytest -m "not e2e and not docker and not voice"
-          --cov=clinic_whatsapp_agent --cov-report=term-missing --cov-fail-under=0 -q
+          --cov=clinic_whatsapp_agent --cov-report=term-missing --cov-fail-under=85 -q
 
   security:
     name: Security
