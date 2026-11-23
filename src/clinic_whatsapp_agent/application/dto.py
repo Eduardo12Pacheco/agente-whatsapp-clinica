@@ -22,6 +22,7 @@ __all__ = [
     "AuditEvent",
     "AuditStatus",
     "Conversation",
+    "EraseOutcome",
     "EvalRun",
     "IdentityAttemptRecord",
     "Message",
@@ -44,6 +45,17 @@ OutboxStatus = Literal["pending", "sent", "retry", "dead"]
 ApprovalStatus = Literal["pending", "approved", "rejected", "expired"]
 TicketStatus = Literal["open", "taken", "closed"]
 ReminderStatus = Literal["pending", "sent", "replied", "expired", "skipped", "failed"]
+
+
+@dataclass(frozen=True, slots=True)
+class EraseOutcome:
+    """Result of anonymising one patient (S36/LOPDP right to erasure)."""
+
+    patient_id: str
+    existed: bool
+    cancelled_appointments: int = 0
+    anonymised_conversations: int = 0
+    anonymised_messages: int = 0
 
 
 @dataclass(frozen=True, slots=True)

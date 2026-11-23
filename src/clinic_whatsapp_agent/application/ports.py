@@ -19,6 +19,7 @@ from clinic_whatsapp_agent.application.dto import (
     AuditEvent,
     AuditStatus,
     Conversation,
+    EraseOutcome,
     EvalRun,
     IdentityAttemptRecord,
     Message,
@@ -50,6 +51,7 @@ __all__ = [
     "IdentityAttemptRepository",
     "InboundEventRepository",
     "OutboxRepository",
+    "PatientEraserPort",
     "PatientRepository",
     "ReminderRepository",
     "SecretStorePort",
@@ -102,6 +104,12 @@ class PatientRepository(Protocol):
     async def update(self, patient: Patient) -> Patient: ...
 
     async def anonymise(self, patient_id: str, *, now: datetime) -> bool: ...
+
+
+class PatientEraserPort(Protocol):
+    """Anonymise P1-P3 data and cancel future appointments in one transaction."""
+
+    async def erase(self, patient_id: str, *, now: datetime) -> EraseOutcome: ...
 
 
 class AppointmentRepository(Protocol):
