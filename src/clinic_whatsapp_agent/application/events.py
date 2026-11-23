@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 __all__ = [
     "AgentEvent",
@@ -38,6 +39,7 @@ class ToolCallEvent:
     duration_ms: float = 0.0
     rule: str | None = None
     detail: str | None = None
+    args: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)

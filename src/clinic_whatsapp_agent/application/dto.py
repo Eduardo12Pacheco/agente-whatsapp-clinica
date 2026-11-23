@@ -12,6 +12,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 
+from clinic_whatsapp_agent.application.events import AgentEvent
 from clinic_whatsapp_agent.domain.models import (
     ConversationStatus,
 )
@@ -21,13 +22,19 @@ __all__ = [
     "AuditEntry",
     "AuditEvent",
     "AuditStatus",
+    "ChannelCapabilities",
+    "ChannelStatus",
     "Conversation",
     "EraseOutcome",
     "EvalRun",
+    "HandleResult",
     "IdentityAttemptRecord",
+    "InboundMessage",
     "Message",
+    "OutboundMessage",
     "OutboxItem",
     "Reminder",
+    "SendResult",
     "ServiceRecord",
     "Ticket",
     "TraceRecord",
@@ -38,6 +45,83 @@ __all__ = [
 type Direction = Literal["in", "out"]
 type Sender = Literal["patient", "agent", "operator", "system"]
 type JsonObject = dict[str, Any]
+type MessageKind = Literal["text", "voice", "image", "sticker", "document", "location", "other"]
+
+
+@dataclass(frozen=True, slots=True)
+class ChannelCapabilities:
+    """What a channel adapter can deliver (D22)."""
+
+    quick_reply_buttons: bool = False
+    typing_indicator: bool = False
+    max_text: int = 4096
+    template_messages: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ChannelStatus:
+    """Health/connection state reported by a channel adapter."""
+
+    name: str
+    state: str
+    detail: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SendResult:
+    """Outcome of one outbound send attempt."""
+
+    ok: bool
+    external_id: str | None = None
+    detail: str | None = None
+    retryable: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class InboundMessage:
+    """A normalised inbound message arriving from any channel (D22)."""
+
+    channel: str
+    external_chat_id: str
+    external_message_id: str
+    sender_id: str
+    text: str | None
+    kind: MessageKind = "text"
+    sender_phone: str | None = None
+    display_name: str | None = None
+    media: JsonObject | None = None
+    location: JsonObject | None = None
+    received_at: datetime | None = None
+    raw_ref: str | None = None
+    scenario_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class OutboundMessage:
+    """A normalised outbound message handed to a channel adapter (D22)."""
+
+    conversation_id: str
+    channel: str
+    external_chat_id: str
+    text: str
+    quick_replies: tuple[str, ...] = ()
+    kind: Literal["session", "template"] = "session"
+    template_name: str | None = None
+    idempotency_key: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class HandleResult:
+    """Result of one conversation-service turn (SDK/API/CLI contract)."""
+
+    conversation_id: str
+    status: str
+    replies: tuple[OutboundMessage, ...] = ()
+    events: tuple[AgentEvent, ...] = ()
+    approval: Approval | None = None
+    duplicate: bool = False
+    trace_id: str | None = None
+
 
 # Free-text status values that are part of the public contract but do not (yet)
 # warrant a domain enum.

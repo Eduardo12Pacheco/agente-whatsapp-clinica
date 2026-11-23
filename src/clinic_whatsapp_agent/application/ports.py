@@ -21,13 +21,17 @@ from clinic_whatsapp_agent.application.dto import (
     AuditEntry,
     AuditEvent,
     AuditStatus,
+    ChannelCapabilities,
+    ChannelStatus,
     Conversation,
     EraseOutcome,
     EvalRun,
     IdentityAttemptRecord,
     Message,
+    OutboundMessage,
     OutboxItem,
     Reminder,
+    SendResult,
     Ticket,
     TraceRecord,
     User,
@@ -47,6 +51,10 @@ __all__ = [
     "ApprovalRepository",
     "AuditLogPort",
     "CatalogRepository",
+    "ChannelCapabilities",
+    "ChannelPort",
+    "ChannelRegistryPort",
+    "ChannelStatus",
     "ChatModelPort",
     "Chunk",
     "Clock",
@@ -68,6 +76,7 @@ __all__ = [
     "ReminderRepository",
     "RetrievalResult",
     "SecretStorePort",
+    "SendResult",
     "SessionRepository",
     "TicketRepository",
     "TraceStore",
@@ -207,6 +216,32 @@ class Clock(Protocol):
     def now(self) -> datetime: ...
 
     def local_now(self) -> datetime: ...
+
+
+class ChannelPort(Protocol):
+    """One messaging channel adapter (D22); inbound is push-based."""
+
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def capabilities(self) -> ChannelCapabilities: ...
+
+    async def send(self, msg: OutboundMessage) -> SendResult: ...
+
+    async def status(self) -> ChannelStatus: ...
+
+    async def start(self) -> None: ...
+
+    async def stop(self) -> None: ...
+
+
+class ChannelRegistryPort(Protocol):
+    """Lookup of the channel adapters wired into the process."""
+
+    def get(self, name: str) -> ChannelPort | None: ...
+
+    def names(self) -> builtins.list[str]: ...
 
 
 class CatalogRepository(Protocol):
