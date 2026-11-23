@@ -13,6 +13,7 @@ import { Ellipsis, Info, Settings, ShieldCheck } from "@/components/icons";
 import { Pane } from "@/components/Pane";
 import { Skeleton } from "@/components/Skeleton";
 import { SystemEventLine } from "@/components/SystemEventLine";
+import { Volatile } from "@/components/Volatile";
 import { t } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/format";
@@ -137,12 +138,12 @@ export function ConversationPane({
           <span title={name} className="truncate type-h3 text-text">
             {name}
           </span>
-          <span
+          <Volatile
             title={conversation.id}
             className="truncate font-mono type-caption text-text-subtle"
           >
             {conversation.id}
-          </span>
+          </Volatile>
         </div>
       }
       footer={

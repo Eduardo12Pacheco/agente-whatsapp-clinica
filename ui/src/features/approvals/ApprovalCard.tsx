@@ -85,11 +85,11 @@ export function ApprovalCard({
                 {t("approvals.rule", { rule: approval.rule })}
               </p>
             ) : null}
-            <p className="type-caption text-text-subtle">
+            <Volatile className="type-caption text-text-subtle">
               {t("approvals.requested", {
                 relative: formatRelative(approval.requested_at, new Date(now)),
               })}
-            </p>
+            </Volatile>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
             <Volatile

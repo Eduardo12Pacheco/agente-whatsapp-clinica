@@ -7,14 +7,16 @@ import { cn } from "@/lib/cn";
 export function Volatile({
   children,
   className,
+  title,
   as: Tag = "span",
 }: {
   children: React.ReactNode;
   className?: string;
+  title?: string;
   as?: "span" | "div" | "time";
 }) {
   return (
-    <Tag data-volatile="true" className={cn(className)}>
+    <Tag data-volatile="true" title={title} className={cn(className)}>
       {children}
     </Tag>
   );

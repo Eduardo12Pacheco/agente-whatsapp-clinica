@@ -2,17 +2,30 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Card, CardHeader } from "@/components/Card";
 import { apiFetch } from "@/api/client";
+import { Volatile } from "@/components/Volatile";
 import { t } from "@/i18n/es-EC";
 
 import type { SettingsPayload } from "./queries";
 
 type Health = { status: string; version: string };
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({
+  label,
+  value,
+  volatile = false,
+}: {
+  label: string;
+  value: string;
+  volatile?: boolean;
+}) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border)] py-1.5 last:border-0">
       <span className="type-small text-text-muted">{label}</span>
-      <span className="type-mono type-small text-text">{value}</span>
+      {volatile ? (
+        <Volatile className="type-mono type-small text-text">{value}</Volatile>
+      ) : (
+        <span className="type-mono type-small text-text">{value}</span>
+      )}
     </div>
   );
 }
@@ -34,7 +47,7 @@ export function AboutCard({ about }: { about?: SettingsPayload["about"] }) {
         <Row label={t("settings.about.version")} value={version} />
         <Row label={t("settings.about.build")} value={version} />
         {about ? <Row label={t("settings.about.python")} value={about.python} /> : null}
-        {about ? <Row label={t("settings.about.dataDir")} value={about.data_dir} /> : null}
+        {about ? <Row label={t("settings.about.dataDir")} value={about.data_dir} volatile /> : null}
         <Row label={t("settings.about.license")} value={t("settings.about.licenseValue")} />
       </div>
     </Card>

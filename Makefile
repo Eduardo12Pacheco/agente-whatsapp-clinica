@@ -1,4 +1,4 @@
-.PHONY: help sync check lint format types arch test coverage eval lock sidecar ui e2e clean
+.PHONY: help sync check lint format types arch test coverage eval lock sidecar ui e2e media clean
 
 help:
 	@echo "Targets:"
@@ -14,6 +14,7 @@ help:
 	@echo "  sidecar   Typecheck and test the Node WhatsApp sidecar"
 	@echo "  ui        Lint, typecheck, test and API-type drift for the React console"
 	@echo "  e2e       Playwright end-to-end suite (requires the built UI)"
+	@echo "  media     Regenerate screenshots and the demo GIF from the real UI"
 	@echo "  clean     Remove local caches built by the tools"
 
 sync:
@@ -53,6 +54,10 @@ ui:
 e2e:
 	pnpm --dir ui build
 	pnpm --dir ui e2e
+
+media:
+	pnpm --dir ui build
+	pnpm --dir ui e2e --grep @capture
 
 coverage:
 	uv run pytest -m "not e2e and not docker and not voice" --cov=clinic_whatsapp_agent --cov-report=term-missing -q
