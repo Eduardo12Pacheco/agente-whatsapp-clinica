@@ -68,7 +68,7 @@ def chat_command(  # noqa: PLR0913 - explicit CLI surface from the plan
     ),
     no_color: bool = typer.Option(False, "--no-color", help="Disable ANSI colours."),
     with_reminders: bool = typer.Option(
-        False, "--with-reminders", help="Attach the reminder scheduler (landing in T11)."
+        False, "--with-reminders", help="Attach reminder and approval-expiry schedulers."
     ),
 ) -> None:
     """Interactive Rich REPL against the agent (fake model by default scripts)."""
@@ -128,18 +128,25 @@ async def _run_chat(  # noqa: PLR0913 - explicit CLI surface
             external_chat_id=chat_id_for_phone(sender_phone),
             display_name=display_name,
         )
+        workers = (container.reminder_scheduler, container.approval_expiry_worker)
         if with_reminders:
+            for worker in workers:
+                await worker.start()
             console.print(
                 Text(
-                    "El planificador de recordatorios se activa en la tarea T11; "
-                    "esta sesión funciona sin él.",
+                    "Recordatorios y aprobaciones vencidas activos. Use /reminders run "
+                    "para ejecutar un barrido.",
                     style="dim",
                 )
             )
-        if script is not None:
-            await _run_script(console, session, script)
-        else:
-            await _interactive(console, session)
+        try:
+            if script is not None:
+                await _run_script(console, session, script)
+            else:
+                await _interactive(console, session)
+        finally:
+            for worker in workers:
+                await worker.stop()
     finally:
         await container.aclose()
 
@@ -186,7 +193,7 @@ async def _interactive(console: Console, session: ChatSession) -> None:
     console.print(
         Text(
             "Sesión simulada de WhatsApp. Comandos: /approve /reject <motivo> /takeover "
-            "/return /operator <texto> /clock +24h /state /trace /reset /quit",
+            "/return /operator <texto> /clock +24h /reminders run /state /trace /reset /quit",
             style="dim",
         )
     )
@@ -274,6 +281,22 @@ async def _slash(  # noqa: PLR0911, PLR0912 - one branch per slash command
         return False
     if command == "/clock":
         _advance_clock(console, session.container.clock, argument)
+        return False
+    if command == "/reminders":
+        if argument not in {"run", "run-due"}:
+            console.print(Text("uso: /reminders run", style="red"))
+            return False
+        result = await session.container.reminder_scheduler.run_once()
+        console.print(
+            Text(
+                f"Recordatorios: enviados={result.sent} omitidos={result.skipped}",
+                style="dim",
+            )
+        )
+        if result.texts:
+            session.last_reply = result.texts[-1]
+            session.history.append(result.texts[-1])
+            render_reply(console, result.texts[-1])
         return False
     if command == "/state":
         await _print_state(console, session)
