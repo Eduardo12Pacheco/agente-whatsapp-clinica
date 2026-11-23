@@ -1,0 +1,34 @@
+{
+  "secret": "test-secret",
+  "algorithm": "hmac-sha256",
+  "canonical": "v1\\n{timestamp}\\n{METHOD}\\n{path_with_query}\\n{sha256_hex(raw_body)}",
+  "vectors": [
+    {
+      "name": "sidecar_status",
+      "method": "GET",
+      "path": "/v1/status",
+      "timestamp": 1700000000,
+      "body": "",
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signature": "33461a2024fb80c02781e401d8f06998c295751b5b601583fea1105bb5789671"
+    },
+    {
+      "name": "sidecar_send",
+      "method": "POST",
+      "path": "/v1/messages",
+      "timestamp": 1700000000,
+      "body": "{\"chat_id\":\"593990000100@c.us\",\"text\":\"hola\"}",
+      "body_sha256": "a5a3342ac9ebc30a7cef074ae42da40176ab0f5c7758f478d57e1b157b6dc878",
+      "signature": "58c10126a3e328dc4f14e1ef2dd8e688293c5bcdf40a6e381273321d93290f2c"
+    },
+    {
+      "name": "inbound_webhook",
+      "method": "POST",
+      "path": "/api/v1/channels/webjs/inbound",
+      "timestamp": 1700000123,
+      "body": "{\"event_id\":\"false_593990001001@c.us_3EB0A1\",\"type\":\"text\"}",
+      "body_sha256": "b80867ab93178a1507dde89f2545174d2ddeabc0760fd23dcab9b9f0a8c08e63",
+      "signature": "1e6ba07902981035a876b19ebfa826158c4713fcc91be297f6b96c5d70e5f25a"
+    }
+  ]
+}

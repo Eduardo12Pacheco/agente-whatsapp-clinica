@@ -1,0 +1,16 @@
+{
+  "event_id": "false_593990001001@c.us_3EB0A6",
+  "chat_id": "593990001001@c.us",
+  "sender_phone": "+593990001001",
+  "push_name": "María Ortiz",
+  "timestamp": 1764594000,
+  "type": "location",
+  "text": null,
+  "media": null,
+  "location": {
+    "latitude": -2.1705,
+    "longitude": -79.904,
+    "label": "Urdesa"
+  },
+  "received_at": "2026-12-01T09:00:00-05:00"
+}

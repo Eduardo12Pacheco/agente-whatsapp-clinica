@@ -1,0 +1,18 @@
+{
+  "event_id": "false_593990001001@c.us_3EB0A4",
+  "chat_id": "593990001001@c.us",
+  "sender_phone": "+593990001001",
+  "push_name": "María Ortiz",
+  "timestamp": 1764594000,
+  "type": "sticker",
+  "text": null,
+  "media": {
+    "mimetype": "image/webp",
+    "size": 20480,
+    "seconds": null,
+    "data_b64": null,
+    "too_large": false
+  },
+  "location": null,
+  "received_at": "2026-12-01T09:00:00-05:00"
+}

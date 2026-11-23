@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "path": "/v1/messages",
+  "chat_id": "593990001001@c.us",
+  "text": "Recordatorio de Clínica Dental Ceibo: tiene una cita el miércoles 2 de diciembre a las 10:00 en la sede Urdesa. Responda: 1) Confirmar  2) Reprogramar  3) Cancelar.",
+  "quick_replies": [
+    "Confirmar",
+    "Reprogramar",
+    "Cancelar"
+  ],
+  "rendered_text": "Recordatorio de Clínica Dental Ceibo: tiene una cita el miércoles 2 de diciembre a las 10:00 en la sede Urdesa. Responda: 1) Confirmar  2) Reprogramar  3) Cancelar.\n1) Confirmar  2) Reprogramar  3) Cancelar"
+}
