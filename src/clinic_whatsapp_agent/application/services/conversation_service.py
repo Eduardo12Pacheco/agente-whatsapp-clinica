@@ -345,9 +345,13 @@ class ConversationService:
         now: datetime,
         kind: str,
     ) -> HandleResult:
+        first_contact = conversation.notice_sent_at is None
+        if first_contact and reply:
+            reply = f"{MSG.first_contact_notice}\n\n{reply}"
         outbound = await self._send_agent_reply(conversation, reply, now=now)
         updated = replace(
             conversation,
+            notice_sent_at=now if first_contact else conversation.notice_sent_at,
             last_activity_at=now,
             updated_at=now,
             unread_count=conversation.unread_count + 1,
@@ -561,6 +565,8 @@ class ConversationService:
             reply = str(value.get("reply") or "").strip() or MSG.unknown_request
             if _voice_identity_denied(value):
                 reply = MSG.voice_identity_denied
+                if conversation.notice_sent_at is None:
+                    reply = f"{MSG.first_contact_notice}\n\n{reply}"
             target = self._status_for(conversation, value, now)
         verification = dict(value.get("verification") or conversation.verification)
         notice_sent_at = conversation.notice_sent_at

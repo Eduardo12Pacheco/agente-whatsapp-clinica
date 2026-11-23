@@ -74,7 +74,7 @@ async def test_location_on_sunday_says_closed(tmp_path: Path) -> None:
         _location_message("urdesa_cerca"), now=datetime(2026, 12, 6, 14, 0, tzinfo=UTC)
     )
 
-    assert str(outcome.reply).startswith("La sede más cercana")
+    assert "La sede más cercana" in str(outcome.reply)
     assert "cerrados" in str(outcome.reply)
     assert outcome.reply == MSG.location_closed.format(
         branch="Urdesa",

@@ -63,7 +63,7 @@ async def test_identity_by_voice_is_denied_with_the_specific_sentence(tmp_path: 
     try:
         result = await _send_attachment(harness, "voice", "voz_cedula")
 
-        assert result.replies[0].text == MSG.voice_identity_denied
+        assert result.replies[0].text.endswith(MSG.voice_identity_denied)
         assert "policy.tool_blocked" in await harness.audit_events()
         conversation = await harness.container.deps.conversations.get(result.conversation_id)
         assert conversation is not None
@@ -90,7 +90,7 @@ async def test_voice_too_long_replies_without_running_the_graph(tmp_path: Path) 
     try:
         result = await _send_attachment(harness, "voice", "voz_larga")
 
-        assert result.replies[0].text == MSG.voice_too_long
+        assert result.replies[0].text.endswith(MSG.voice_too_long)
         messages = await harness.container.deps.conversations.list_messages(result.conversation_id)
         assert [message.direction for message in messages] == ["in", "out"]
     finally:
@@ -104,7 +104,7 @@ async def test_missing_transcriber_asks_the_patient_to_write(tmp_path: Path) -> 
     try:
         result = await _send_attachment(harness, "voice", "voz_horarios")
 
-        assert result.replies[0].text == MSG.voice_unavailable
+        assert result.replies[0].text.endswith(MSG.voice_unavailable)
     finally:
         await harness.close()
 
@@ -117,7 +117,7 @@ async def test_image_and_document_never_persist_media_bytes(tmp_path: Path) -> N
         media["data_b64"] = _SENTINEL
         result = await harness.send("", kind="image", media=media)
 
-        assert result.replies[0].text == MSG.media_unsupported
+        assert result.replies[0].text.endswith(MSG.media_unsupported)
         messages = await harness.container.deps.conversations.list_messages(result.conversation_id)
         serialised = json.dumps(
             [{"body": message.body, "meta": message.meta} for message in messages],
@@ -159,5 +159,22 @@ async def test_location_on_sunday_says_the_clinic_is_closed(tmp_path: Path) -> N
         result = await _send_attachment(harness, "location", "urdesa_cerca")
 
         assert "cerrados" in result.replies[0].text
+    finally:
+        await harness.close()
+
+
+async def test_first_media_reply_still_carries_the_lopdp_notice(tmp_path: Path) -> None:
+    harness = await AppHarness.create(tmp_path, default_script="free")
+    try:
+        result = await _send_attachment(harness, "image", "imagen_receta")
+
+        assert result.replies[0].text.startswith(MSG.first_contact_notice)
+        assert MSG.media_unsupported in result.replies[0].text
+        conversation = await harness.container.deps.conversations.get(result.conversation_id)
+        assert conversation is not None
+        assert conversation.notice_sent_at is not None
+
+        second = await harness.send("Hola, ¿cuánto cuesta una limpieza?")
+        assert not second.replies[0].text.startswith(MSG.first_contact_notice)
     finally:
         await harness.close()
