@@ -164,10 +164,11 @@ class Msg:
 
     # Reminders and media (completed by later tasks)
     voice_unavailable: str = (
-        "Por ahora no puedo escuchar notas de voz. Por favor, escríbame su mensaje."
+        "Por ahora no puedo escuchar notas de voz. ¿Podría escribirme su consulta?"
     )
-    voice_too_long: str = (
-        "Su nota de voz es demasiado larga. Por favor, envíe una más corta o escriba su mensaje."
+    voice_too_long: str = "La nota de voz es muy larga. ¿Podría resumirla por escrito?"
+    voice_unintelligible: str = (
+        "No pude entender la nota de voz. ¿Podría repetirla o escribirme su consulta?"
     )
     media_unsupported: str = (
         "Gracias por su mensaje. Por este canal solo puedo procesar texto y notas "
@@ -181,6 +182,9 @@ class Msg:
     location_closed: str = (
         "La sede más cercana a su ubicación es {branch} ({address}), a unos "
         "{km:.1f} km. Hoy permanecemos cerrados."
+    )
+    location_invalid: str = (
+        "No pude identificar su ubicación. ¿Podría escribirme la sede o el sector que busca?"
     )
 
     # WhatsApp link risk (T14/T19 use it; kept here for the shared string test)
