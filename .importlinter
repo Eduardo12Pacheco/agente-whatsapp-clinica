@@ -1,0 +1,68 @@
+[importlinter]
+root_package = clinic_whatsapp_agent
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Layered architecture: adapters > application > domain
+type = layers
+layers =
+    clinic_whatsapp_agent.adapters
+    clinic_whatsapp_agent.application
+    clinic_whatsapp_agent.domain
+
+[importlinter:contract:domain-purity]
+name = Domain layer is pure
+type = forbidden
+source_modules =
+    clinic_whatsapp_agent.domain
+forbidden_modules =
+    clinic_whatsapp_agent.application
+    clinic_whatsapp_agent.adapters
+    sqlalchemy
+    fastapi
+    httpx
+    typer
+    yaml
+    langchain_core
+    langchain_ollama
+    langchain_openai
+    langgraph
+    aiosqlite
+
+[importlinter:contract:application-purity]
+name = Application layer only depends on the domain
+type = forbidden
+source_modules =
+    clinic_whatsapp_agent.application
+forbidden_modules =
+    clinic_whatsapp_agent.adapters
+    sqlalchemy
+    fastapi
+    httpx
+    typer
+    langchain_ollama
+    langchain_openai
+    argon2
+    aiosqlite
+    sqlite_vec
+    faster_whisper
+
+[importlinter:contract:no-clinical-data]
+name = Graph and conversation service cannot reach clinical data
+type = forbidden
+source_modules =
+    clinic_whatsapp_agent.application.graph
+    clinic_whatsapp_agent.application.services.conversation_service
+forbidden_modules =
+    clinic_whatsapp_agent.application.clinical_ports
+    clinic_whatsapp_agent.adapters.persistence.repositories
+allow_indirect_imports = true
+
+[importlinter:contract:channels-not-api]
+name = Channels do not import the API layer
+type = forbidden
+source_modules =
+    clinic_whatsapp_agent.adapters.channels
+forbidden_modules =
+    clinic_whatsapp_agent.adapters.api
+allow_indirect_imports = true

@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+dist-bundle/
+*.spec.bak
+
+# Tool caches
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+
+# Local data and secrets
+*.sqlite
+*.sqlite3
+*.sqlite-*
+.env
+eval-report.json
+secrets.json
+
+# JS
+node_modules/
+ui/dist/
+ui/e2e/.auth/
+src/clinic_whatsapp_agent/web/static/
+playwright-report/
+test-results/
+blob-report/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+logs/
