@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -514,3 +515,21 @@ def test_allow_carries_a_sealed_call_with_validated_arguments(make_ctx: Any) -> 
     assert isinstance(decision, Allow)
     assert decision.call.name == "book_appointment"
     assert decision.call.patient_id == "P0001"
+
+
+def test_authorize_p95_stays_under_the_performance_budget(make_ctx: Any) -> None:
+    ctx = make_ctx()
+    facts = PolicyFacts(slot_valid=True, prereq=True, age_allowed=True)
+    call = _call("book_appointment", {"slot_id": "slot"})
+    for _ in range(50):
+        PolicyEngine.authorize(call, ctx, facts)
+
+    samples: list[float] = []
+    for _ in range(2000):
+        started = time.perf_counter()
+        PolicyEngine.authorize(call, ctx, facts)
+        samples.append((time.perf_counter() - started) * 1000)
+    samples.sort()
+    p95 = samples[int(len(samples) * 0.95)]
+
+    assert p95 < 20.0
