@@ -9,9 +9,13 @@ updates:
         dependency-type: development
       python-runtime:
         dependency-type: production
+  - package-ecosystem: npm
+    directory: /sidecar
+    schedule:
+      interval: weekly
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-# npm entries for /ui and /sidecar and the docker entry for /packaging/compose are
-# added by tasks T15, T16 and T22 once those projects exist.
+# The npm entry for /ui and the docker entry for /packaging/compose are added by
+# tasks T16 and T22 once those projects exist.
