@@ -40,7 +40,7 @@ export function Tabs({
         <TabsPrimitive.Content
           key={item.value}
           value={item.value}
-          className="min-h-0 flex-1 overflow-y-auto p-4 focus:outline-none"
+          className="min-h-0 flex-1 overflow-y-auto p-4 focus:outline-none" tabIndex={0}
         >
           {item.content}
         </TabsPrimitive.Content>

@@ -3,6 +3,8 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { AppShell } from "@/components/AppShell";
 
 import { LoginPage } from "@/features/auth/LoginPage";
+import { InboxPage } from "@/features/inbox/InboxPage";
+import { SimulatorPage } from "@/features/simulator/SimulatorPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { NotFoundPage } from "@/features/_placeholder/NotFoundPage";
 import { PlaceholderPage } from "@/features/_placeholder/PlaceholderPage";
@@ -18,12 +20,9 @@ export const routes = [
     ),
     children: [
       { index: true, element: <Navigate to="/bandeja" replace /> },
-      { path: "bandeja", element: <PlaceholderPage titleKey="pages.bandeja.title" /> },
-      {
-        path: "bandeja/:conversationId",
-        element: <PlaceholderPage titleKey="pages.bandeja.title" />,
-      },
-      { path: "simulador", element: <PlaceholderPage titleKey="pages.simulador.title" /> },
+      { path: "bandeja", element: <InboxPage /> },
+      { path: "bandeja/:conversationId", element: <InboxPage /> },
+      { path: "simulador", element: <SimulatorPage /> },
       { path: "aprobaciones", element: <PlaceholderPage titleKey="pages.aprobaciones.title" /> },
       { path: "pacientes", element: <PlaceholderPage titleKey="pages.pacientes.title" /> },
       {
