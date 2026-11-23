@@ -16,6 +16,7 @@ from clinic_whatsapp_agent.adapters.cli.docs import docs_app
 from clinic_whatsapp_agent.adapters.cli.doctor import doctor
 from clinic_whatsapp_agent.adapters.cli.graph import graph_command
 from clinic_whatsapp_agent.adapters.cli.knowledge import knowledge_app
+from clinic_whatsapp_agent.adapters.cli.voice import voice_app
 from clinic_whatsapp_agent.adapters.persistence.audit import HashChainedAuditLog
 from clinic_whatsapp_agent.adapters.persistence.db import (
     make_engine,
@@ -42,6 +43,7 @@ privacy_app = typer.Typer(
 app.add_typer(privacy_app, name="privacy")
 app.add_typer(docs_app, name="docs")
 app.add_typer(knowledge_app, name="knowledge")
+app.add_typer(voice_app, name="voice")
 app.command("chat")(chat_command)
 app.command("doctor")(doctor)
 app.command("graph")(graph_command)
