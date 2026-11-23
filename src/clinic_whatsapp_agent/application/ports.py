@@ -48,6 +48,7 @@ __all__ = [
     "AuditLogPort",
     "CatalogRepository",
     "ChatModelPort",
+    "Chunk",
     "Clock",
     "ConversationRepository",
     "EmbeddingError",
@@ -56,6 +57,8 @@ __all__ = [
     "EventBusPort",
     "IdentityAttemptRepository",
     "InboundEventRepository",
+    "IndexReport",
+    "KnowledgeRetrieverPort",
     "ModelHealth",
     "ModelInfo",
     "ModelUnavailable",
@@ -63,6 +66,7 @@ __all__ = [
     "PatientEraserPort",
     "PatientRepository",
     "ReminderRepository",
+    "RetrievalResult",
     "SecretStorePort",
     "SessionRepository",
     "TicketRepository",
@@ -138,6 +142,59 @@ class EmbeddingsPort(Protocol):
     def dimension(self) -> int: ...
 
     async def embed(self, texts: list[str]) -> list[list[float]]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Chunk:
+    """One indexed knowledge chunk returned by retrieval."""
+
+    id: int
+    doc_id: str
+    title: str
+    heading: str
+    text: str
+    classification: str
+    score: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class RetrievalResult:
+    """Ranked chunks together with the confidence of the vector retriever."""
+
+    chunks: tuple[Chunk, ...]
+    confidence: float
+    mode: Literal["hybrid", "fts", "vector-fallback"]
+
+
+@dataclass(frozen=True, slots=True)
+class IndexReport:
+    """Outcome of one ingestion pass over a knowledge scope."""
+
+    scope: str
+    embedder_id: str
+    dimension: int
+    documents: int
+    chunks: int
+    skipped_documents: int
+    embedded_documents: int
+    embed_calls: int
+    rebuilt: bool
+
+
+@runtime_checkable
+class KnowledgeRetrieverPort(Protocol):
+    """Hybrid full-text/vector retrieval over one isolated knowledge index."""
+
+    @property
+    def scope(self) -> str: ...
+
+    async def search(
+        self, query: str, *, scope: str | None = None, k: int = 5
+    ) -> RetrievalResult: ...
+
+    async def reindex(self) -> IndexReport: ...
+
+    async def stats(self) -> dict[str, object]: ...
 
 
 @runtime_checkable
