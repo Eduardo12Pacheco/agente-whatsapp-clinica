@@ -28,7 +28,12 @@ from clinic_whatsapp_agent.adapters.channels.simulator import (
     simulator_attachment,
 )
 from clinic_whatsapp_agent.adapters.media.presets import load_media_presets
-from clinic_whatsapp_agent.application.dto import InboundMessage
+from clinic_whatsapp_agent.application.demo_scenarios import (
+    DemoScenario,
+    load_demo_scenarios,
+    scenario_by_id,
+)
+from clinic_whatsapp_agent.application.dto import AuditEvent, InboundMessage
 from clinic_whatsapp_agent.domain.ids import new_id
 from clinic_whatsapp_agent.domain.text import digits_only
 
@@ -44,6 +49,43 @@ def _load_yaml(name: str) -> dict[str, Any]:
     resource = files("clinic_whatsapp_agent.sample_data").joinpath(name)
     payload = yaml.safe_load(resource.read_text(encoding="utf-8")) or {}
     return payload if isinstance(payload, dict) else {}
+
+
+async def _apply_scenario_min_clock(context: Any, scenario: DemoScenario) -> None:
+    """Advance a demo clock to ``min_clock`` before the conversation starts (A2).
+
+    Only ``CLINIC_CLOCK=demo`` is adjustable: frozen/system clocks and an
+    already-later demo clock are left untouched (the clock never moves back).
+    """
+    if scenario.min_clock is None or context.container.settings.clock != "demo":
+        return
+    clock = context.container.clock
+    now_local = clock.local_now()
+    target = scenario.min_clock.replace(tzinfo=now_local.tzinfo)
+    if target <= now_local:
+        return
+    advance = getattr(clock, "advance", None)
+    if not callable(advance):
+        return
+    advance(target - now_local)
+    now = clock.now()
+    await context.container.deps.audit.append(
+        AuditEvent(
+            ts=now,
+            actor_type="system",
+            actor_id="simulator",
+            event="clock.advanced",
+            details={
+                "reason": "scenario_min_clock",
+                "scenario_id": scenario.id,
+                "min_clock": scenario.min_clock.isoformat(timespec="minutes"),
+            },
+        )
+    )
+    await context.container.events.publish(
+        "clock.changed",
+        {"mode": context.container.settings.clock, "now": iso(now)},
+    )
 
 
 @router.get("/channels/simulator/personas")
@@ -83,8 +125,13 @@ async def personas(
 @router.get("/channels/simulator/scenarios")
 async def scenarios(_auth: AuthenticatedUser = Depends(_any_role)) -> dict[str, Any]:
     """Return the scripted demo scenarios shown in the simulator card."""
-    entries = _load_yaml("demo_scenarios.yaml").get("scenarios") or []
-    return {"items": [item for item in entries if isinstance(item, dict)]}
+    items: list[dict[str, Any]] = []
+    for scenario in load_demo_scenarios().values():
+        payload = scenario.model_dump(mode="json", exclude_none=True)
+        if scenario.min_clock is not None:
+            payload["min_clock"] = scenario.min_clock.isoformat(timespec="minutes")
+        items.append(payload)
+    return {"items": items}
 
 
 @router.get("/channels/simulator/media-presets")
@@ -152,6 +199,11 @@ async def simulator_message(
     if text is None and payload.quick_reply is not None:
         text = payload.quick_reply
     chat_id = chat_id_for_phone(payload.phone)
+    scenario = scenario_by_id(payload.scenario_id)
+    if scenario is not None and scenario.min_clock is not None:
+        existing = await context.container.deps.conversations.get_by_chat("simulator", chat_id)
+        if existing is None:  # the first message of the conversation only
+            await _apply_scenario_min_clock(context, scenario)
     now = context.now()
     message = InboundMessage(
         channel="simulator",

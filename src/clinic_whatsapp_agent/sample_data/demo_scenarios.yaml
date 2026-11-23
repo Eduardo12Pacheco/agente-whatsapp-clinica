@@ -22,6 +22,8 @@ scenarios:
     description: "Verifica identidad y cancela una cita a menos de 24 horas."
     persona: P0001
     fake_script: demo_policy
+    # A2: 23 h before P0001's LIM appointment, so cancelling needs approval.
+    min_clock: "2026-12-01T11:00"
     messages:
       - {text: "Hola, quiero consultar mis citas", delay_ms: 400}
       - {text: "Mi cédula es la de mi registro", delay_ms: 400}

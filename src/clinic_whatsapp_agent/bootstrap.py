@@ -18,7 +18,6 @@ from typing import Any
 
 import aiosqlite
 import httpx
-import yaml
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -76,6 +75,7 @@ from clinic_whatsapp_agent.adapters.persistence.tables import AppointmentTable, 
 from clinic_whatsapp_agent.adapters.scheduler.approval_expiry import ApprovalExpiryWorker
 from clinic_whatsapp_agent.adapters.scheduler.reminder_loop import ReminderScheduler
 from clinic_whatsapp_agent.adapters.secrets import FileSecretStore
+from clinic_whatsapp_agent.application.demo_scenarios import load_demo_scenarios
 from clinic_whatsapp_agent.application.facts import load_clinic_facts
 from clinic_whatsapp_agent.application.graph.builder import (
     build_graph,
@@ -323,14 +323,9 @@ def _bundled_scripts(context: ScriptContext) -> dict[str, Script]:
 
 
 def _scenario_scripts() -> dict[str, str]:
-    resource = files("clinic_whatsapp_agent.sample_data").joinpath("demo_scenarios.yaml")
-    data = yaml.safe_load(resource.read_text(encoding="utf-8")) or {}
-    scenarios = data.get("scenarios") or []
-    mapping: dict[str, str] = {}
-    for scenario in scenarios:
-        if isinstance(scenario, Mapping) and scenario.get("id") and scenario.get("fake_script"):
-            mapping[str(scenario["id"])] = str(scenario["fake_script"])
-    return mapping
+    return {
+        scenario.id: scenario.fake_script for scenario in load_demo_scenarios().values()
+    }
 
 
 def _needs_seed(session_factory: sessionmaker[Session]) -> bool:
