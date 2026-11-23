@@ -36,7 +36,7 @@ class FasterWhisperTranscriber:
 
     def _load_model(self) -> Any:
         if self._model is None:
-            from faster_whisper import WhisperModel  # type: ignore[import-not-found]  # noqa: PLC0415
+            from faster_whisper import WhisperModel  # type: ignore[import-not-found, import-untyped, unused-ignore]  # noqa: PLC0415
 
             cpu_threads = min(4, os.cpu_count() or 1)
             self._model = WhisperModel(

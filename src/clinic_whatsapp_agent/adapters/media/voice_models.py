@@ -87,7 +87,7 @@ def sha256_file(path: Path) -> str:
 
 def _default_downloader() -> Callable[..., str]:
     try:
-        from huggingface_hub import snapshot_download  # type: ignore[import-not-found]  # noqa: PLC0415
+        from huggingface_hub import snapshot_download  # type: ignore[import-not-found, unused-ignore]  # noqa: PLC0415
     except ImportError as error:  # pragma: no cover - depends on the environment
         raise VoiceModelUnavailable(
             "huggingface_hub is not installed; run `uv sync --extra voice`"

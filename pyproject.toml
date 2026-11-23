@@ -41,7 +41,7 @@ dependencies = [
 
 [project.optional-dependencies]
 openai = ["langchain-openai>=1.8.5,<2"]
-voice = ["faster-whisper>=1.2.1,<2"]
+voice = ["faster-whisper>=1.2.1,<2", "av>=11,<16"]
 
 [dependency-groups]
 dev = [

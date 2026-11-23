@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import math
+import os
 import struct
 import wave
 from pathlib import Path
@@ -17,6 +18,7 @@ import pytest
 from clinic_whatsapp_agent.adapters.media.faster_whisper_transcriber import (
     FasterWhisperTranscriber,
 )
+from clinic_whatsapp_agent.config import Settings
 
 pytestmark = pytest.mark.voice
 
@@ -37,7 +39,8 @@ def _tone(seconds: float = 1.0, rate: int = 16000) -> bytes:
 
 def test_faster_whisper_tiny_transcribes_a_generated_tone(tmp_path: Path) -> None:
     pytest.importorskip("faster_whisper")
-    model_dir = tmp_path / "whisper-tiny"
+    home = Path(os.environ.get("CLINIC_HOME", Settings().home))
+    model_dir = home / "models" / "whisper-tiny"
     if not (model_dir / "model.bin").is_file():
         pytest.skip("whisper model not downloaded; run `clinic-wa voice fetch-model --size tiny`")
 
