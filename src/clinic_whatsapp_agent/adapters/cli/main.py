@@ -16,9 +16,12 @@ from clinic_whatsapp_agent.adapters.cli.clock import clock_app
 from clinic_whatsapp_agent.adapters.cli.docs import docs_app
 from clinic_whatsapp_agent.adapters.cli.doctor import doctor
 from clinic_whatsapp_agent.adapters.cli.eval import eval_command
+from clinic_whatsapp_agent.adapters.cli.export import export_app
 from clinic_whatsapp_agent.adapters.cli.graph import graph_command
 from clinic_whatsapp_agent.adapters.cli.knowledge import knowledge_app
 from clinic_whatsapp_agent.adapters.cli.reminders import reminders_app
+from clinic_whatsapp_agent.adapters.cli.serve import serve_command
+from clinic_whatsapp_agent.adapters.cli.users import users_app
 from clinic_whatsapp_agent.adapters.cli.voice import voice_app
 from clinic_whatsapp_agent.adapters.persistence.audit import HashChainedAuditLog
 from clinic_whatsapp_agent.adapters.persistence.db import (
@@ -49,10 +52,13 @@ app.add_typer(knowledge_app, name="knowledge")
 app.add_typer(reminders_app, name="reminders")
 app.add_typer(clock_app, name="clock")
 app.add_typer(voice_app, name="voice")
+app.add_typer(users_app, name="users")
+app.add_typer(export_app, name="export")
 app.command("chat")(chat_command)
 app.command("doctor")(doctor)
 app.command("eval")(eval_command)
 app.command("graph")(graph_command)
+app.command("serve")(serve_command)
 
 
 @app.callback()
