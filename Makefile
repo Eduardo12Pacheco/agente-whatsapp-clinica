@@ -1,4 +1,4 @@
-.PHONY: help sync check lint format types arch test coverage eval lock sidecar ui e2e media clean
+.PHONY: help sync check lint format types arch test coverage eval lock sidecar ui e2e media bundle smoke-bundle clean
 
 help:
 	@echo "Targets:"
@@ -15,6 +15,8 @@ help:
 	@echo "  ui        Lint, typecheck, test and API-type drift for the React console"
 	@echo "  e2e       Playwright end-to-end suite (requires the built UI)"
 	@echo "  media     Regenerate screenshots and the demo GIF from the real UI"
+	@echo "  bundle    Build the Linux PyInstaller onedir bundle"
+	@echo "  smoke-bundle  Smoke-test the built bundle"
 	@echo "  clean     Remove local caches built by the tools"
 
 sync:
@@ -58,6 +60,14 @@ e2e:
 media:
 	pnpm --dir ui build
 	pnpm --dir ui e2e --grep @capture
+
+bundle:
+	pnpm --dir ui build
+	uv sync --group build --extra openai
+	uv run pyinstaller packaging/pyinstaller/clinic-wa.spec --noconfirm --distpath dist-bundle --workpath build/pyi
+
+smoke-bundle:
+	uv run python scripts/smoke_bundle.py dist-bundle/clinic-wa
 
 coverage:
 	uv run pytest -m "not e2e and not docker and not voice" --cov=clinic_whatsapp_agent --cov-report=term-missing -q
