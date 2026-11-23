@@ -126,6 +126,7 @@ test.describe("settings", () => {
     await page.getByRole("button", { name: "Vincular WhatsApp" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectNoSeriousA11yViolations(page);
+    await page.screenshot({ path: "test-results/t19-ajustes-link-confirm.png", fullPage: true });
     await page.getByRole("dialog").getByRole("checkbox").check();
     await page.getByRole("dialog").getByRole("button", { name: "Continuar" }).click();
     await expect(
@@ -133,6 +134,7 @@ test.describe("settings", () => {
     ).toBeVisible({
       timeout: 15_000,
     });
+    await page.screenshot({ path: "test-results/t19-ajustes-link-qr.png", fullPage: true });
     await expectNoSeriousA11yViolations(page);
   });
 });
