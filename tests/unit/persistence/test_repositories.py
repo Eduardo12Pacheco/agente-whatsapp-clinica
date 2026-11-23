@@ -409,7 +409,7 @@ async def test_identity_user_session_trace_and_eval_repositories(
     await sessions.create(session)
     loaded_session = await sessions.get("b" * 64)
     assert loaded_session is not None
-    assert loaded_session.csrf_token == "csrf"  # noqa: S105 - fake test value
+    assert loaded_session.csrf_token == "csrf"
     await sessions.delete_for_user("usr_1")
     assert await sessions.get("b" * 64) is None
 

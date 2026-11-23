@@ -134,7 +134,12 @@ class SimulatorChannel:
             detail="delivered",
         )
 
-    def clear(self) -> None:
-        """Forget delivered messages (tests and the simulator reset route)."""
-        self.sent.clear()
-        self._sent_keys.clear()
+    def clear(self, chat_id: str | None = None) -> None:
+        """Forget delivered messages (all, or one simulated chat)."""
+        if chat_id is None:
+            self.sent.clear()
+            self._sent_keys.clear()
+            return
+        kept = [message for message in self.sent if message.external_chat_id != chat_id]
+        self.sent[:] = kept
+        self._sent_keys = {message.idempotency_key for message in kept}

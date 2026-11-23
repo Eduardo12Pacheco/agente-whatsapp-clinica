@@ -122,6 +122,11 @@ class ConversationService:
         """Process event bus used by the SSE endpoint."""
         return self._events
 
+    def reconfigure(self, *, deps: GraphDeps, graph: Any) -> None:
+        """Swap the graph and dependencies after a runtime model change (D24)."""
+        self._deps = deps
+        self._graph = graph
+
     def lock_for(self, key: str) -> asyncio.Lock:
         """Return the (bounded LRU) per-chat lock for ``key``."""
         existing = self._locks.pop(key, None)

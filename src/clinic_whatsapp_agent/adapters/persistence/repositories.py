@@ -27,6 +27,7 @@ from clinic_whatsapp_agent.adapters.persistence.tables import (
     AppointmentTable,
     ApprovalTable,
     BranchTable,
+    ClinicalRecordTable,
     ConversationTable,
     EvalRunTable,
     IdentityAttemptTable,
@@ -42,6 +43,7 @@ from clinic_whatsapp_agent.adapters.persistence.tables import (
     TraceTable,
     UserTable,
 )
+from clinic_whatsapp_agent.application.clinical_ports import ClinicalRecord
 from clinic_whatsapp_agent.application.dto import (
     Approval,
     Conversation,
@@ -70,6 +72,7 @@ __all__ = [
     "SqlAppointmentRepository",
     "SqlApprovalRepository",
     "SqlCatalogRepository",
+    "SqlClinicalRecordRepository",
     "SqlConversationRepository",
     "SqlEvalRunRepository",
     "SqlIdentityAttemptRepository",
@@ -1539,5 +1542,30 @@ class SqlEvalRunRepository(_Repository):
                 select(EvalRunTable).order_by(EvalRunTable.started_at.desc()).limit(limit)
             ).all()
             return [_eval_run(row) for row in rows]
+
+        return await self._run(body)
+
+
+def _clinical_record(row: ClinicalRecordTable) -> ClinicalRecord:
+    return ClinicalRecord(
+        id=row.id,
+        patient_id=row.patient_id,
+        allergies=row.allergies,
+        treatment_plan=row.treatment_plan,
+        notes=row.notes,
+        last_diagnosis=row.last_diagnosis,
+        updated_at=row.updated_at,
+    )
+
+
+class SqlClinicalRecordRepository(_Repository):
+    """Read-only P3 clinical records (clinician API route only, S15/contract 4)."""
+
+    async def get_for_patient(self, patient_id: str) -> ClinicalRecord | None:
+        def body(session: Session) -> ClinicalRecord | None:
+            row = session.scalar(
+                select(ClinicalRecordTable).where(ClinicalRecordTable.patient_id == patient_id)
+            )
+            return _clinical_record(row) if row is not None else None
 
         return await self._run(body)

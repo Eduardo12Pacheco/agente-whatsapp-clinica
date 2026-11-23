@@ -206,9 +206,16 @@ class ScriptRuntime:
         return self._strict
 
     def use_script(self, conversation_id: str, script_id: str) -> None:
-        """Select a script (and reset its cursor) for one conversation."""
+        """Select a script for one conversation, resetting only on a change.
+
+        The simulator/eval pipeline re-declares the conversation's scenario on
+        every inbound turn; re-selecting the *same* script must not rewind its
+        cursor or a multi-turn scripted demo would repeat its first entry.
+        """
         if script_id not in self._scripts:
             raise ScriptNotFound(f"script {script_id!r} is not loaded")
+        if self._conversation_scripts.get(conversation_id) == script_id:
+            return
         self._conversation_scripts[conversation_id] = script_id
         self._cursors[conversation_id] = 0
 

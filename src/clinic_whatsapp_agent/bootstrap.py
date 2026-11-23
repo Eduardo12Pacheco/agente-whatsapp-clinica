@@ -10,7 +10,7 @@ from __future__ import annotations
 import importlib.util
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from importlib.resources import files
 from pathlib import Path
@@ -53,16 +53,22 @@ from clinic_whatsapp_agent.adapters.persistence.protected_index import Protected
 from clinic_whatsapp_agent.adapters.persistence.repositories import (
     SqlAppointmentRepository,
     SqlApprovalRepository,
+    SqlCatalogRepository,
+    SqlClinicalRecordRepository,
     SqlConversationRepository,
+    SqlEvalRunRepository,
     SqlIdentityAttemptRepository,
     SqlInboundEventRepository,
     SqlOutboxRepository,
     SqlPatientRepository,
     SqlReminderRepository,
+    SqlSessionRepository,
     SqlTicketRepository,
     SqlTraceStore,
+    SqlUserRepository,
 )
 from clinic_whatsapp_agent.adapters.persistence.seed import seed as load_seed
+from clinic_whatsapp_agent.adapters.persistence.settings_store import SqlSettingsStore
 from clinic_whatsapp_agent.adapters.persistence.tables import AppointmentTable, PatientTable
 from clinic_whatsapp_agent.adapters.scheduler.approval_expiry import ApprovalExpiryWorker
 from clinic_whatsapp_agent.adapters.scheduler.reminder_loop import ReminderScheduler
@@ -349,13 +355,63 @@ class Container:
     reminder_scheduler: ReminderScheduler
     approval_expiry_worker: ApprovalExpiryWorker
     traces: SqlTraceStore
+    catalog: SqlCatalogRepository
+    users: SqlUserRepository
+    sessions: SqlSessionRepository
+    eval_runs: SqlEvalRunRepository
+    clinical: SqlClinicalRecordRepository
+    settings_store: SqlSettingsStore
     checkpointer_cm: Any = field(repr=False)
+    checkpointer: Any = field(default=None, repr=False)
 
     async def aclose(self) -> None:
         """Release the checkpointer connection, SQLAlchemy engine and indexes."""
         await self.checkpointer_cm.__aexit__(None, None, None)
         self.knowledge.close()
         self.engine.dispose()
+
+    def has_pending_workers(self) -> bool:
+        """Return whether the schedulers were started for this container."""
+        return self.reminder_scheduler.running or self.approval_expiry_worker.running
+
+    async def swap_model(
+        self,
+        *,
+        chat_model: ChatModelPort | None = None,
+        embedder: EmbeddingsPort | None = None,
+    ) -> None:
+        """Rebuild the chat model (and optionally embeddings) at runtime.
+
+        ``PUT /settings/model`` calls this after persisting the override. The
+        compiled graph is rebuilt around the same SQLite checkpointer so pending
+        conversations and approvals survive the swap.
+        """
+        context = ScriptContext(
+            personas=SqlPersonaResolver(self.session_factory),
+            appointments=SqlAppointmentResolver(self.session_factory, now=self.clock.now()),
+        )
+        if chat_model is None:
+            scripts = _bundled_scripts(context) if self.settings.model_provider == "fake" else None
+            chat_model = build_chat_model(
+                self.settings,
+                fake_scripts=scripts,
+                fake_default_script="free" if self.settings.model_provider == "fake" else None,
+                fake_strict=False,
+                script_context=context,
+            )
+        knowledge = self.knowledge
+        if embedder is not None:
+            knowledge = build_knowledge_service(self.settings, embedder=embedder)
+            await knowledge.ensure_indexes()
+            if knowledge is not self.knowledge:
+                self.knowledge.close()
+        deps = replace(self.deps, chat_model=chat_model, knowledge=knowledge)
+        graph = build_graph(deps, checkpointer=self.checkpointer)
+        self.deps = deps
+        self.graph = graph
+        self.knowledge = knowledge
+        self.conversation_service.reconfigure(deps=deps, graph=graph)
+        deps.handoff_service.attach_graph(graph)
 
 
 async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
@@ -423,6 +479,12 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
     outbox_repo = SqlOutboxRepository(session_factory)
     audit = HashChainedAuditLog(engine)
     traces = SqlTraceStore(session_factory)
+    catalog = SqlCatalogRepository(session_factory)
+    users = SqlUserRepository(session_factory)
+    sessions = SqlSessionRepository(session_factory)
+    eval_runs = SqlEvalRunRepository(session_factory)
+    clinical = SqlClinicalRecordRepository(session_factory)
+    settings_store = SqlSettingsStore(session_factory)
 
     prompt = render_filter_prompt(
         facts,
@@ -532,5 +594,12 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
             approvals, interval_s=settings.reminder_interval_s
         ),
         traces=traces,
+        catalog=catalog,
+        users=users,
+        sessions=sessions,
+        eval_runs=eval_runs,
+        clinical=clinical,
+        settings_store=settings_store,
         checkpointer_cm=checkpointer_cm,
+        checkpointer=saver,
     )
