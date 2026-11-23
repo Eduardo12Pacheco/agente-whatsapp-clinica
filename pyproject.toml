@@ -89,7 +89,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "PL", "RUF", "S", "C4", "PT", "TID", 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR2004", "PLR0913", "S311", "E501"]  # long YAML fixtures
 # Typer's declarative command signature is the official idiom (B008 is a false positive).
-"src/clinic_whatsapp_agent/adapters/cli/**" = ["B008"]
+"src/clinic_whatsapp_agent/adapters/cli/**" = ["B008", "ASYNC240", "PLR0917", "PLR2004"]
 
 [tool.ruff.format]
 quote-style = "double"

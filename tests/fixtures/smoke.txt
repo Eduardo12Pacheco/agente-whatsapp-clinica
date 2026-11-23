@@ -1,0 +1,6 @@
+# Booking conversation for the demo_booking script (persona P0002).
+Hola, quiero agendar una limpieza dental
+¿Cuáles son los horarios disponibles?
+Mi cédula es la de mi registro
+Sí, confirmo
+/expect "Fecha y hora:"
