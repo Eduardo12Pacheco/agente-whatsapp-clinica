@@ -201,12 +201,18 @@ export function PatientDrawer({
                   <Skeleton lines={4} />
                 ) : clinical.data ? (
                   <dl className="grid grid-cols-1 gap-2">
-                    <Field label={t("patients.clinical.allergies")} value={clinical.data.allergies} />
+                    <Field
+                      label={t("patients.clinical.allergies")}
+                      value={clinical.data.allergies}
+                    />
                     <Field
                       label={t("patients.clinical.diagnosis")}
                       value={clinical.data.last_diagnosis}
                     />
-                    <Field label={t("patients.clinical.plan")} value={clinical.data.treatment_plan} />
+                    <Field
+                      label={t("patients.clinical.plan")}
+                      value={clinical.data.treatment_plan}
+                    />
                   </dl>
                 ) : (
                   <p className="type-small text-text-muted">{t("patients.clinicalUnavailable")}</p>

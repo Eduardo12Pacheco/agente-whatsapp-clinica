@@ -187,7 +187,7 @@ describe("AgendaPage states", () => {
     renderPage();
 
     const block = await screen.findByRole("button", {
-      name: /Limpieza dental \(profilaxis\) con Dra. Valeria Mendoza a las 10:00/,
+      name: /LIM · María Fernanda Ortiz Vera.*10:00–10:45.*Programada/,
     });
     expect(block).toHaveStyle({ top: "144px" });
 

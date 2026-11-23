@@ -150,7 +150,7 @@ export function AuditPage() {
                     <TD className="whitespace-nowrap">{formatDayTime(entry.ts)}</TD>
                     <TD className="whitespace-nowrap">
                       {actorLabel(entry.actor_type)}
-                      <span className="ml-2 type-caption text-text-subtle">{entry.actor_id}</span>
+                      <span className="ml-2 type-caption text-text-muted">{entry.actor_id}</span>
                     </TD>
                     <TD className="type-mono">{entry.event}</TD>
                     <TD>

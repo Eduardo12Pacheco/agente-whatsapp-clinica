@@ -32,7 +32,7 @@ export function ResolvedTable({ items }: { items: ApprovalPayload[] }) {
           items.map((item) => (
             <TR key={item.id}>
               <TD className="whitespace-nowrap">
-                {item.decided_at ?? item.requested_at
+                {(item.decided_at ?? item.requested_at)
                   ? formatDayTime(item.decided_at ?? item.requested_at ?? "")
                   : "—"}
               </TD>

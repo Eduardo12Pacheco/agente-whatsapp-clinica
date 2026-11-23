@@ -1,6 +1,6 @@
 import { Badge } from "@/components/Badge";
 import { t, type I18nKey } from "@/i18n/es-EC";
-import { formatTime } from "@/lib/format";
+import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 import type { PatientAppointment } from "@/features/patients/queries";
@@ -38,13 +38,15 @@ export function AppointmentBlock({
   const label = t("agenda.appointmentAria", {
     service: appointment.service_name ?? appointment.service_code,
     practitioner: appointment.practitioner_name ?? appointment.practitioner_id,
+    patient: appointment.patient_name ?? appointment.patient_id,
+    date: formatDate(appointment.start_at),
     time: formatTime(appointment.start_at),
   });
 
   return (
     <button
       type="button"
-      aria-label={label}
+      title={label}
       onClick={() => onOpen(appointment)}
       style={{ top: geometry.top, height: geometry.height, width, left }}
       className={cn(

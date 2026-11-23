@@ -14,7 +14,13 @@ export const DAY_COLUMNS = 6;
 export type TimeBlock = { id: string; startAt: string; endAt: string };
 export type BlockLane = { lane: number; lanes: number };
 
-function parts(value: string): { year: string; month: string; day: string; hour: number; minute: number } {
+function parts(value: string): {
+  year: string;
+  month: string;
+  day: string;
+  hour: number;
+  minute: number;
+} {
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone: CLINIC_TZ,
     year: "numeric",
@@ -112,7 +118,9 @@ export function laneLayout(blocks: TimeBlock[]): Record<string, BlockLane> {
     );
     const lanes: TimeBlock[][] = [];
     for (const item of sorted) {
-      const lane = lanes.findIndex((laneItems) => laneItems.every((other) => !overlaps(other, item)));
+      const lane = lanes.findIndex((laneItems) =>
+        laneItems.every((other) => !overlaps(other, item)),
+      );
       if (lane === -1) lanes.push([item]);
       else lanes[lane]?.push(item);
     }

@@ -7,13 +7,7 @@ import { cn } from "@/lib/cn";
 import type { PatientAppointment } from "@/features/patients/queries";
 import type { AgendaPayload } from "./queries";
 import { AppointmentBlock } from "./AppointmentBlock";
-import {
-  HOUR_HEIGHT,
-  OPENING_HOUR,
-  clinicDateKey,
-  closingHour,
-  laneLayout,
-} from "./weekMath";
+import { HOUR_HEIGHT, OPENING_HOUR, clinicDateKey, closingHour, laneLayout } from "./weekMath";
 
 const TOTAL_HEIGHT = (19 - OPENING_HOUR) * HOUR_HEIGHT;
 
@@ -74,7 +68,7 @@ export function WeekGrid({
               <span className="type-caption font-medium uppercase tracking-[0.04em] text-text-muted">
                 {DAYS_SHORT[day.weekday] ?? ""} {dayLabel(day.date)}
               </span>
-              <span className="type-caption text-text-subtle">
+              <span className="type-caption text-text-muted">
                 {formatDate(`${day.date}T12:00:00-05:00`)}
               </span>
               {holiday ? (
@@ -87,7 +81,10 @@ export function WeekGrid({
         })}
       </div>
 
-      <div className="relative grid grid-cols-[64px_repeat(6,minmax(0,1fr))]" style={{ height: TOTAL_HEIGHT }}>
+      <div
+        className="relative grid grid-cols-[64px_repeat(6,minmax(0,1fr))]"
+        style={{ height: TOTAL_HEIGHT }}
+      >
         <div className="relative border-r border-[var(--border)]">
           {hours.map((hour) => (
             <div

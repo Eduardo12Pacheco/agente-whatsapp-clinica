@@ -377,7 +377,7 @@ export const esEC = {
   "agenda.drawer.confirmed": "Confirmada",
   "agenda.drawer.openConversation": "Abrir conversación",
   "agenda.drawer.noConversation": "Esta cita no se creó por WhatsApp",
-  "agenda.appointmentAria": "{service} con {practitioner} a las {time}",
+  "agenda.appointmentAria": "{service} con {practitioner} para {patient} el {date} a las {time}",
   "agenda.loadError": "No se pudo cargar la agenda.",
 
   "audit.chainOk": "Cadena íntegra · {count} eventos",

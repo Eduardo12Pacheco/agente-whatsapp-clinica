@@ -120,9 +120,7 @@ describe("AuditPage states", () => {
     await user.type(screen.getByLabelText("Evento"), "approval.requested");
     await waitFor(() => {
       const calls = (fetch as unknown as { mock: { calls: [string][] } }).mock.calls;
-      expect(
-        calls.some(([url]) => String(url).includes("event=approval.requested")),
-      ).toBe(true);
+      expect(calls.some(([url]) => String(url).includes("event=approval.requested"))).toBe(true);
     });
 
     await user.click(screen.getByText("approval.requested"));

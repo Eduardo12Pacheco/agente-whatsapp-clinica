@@ -50,6 +50,7 @@ export function Select({
       >
         <SelectPrimitive.Trigger
           id={id}
+          aria-label={label}
           aria-invalid={error ? true : undefined}
           className={cn(
             "flex h-9 w-full items-center justify-between gap-2 rounded-[var(--radius-input)] border bg-[var(--surface)] px-3 type-body text-text focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60",

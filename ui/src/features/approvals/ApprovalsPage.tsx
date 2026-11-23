@@ -28,8 +28,7 @@ export function ApprovalsPage() {
   const conversations = useQueries({
     queries: (tab === "pending" ? items : []).map((item) => ({
       queryKey: ["approval-conversation", item.conversation_id],
-      queryFn: () =>
-        apiFetch<ConversationDetail>(`/conversations/${item.conversation_id}`),
+      queryFn: () => apiFetch<ConversationDetail>(`/conversations/${item.conversation_id}`),
       staleTime: 30_000,
     })),
   });

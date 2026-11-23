@@ -39,12 +39,12 @@ export function AppointmentDrawer({
       open={open}
       onOpenChange={onOpenChange}
       title={
-        appointment
-          ? t("agenda.drawerTitle", { id: appointment.id })
-          : t("pages.agenda.title")
+        appointment ? t("agenda.drawerTitle", { id: appointment.id }) : t("pages.agenda.title")
       }
       description={
-        appointment ? `${formatDate(appointment.start_at)} · ${formatTime(appointment.start_at)}` : undefined
+        appointment
+          ? `${formatDate(appointment.start_at)} · ${formatTime(appointment.start_at)}`
+          : undefined
       }
       footer={
         appointment ? (

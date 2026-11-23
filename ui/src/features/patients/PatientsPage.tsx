@@ -125,9 +125,7 @@ export function PatientsPage() {
             variant="secondary"
             size="sm"
             disabled={!patients.data?.next_cursor}
-            onClick={() =>
-              setCursorStack((stack) => [...stack, patients.data?.next_cursor ?? ""])
-            }
+            onClick={() => setCursorStack((stack) => [...stack, patients.data?.next_cursor ?? ""])}
           >
             {t("patients.next")}
           </Button>
