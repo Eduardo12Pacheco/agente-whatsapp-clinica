@@ -1,0 +1,235 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { AgentTab } from "./AgentTab";
+import { ConversationList } from "./ConversationList";
+import { ConversationPane } from "./ConversationPane";
+import { countByFilter } from "./filters";
+import { PatientTab } from "./PatientTab";
+import type { ConversationDetail } from "./queries";
+import { TicketTab } from "./TicketTab";
+
+const conversation: ConversationDetail = {
+  id: "conv_01",
+  channel: "simulator",
+  external_chat_id: "sim:593990001001",
+  display_name: "María Fernanda Ortiz Vera",
+  patient_id: "P0001",
+  status: "bot",
+  verification: { status: "verified", patient_id: "P0001" },
+  owner_user_id: null,
+  risk_score: 0,
+  notice_sent_at: null,
+  last_activity_at: "2026-12-01T09:10:00-05:00",
+  unread_count: 1,
+  open_reminder_id: null,
+  scenario_id: null,
+  created_at: "2026-12-01T09:00:00-05:00",
+  updated_at: "2026-12-01T09:10:00-05:00",
+  last_message_preview: "Hola, quiero una limpieza",
+  phone_match: { patient_id: "P0001", matches: true },
+  patient: {
+    id: "P0001",
+    full_name: "María Fernanda Ortiz Vera",
+    cedula: "2800000001",
+    birth_date: "1988-03-12",
+    sex: "F",
+    phone: "+593 99 000 1001",
+    email: "maria@example.com",
+    preferred_branch: "URD",
+    insurer: "Seguros Andinos Demo",
+    guardian_name: null,
+    guardian_cedula: null,
+    consent_lopdp_at: "2026-02-01T10:00:00-05:00",
+    reminder_opt_in: true,
+    has_referral: false,
+  },
+  ticket: null,
+  appointments: [],
+};
+
+const counts = countByFilter([conversation]);
+
+type Handler = (url: URL, init?: RequestInit) => Response | Promise<Response>;
+
+function json(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    statusText: "",
+    text: async () => JSON.stringify(body),
+  } as Response;
+}
+
+function mockFetch(handlers: Record<string, Handler>) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input), "http://localhost:3000");
+      const method = (init?.method ?? "GET").toUpperCase();
+      const handler = handlers[`${method} ${url.pathname}`];
+      if (!handler) return json({ error: { code: "unexpected", message: "unexpected" } }, 500);
+      return handler(url, init);
+    }),
+  );
+}
+
+function renderWithQuery(ui: React.ReactElement) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 0 } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("ConversationList states", () => {
+  const base = {
+    items: [],
+    counts,
+    activeId: null,
+    activeIndex: -1,
+    query: "",
+    filter: "all" as const,
+    onQueryChange: () => {},
+    onFilterChange: () => {},
+    onRetry: () => {},
+    onSelect: () => {},
+  };
+
+  it("renders a layout-matching skeleton while loading", () => {
+    renderWithQuery(<ConversationList {...base} loading error={false} />);
+    expect(screen.getByLabelText("Cargando conversaciones")).toBeInTheDocument();
+    expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
+  });
+
+  it("renders the empty state when there are no conversations", () => {
+    renderWithQuery(<ConversationList {...base} loading={false} error={false} />);
+    expect(screen.getByText("Sin conversaciones")).toBeInTheDocument();
+  });
+
+  it("renders an error banner with retry", async () => {
+    const onRetry = vi.fn();
+    renderWithQuery(
+      <ConversationList {...base} loading={false} error onRetry={onRetry} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(onRetry).toHaveBeenCalled();
+  });
+});
+
+describe("ConversationPane states", () => {
+  it("renders a messages skeleton while loading", () => {
+    mockFetch({
+      "GET /api/v1/conversations/conv_01/messages": () => new Promise<Response>(() => {}),
+      "GET /api/v1/conversations/conv_01/agent-context": () =>
+        new Promise<Response>(() => {}),
+      "POST /api/v1/conversations/conv_01/read": () => json({}, 204),
+    });
+    renderWithQuery(<ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />);
+    expect(screen.getAllByLabelText("Cargando mensajes").length).toBeGreaterThan(0);
+  });
+
+  it("renders the empty conversation state", async () => {
+    mockFetch({
+      "GET /api/v1/conversations/conv_01/messages": () =>
+        json({ items: [], next_cursor: null }),
+      "GET /api/v1/conversations/conv_01/agent-context": () =>
+        json({
+          conversation_id: "conv_01",
+          intent: null,
+          retrieval: null,
+          tool_calls: [],
+          policy_decisions: [],
+          risk_score: 0,
+          verification: {},
+          last_run_id: null,
+          trace: null,
+        }),
+      "POST /api/v1/conversations/conv_01/read": () => json({}, 204),
+    });
+    renderWithQuery(<ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />);
+    expect(await screen.findByText("Aún no hay mensajes.")).toBeInTheDocument();
+  });
+
+  it("renders an inline error banner with retry", async () => {
+    mockFetch({
+      "GET /api/v1/conversations/conv_01/messages": () =>
+        json({ error: { code: "boom", message: "boom" } }, 500),
+      "GET /api/v1/conversations/conv_01/agent-context": () => json({ tool_calls: [] }),
+      "POST /api/v1/conversations/conv_01/read": () => json({}, 204),
+    });
+    renderWithQuery(<ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />);
+    expect(await screen.findByText("No se pudieron cargar los mensajes.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+  });
+});
+
+describe("context tab states", () => {
+  it("PatientTab shows the P3 skeleton for a clinician", () => {
+    mockFetch({
+      "GET /api/v1/patients/P0001/clinical": () => new Promise<Response>(() => {}),
+    });
+    renderWithQuery(<PatientTab conversation={conversation} role="clinician" />);
+    expect(screen.getByText("Registro clínico")).toBeInTheDocument();
+    expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
+  });
+
+  it("PatientTab shows the empty state without a patient", () => {
+    renderWithQuery(
+      <PatientTab conversation={{ ...conversation, patient: null }} role="recepcion" />,
+    );
+    expect(screen.getByText("No registrado")).toBeInTheDocument();
+  });
+
+  it("AgentTab shows a skeleton while the context loads", () => {
+    mockFetch({
+      "GET /api/v1/conversations/conv_01/agent-context": () => new Promise<Response>(() => {}),
+    });
+    renderWithQuery(<AgentTab conversation={conversation} enabled />);
+    expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
+  });
+
+  it("AgentTab shows the empty state when the turn has no activity", async () => {
+    mockFetch({
+      "GET /api/v1/conversations/conv_01/agent-context": () =>
+        json({
+          conversation_id: "conv_01",
+          intent: null,
+          retrieval: null,
+          tool_calls: [],
+          policy_decisions: [],
+          risk_score: 0,
+          verification: {},
+          last_run_id: null,
+          trace: null,
+        }),
+    });
+    renderWithQuery(<AgentTab conversation={conversation} enabled />);
+    expect(await screen.findByTestId("agent-empty")).toBeInTheDocument();
+  });
+
+  it("AgentTab shows an error banner with retry", async () => {
+    mockFetch({
+      "GET /api/v1/conversations/conv_01/agent-context": () =>
+        json({ error: { code: "boom", message: "boom" } }, 500),
+    });
+    renderWithQuery(<AgentTab conversation={conversation} enabled />);
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+  });
+
+  it("TicketTab shows the no-ticket state", () => {
+    renderWithQuery(<TicketTab conversation={conversation} />);
+    expect(screen.getByText("No hay ticket abierto.")).toBeInTheDocument();
+  });
+});
