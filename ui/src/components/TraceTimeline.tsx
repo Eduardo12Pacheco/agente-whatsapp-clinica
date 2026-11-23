@@ -39,6 +39,7 @@ export function TraceTimeline({ steps }: { steps: TraceStep[] }) {
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded bg-[var(--surface-2)]">
               <div
+                data-testid="trace-duration-bar"
                 className="h-full rounded bg-[var(--accent)]"
                 style={{ width: `${Math.max(2, (step.durationMs / slowest) * 100)}%` }}
               />
