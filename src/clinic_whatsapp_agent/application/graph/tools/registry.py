@@ -38,6 +38,7 @@ class ToolContext:
     input_source: str = "text"
     channel_phone: str | None = None
     open_reminder_id: str | None = None
+    recent_messages: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

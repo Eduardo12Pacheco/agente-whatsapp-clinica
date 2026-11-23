@@ -103,6 +103,10 @@ class Msg:
 
     # Handoff, approvals and failures
     approval_pending: str = "Su solicitud está siendo revisada por recepción."
+    flood_notice: str = (
+        "Ha enviado varios mensajes seguidos. Por favor, espere un momento "
+        "antes de continuar; recibiré sus mensajes en orden."
+    )
     approval_rejected: str = (
         "Entendido, no realizaré esa acción. Puede comunicarse con recepción si necesita más ayuda."
     )

@@ -43,7 +43,7 @@ from clinic_whatsapp_agent.locale.es_EC import MSG
 
 __all__ = ["HANDLERS"]
 
-_ID_RNG = random.Random(20261122)  # noqa: S311 - deterministic ids, not secrets
+_ID_RNG = random.Random()  # noqa: S311 - process-seeded identifiers, never secrets
 _CONSENT_VERSION = "1.0"
 _MAX_ATTEMPTS = 3
 _MONDAY = 0
@@ -410,12 +410,29 @@ async def _cancel_appointment(call: AuthorizedCall, ctx: ToolContext) -> ToolOut
     return ToolOutcome(_tagged(values, DataClass.P2))
 
 
+async def _patient_facts(ctx: ToolContext) -> dict[str, str]:
+    patient_id = _patient_id(ctx)
+    if patient_id is None:
+        return {}
+    patient = await ctx.deps.patients.get(patient_id)
+    if patient is None:
+        return {}
+    return {
+        "paciente": patient.full_name,
+        "telefono": patient.phone,
+        "sede": patient.preferred_branch,
+        "seguro": patient.insurer or "",
+    }
+
+
 async def _request_human(call: AuthorizedCall, ctx: ToolContext) -> ToolOutcome:
     reason = str(call.args.get("reason") or "other")
     ticket = await ctx.deps.handoff_service.create_ticket(
         conversation_id=ctx.conversation_id,
         reason=reason,
         now=ctx.now,
+        messages=list(ctx.recent_messages),
+        patient_facts=await _patient_facts(ctx),
     )
     await _audit(ctx, "handoff.created", target=ticket.id, details={"reason": reason})
     return ToolOutcome(
@@ -431,6 +448,8 @@ async def _report_emergency(call: AuthorizedCall, ctx: ToolContext) -> ToolOutco
         now=ctx.now,
         priority="urgent",
         summary="Emergencia reportada por el paciente. Requiere atención humana urgente.",
+        messages=list(ctx.recent_messages),
+        patient_facts=await _patient_facts(ctx),
     )
     await _audit(ctx, "handoff.created", target=ticket.id, details={"reason": "emergency"})
     return ToolOutcome(

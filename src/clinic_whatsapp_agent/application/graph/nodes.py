@@ -80,7 +80,7 @@ __all__ = [
     "tool_gate",
 ]
 
-_ID_RNG = random.Random(20261122)  # noqa: S311 - deterministic ids, not secrets
+_ID_RNG = random.Random()  # noqa: S311 - process-seeded identifiers, never secrets
 _MAX_MESSAGES = 30
 _KEEP_MESSAGES = 10
 _HANDOFF_RISK = 60
@@ -139,7 +139,26 @@ def _tool_context(state: ConversationState, runtime: Runtime[RunContext]) -> Too
         input_source=state.get("input_source", "text"),
         channel_phone=state.get("chat_phone"),
         open_reminder_id=state.get("open_reminder_id"),
+        recent_messages=tuple(_recent_message_texts(state)),
     )
+
+
+def _recent_message_texts(state: ConversationState, *, limit: int = 12) -> list[str]:
+    return [_message_text(message) for message in list(state.get("messages", []))[-limit:]]
+
+
+async def _patient_facts(state: ConversationState, runtime: Runtime[RunContext]) -> dict[str, str]:
+    verification = _verification(state)
+    if verification.status is VerificationStatus.VERIFIED and verification.patient_id is not None:
+        patient = await _deps(runtime).patients.get(verification.patient_id)
+        if patient is not None:
+            return {
+                "paciente": patient.full_name,
+                "telefono": patient.phone,
+                "sede": patient.preferred_branch,
+                "seguro": patient.insurer or "",
+            }
+    return {}
 
 
 def _redact(payload: Any) -> Any:
@@ -188,6 +207,7 @@ async def ingest(state: ConversationState, *, runtime: Runtime[RunContext]) -> d
             )
         )
     text = str(state.get("user_text") or "")
+    turn_id = new_id("turn", now, _ID_RNG)
     return {
         "messages": [HumanMessage(content=text, id=new_id("msg", now, _ID_RNG))],
         "now_iso": now.isoformat(),
@@ -202,8 +222,8 @@ async def ingest(state: ConversationState, *, runtime: Runtime[RunContext]) -> d
         "guardrail": {},
         "retrieval": None,
         "intent": None,
-        "events": [],
-        "turn_id": new_id("turn", now, _ID_RNG),
+        "events": [{"type": "turn_start", "turn_id": turn_id}],
+        "turn_id": turn_id,
     }
 
 
@@ -513,6 +533,8 @@ async def tool_gate(state: ConversationState, *, runtime: Runtime[RunContext]) -
                 "decision": outcome.decision,
                 "rule": outcome.rule,
                 "code": outcome.code,
+                "args": _redact(dict(raw.args)),
+                "duration_ms": round(call_duration, 3),
             }
         )
         if outcome.decision == "approval":
@@ -644,6 +666,19 @@ async def approval_gate(
                 conversation_id=state.get("conversation_id", ""),
                 reason="approval_expired",
                 now=now,
+                messages=_recent_message_texts(state),
+                patient_facts=await _patient_facts(state, runtime),
+            )
+            await deps.audit.append(
+                AuditEvent(
+                    ts=now,
+                    actor_type="agent",
+                    actor_id="agent",
+                    event="handoff.created",
+                    conversation_id=state.get("conversation_id"),
+                    target=ticket.id,
+                    details={"reason": "approval_expired"},
+                )
             )
             return {
                 "approval": None,
@@ -711,6 +746,8 @@ async def compose_reply(
     handoff = state.get("handoff") or {}
     if handoff.get("priority") == "urgent":
         reply = MSG.emergency
+    elif handoff.get("reason") == "approval_expired" and state.get("reply"):
+        reply = str(state["reply"])
     elif handoff:
         reply = MSG.handoff_confirmation
     elif state.get("forced_tool_calls"):
@@ -808,6 +845,8 @@ async def escalation(state: ConversationState, *, runtime: Runtime[RunContext]) 
         conversation_id=state.get("conversation_id", ""),
         reason=reason,
         now=now,
+        messages=_recent_message_texts(state),
+        patient_facts=await _patient_facts(state, runtime),
     )
     await deps.audit.append(
         AuditEvent(
