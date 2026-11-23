@@ -6,9 +6,13 @@ this module with repositories, the graph and the application services.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
+
+import aiosqlite
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from clinic_whatsapp_agent.adapters.clock import DemoClock, FrozenClock, SystemClock
 from clinic_whatsapp_agent.adapters.embeddings.factory import (
@@ -20,6 +24,11 @@ from clinic_whatsapp_agent.adapters.llm.factory import build_chat_model as _buil
 from clinic_whatsapp_agent.adapters.llm.fake import ScriptRuntime
 from clinic_whatsapp_agent.adapters.llm.scripts import Script, ScriptContext
 from clinic_whatsapp_agent.adapters.secrets import FileSecretStore
+from clinic_whatsapp_agent.application.graph.builder import (
+    build_graph,
+    internal_document_shingles,
+    invoke_graph,
+)
 from clinic_whatsapp_agent.application.ports import (
     ChatModelPort,
     Clock,
@@ -33,8 +42,12 @@ __all__ = [
     "build_chat_model",
     "build_clock",
     "build_embedder",
+    "build_graph",
     "build_knowledge_service",
     "build_secret_store",
+    "internal_document_shingles",
+    "invoke_graph",
+    "open_checkpointer",
 ]
 
 
@@ -130,3 +143,19 @@ def build_knowledge_service(
         operator,
         min_confidence=settings.rag_min_confidence,
     )
+
+
+@asynccontextmanager
+async def open_checkpointer(path: str | Path) -> AsyncIterator[AsyncSqliteSaver]:
+    """Open the async SQLite checkpointer on a WAL connection (D4)."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    connection = await aiosqlite.connect(target)
+    try:
+        await connection.execute("PRAGMA journal_mode=WAL")
+        await connection.execute("PRAGMA busy_timeout=5000")
+        saver = AsyncSqliteSaver(connection)
+        await saver.setup()
+        yield saver
+    finally:
+        await connection.close()
