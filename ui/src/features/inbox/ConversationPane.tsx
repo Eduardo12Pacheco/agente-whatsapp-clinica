@@ -175,7 +175,7 @@ export function ConversationPane({
             {verificationBadge(conversation)}
             <StatusBadge status={conversation.status} />
           </div>
-          {conversation.status === "human" ? (
+          {canReply ? (
             <Button
               variant="ghost"
               size="sm"

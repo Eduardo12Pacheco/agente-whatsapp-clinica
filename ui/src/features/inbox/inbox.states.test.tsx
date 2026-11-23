@@ -232,4 +232,26 @@ describe("context tab states", () => {
     renderWithQuery(<TicketTab conversation={conversation} />);
     expect(screen.getByText("No hay ticket abierto.")).toBeInTheDocument();
   });
+
+  it("TicketTab marks an emergency ticket as urgent", () => {
+    const emergency: ConversationDetail = {
+      ...conversation,
+      status: "human",
+      ticket: {
+        id: "tkt_01",
+        conversation_id: "conv_01",
+        reason: "emergency",
+        priority: "urgent",
+        summary: "Emergencia reportada por el paciente. Requiere atención humana urgente.",
+        status: "open",
+        created_at: "2026-12-01T09:10:00-05:00",
+        taken_by: null,
+        closed_at: null,
+      },
+    };
+    renderWithQuery(<TicketTab conversation={emergency} />);
+    expect(screen.getByText("Urgente")).toBeInTheDocument();
+    expect(screen.getByText("emergency")).toBeInTheDocument();
+    expect(screen.getByText(/Requiere atención humana urgente/)).toBeInTheDocument();
+  });
 });

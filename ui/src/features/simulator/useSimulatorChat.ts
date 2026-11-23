@@ -113,6 +113,12 @@ function transcriptFor(presets: MediaPresets | undefined, options: SendOptions):
   return presets.voice.find((item) => item.id === options.attachment?.presetId)?.transcript;
 }
 
+/** Recover the quick replies stored on an outbound message (reminders, T20). */
+function storedQuickReplies(meta: Record<string, unknown> | undefined): string[] {
+  const raw = meta?.["quick_replies"];
+  return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+}
+
 function patientLabel(options: SendOptions): string {
   if (options.patientText) return options.patientText;
   if (options.quickReply) return options.quickReply;
@@ -234,7 +240,7 @@ export function useSimulatorChat(persona: SimulatorPersona, presets?: MediaPrese
           sender: message.sender === "patient" ? "patient" : "agent",
           text: message.body,
           createdAt: message.created_at ?? new Date().toISOString(),
-          quickReplies: [],
+          quickReplies: storedQuickReplies(message.meta),
         })),
       );
     } catch {

@@ -231,6 +231,7 @@ export const esEC = {
   "inbox.ticket.reason": "Motivo",
   "inbox.ticket.summary": "Resumen",
   "inbox.ticket.status": "Estado",
+  "inbox.ticket.urgent": "Urgente",
   "inbox.ticket.none": "No hay ticket abierto.",
   "inbox.ticket.search": "Buscar en el protocolo interno…",
   "inbox.ticket.searchAction": "Buscar",

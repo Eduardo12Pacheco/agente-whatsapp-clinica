@@ -176,6 +176,7 @@ class RemindersService:
                 meta={
                     "reminder_id": reminder.id,
                     "template_name": _TEMPLATE_NAME,
+                    "quick_replies": list(MSG.reminder_quick_replies),
                 },
                 created_at=now,
             )

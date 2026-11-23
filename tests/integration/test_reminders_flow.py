@@ -96,6 +96,8 @@ async def test_run_due_sends_once_after_the_due_instant_and_is_idempotent(
         assert "Limpieza" not in messages[-1].body
         assert "Mendoza" not in messages[-1].body
         assert "María" not in messages[-1].body
+        # T20: the simulator's history must be able to render the reminder chips.
+        assert messages[-1].meta["quick_replies"] == list(MSG.reminder_quick_replies)
 
         third = await _run_reminders(harness)
         assert third.sent == 0  # type: ignore[attr-defined]

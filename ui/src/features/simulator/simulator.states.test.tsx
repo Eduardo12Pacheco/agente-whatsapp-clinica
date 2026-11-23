@@ -92,6 +92,61 @@ describe("SimulatorPage states", () => {
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
   });
 
+  it("restores quick replies stored in message metadata", async () => {
+    mockFetch({
+      ...catalog,
+      "GET /api/v1/channels/simulator/personas": () =>
+        json({
+          items: [
+            { id: "P0002", name: "Carlos Mejía", phone: "+593 99 000 1002", branch: "URD" },
+          ],
+        }),
+      "GET /api/v1/channels/simulator/scenarios": () => json({ items: [] }),
+      "GET /api/v1/channels/simulator/media-presets": () =>
+        json({ voice: [], files: [], location: [] }),
+      "GET /api/v1/conversations": () =>
+        json({
+          items: [
+            {
+              id: "conv_01",
+              channel: "simulator",
+              external_chat_id: "sim:593990001002",
+              status: "bot",
+            },
+          ],
+          next_cursor: null,
+        }),
+      "GET /api/v1/conversations/conv_01/messages": () =>
+        json({
+          items: [
+            {
+              id: "msg_01",
+              conversation_id: "conv_01",
+              direction: "out",
+              sender: "agent",
+              kind: "text",
+              body: "Recordatorio de su cita.",
+              meta: { quick_replies: ["Confirmar", "Reprogramar", "Cancelar"] },
+              created_at: "2026-12-01T10:00:00-05:00",
+            },
+          ],
+          next_cursor: null,
+        }),
+      "GET /api/v1/conversations/conv_01": () =>
+        json({
+          id: "conv_01",
+          channel: "simulator",
+          status: "bot",
+          verification: { status: "anonymous", patient_id: null },
+          patient: null,
+        }),
+    });
+    renderPage();
+    expect(await screen.findByRole("button", { name: "Confirmar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reprogramar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
+  });
+
   it("selects the P0002 persona and renders the phone frame", async () => {
     mockFetch({
       ...catalog,

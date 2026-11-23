@@ -32,9 +32,14 @@ export function TicketTab({ conversation }: { conversation: ConversationDetail }
         {ticket ? (
           <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-[var(--border)] p-3">
             <div className="flex items-center justify-between gap-2">
-              <Badge tone={ticket.priority === "urgent" ? "danger" : "info"}>
-                {ticket.reason}
-              </Badge>
+              <div className="flex flex-wrap items-center gap-1">
+                <Badge tone={ticket.priority === "urgent" ? "danger" : "info"}>
+                  {ticket.reason}
+                </Badge>
+                {ticket.priority === "urgent" ? (
+                  <Badge tone="danger">{t("inbox.ticket.urgent")}</Badge>
+                ) : null}
+              </div>
               <span className="type-caption text-text-subtle">{ticket.status}</span>
             </div>
             <div className="flex flex-col gap-0.5">
