@@ -70,7 +70,7 @@ class Settings(BaseSettings):
 
     # Retrieval and agent loop
     rag_min_confidence: float = Field(
-        default=0.35, ge=0.0, le=1.0, description="Minimum retrieval confidence (0-1)."
+        default=0.30, ge=0.0, le=1.0, description="Minimum retrieval confidence (0-1)."
     )
     rag_top_k: int = Field(default=5, ge=1, le=20, description="Final retrieved chunks per query.")
     agent_max_iterations: int = Field(

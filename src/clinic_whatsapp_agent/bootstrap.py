@@ -14,6 +14,8 @@ from clinic_whatsapp_agent.adapters.clock import DemoClock, FrozenClock, SystemC
 from clinic_whatsapp_agent.adapters.embeddings.factory import (
     build_embedder as _build_embedder,
 )
+from clinic_whatsapp_agent.adapters.knowledge.retriever import SqliteHybridRetriever
+from clinic_whatsapp_agent.adapters.knowledge.sqlite_index import SqliteKnowledgeIndex
 from clinic_whatsapp_agent.adapters.llm.factory import build_chat_model as _build_chat_model
 from clinic_whatsapp_agent.adapters.llm.fake import ScriptRuntime
 from clinic_whatsapp_agent.adapters.llm.scripts import Script, ScriptContext
@@ -24,12 +26,14 @@ from clinic_whatsapp_agent.application.ports import (
     EmbeddingsPort,
     SecretStorePort,
 )
-from clinic_whatsapp_agent.config import ClockMode, Settings
+from clinic_whatsapp_agent.application.services.knowledge_service import KnowledgeService
+from clinic_whatsapp_agent.config import ClockMode, ModelProvider, Settings
 
 __all__ = [
     "build_chat_model",
     "build_clock",
     "build_embedder",
+    "build_knowledge_service",
     "build_secret_store",
 ]
 
@@ -94,3 +98,35 @@ def build_embedder(
     if store is None and settings.embed_provider == "openai":
         store = build_secret_store(settings)
     return _build_embedder(settings, secret_store=store, api_key=api_key)
+
+
+def build_knowledge_service(
+    settings: Settings,
+    *,
+    embedder: EmbeddingsPort | None = None,
+    embed_provider: ModelProvider | None = None,
+) -> KnowledgeService:
+    """Wire both isolated hybrid retrievers around the configured embedder."""
+    adapter = embedder
+    if adapter is None:
+        effective = settings
+        if embed_provider is not None:
+            effective = settings.model_copy(update={"embed_provider": embed_provider})
+        adapter = build_embedder(effective)
+    public = SqliteHybridRetriever(
+        SqliteKnowledgeIndex(settings.knowledge_public_path),
+        adapter,
+        scope="public",
+        k_final=settings.rag_top_k,
+    )
+    operator = SqliteHybridRetriever(
+        SqliteKnowledgeIndex(settings.knowledge_operator_path),
+        adapter,
+        scope="operator",
+        k_final=settings.rag_top_k,
+    )
+    return KnowledgeService(
+        public,
+        operator,
+        min_confidence=settings.rag_min_confidence,
+    )

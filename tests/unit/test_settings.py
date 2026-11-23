@@ -31,7 +31,7 @@ def test_defaults_follow_d33(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.openai_model == "gpt-6-luna"
     assert settings.openai_embed_model == "text-embedding-3-small"
     assert settings.openai_base_url == "https://api.openai.com/v1"
-    assert settings.rag_min_confidence == 0.35
+    assert settings.rag_min_confidence == 0.30
     assert settings.rag_top_k == 5
     assert settings.agent_max_iterations == 6
     assert settings.session_idle_minutes == 30

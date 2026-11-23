@@ -19,7 +19,7 @@ Every variable uses the `CLINIC_` prefix (for example `CLINIC_HOME`, `CLINIC_MOD
 | `CLINIC_OPENAI_MODEL` | str | gpt-6-luna | OpenAI chat model name. |
 | `CLINIC_OPENAI_EMBED_MODEL` | str | text-embedding-3-small | OpenAI embeddings model name. |
 | `CLINIC_OPENAI_BASE_URL` | str | https://api.openai.com/v1 | OpenAI-compatible API base URL. |
-| `CLINIC_RAG_MIN_CONFIDENCE` | float | 0.35 | Minimum retrieval confidence (0-1). |
+| `CLINIC_RAG_MIN_CONFIDENCE` | float | 0.3 | Minimum retrieval confidence (0-1). |
 | `CLINIC_RAG_TOP_K` | int | 5 | Final retrieved chunks per query. |
 | `CLINIC_AGENT_MAX_ITERATIONS` | int | 6 | Maximum agent/tool iterations per turn. |
 | `CLINIC_SESSION_IDLE_MINUTES` | int | 30 | Verification/session inactivity expiry in minutes. |

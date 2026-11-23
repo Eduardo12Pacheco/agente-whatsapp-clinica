@@ -119,6 +119,28 @@ def _sqlite_vec_check() -> Check:
         connection.close()
 
 
+def _knowledge_index_check(name: str, path: Path) -> Check:
+    if not path.exists():
+        return Check(name, "warn", "not built (run: clinic-wa knowledge reindex)")
+    try:
+        connection = sqlite3.connect(path)
+        try:
+            documents = connection.execute("SELECT count(*) FROM documents").fetchone()
+            chunks = connection.execute("SELECT count(*) FROM chunks").fetchone()
+            row = connection.execute("SELECT value FROM meta WHERE key = 'embedder_id'").fetchone()
+        finally:
+            connection.close()
+    except sqlite3.Error as exc:
+        return Check(name, "warn", f"{path.name} is unreadable: {exc}")
+    embedder = row[0] if row else "unknown"
+    return Check(
+        name,
+        "ok",
+        f"{documents[0] if documents else 0} documents, "
+        f"{chunks[0] if chunks else 0} chunks, embedder {embedder}",
+    )
+
+
 def _port_free(port: int) -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -220,6 +242,8 @@ def run_doctor(settings: Settings | None = None, *, offline: bool = False) -> Do
         _data_dir_check(resolved.home),
         _sqlite_check(),
         _sqlite_vec_check(),
+        _knowledge_index_check("knowledge-public", resolved.knowledge_public_path),
+        _knowledge_index_check("knowledge-operator", resolved.knowledge_operator_path),
         _ports_check(resolved),
         _ollama_check(resolved, offline=offline),
         _openai_check(resolved, offline=offline),
