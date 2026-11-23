@@ -68,8 +68,37 @@ async def list_patients(
     offset = _decode_cursor(cursor)
     rows = await context.container.deps.patients.search(q or "", limit=offset + limit + 1)
     page = rows[offset : offset + limit]
+    facts = context.container.deps.facts
+    now = context.now()
+    items = []
+    for item in page:
+        appointments = await context.container.deps.appointments.list_for_patient(
+            item.id, include_past=True
+        )
+        upcoming = sorted(
+            (
+                appointment
+                for appointment in appointments
+                if appointment.status.value == "scheduled" and appointment.start_at >= now
+            ),
+            key=lambda appointment: appointment.start_at,
+        )
+        payload = patient_payload(item)
+        payload["appointment_count"] = len(appointments)
+        payload["next_appointment"] = (
+            appointment_payload(
+                upcoming[0],
+                patient=item,
+                service=facts.service(upcoming[0].service_code),
+                practitioner=facts.practitioner(upcoming[0].practitioner_id),
+                branch=facts.branch(upcoming[0].branch_code),
+            )
+            if upcoming
+            else None
+        )
+        items.append(payload)
     return {
-        "items": [patient_payload(item) for item in page],
+        "items": items,
         "next_cursor": _encode_cursor(offset + limit) if len(rows) > offset + limit else None,
     }
 

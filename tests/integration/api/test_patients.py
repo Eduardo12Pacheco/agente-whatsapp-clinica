@@ -16,6 +16,10 @@ async def test_patient_search_and_detail(api_env: ApiEnv) -> None:
         assert listing.status_code == 200
         items = listing.json()["items"]
         assert any(item["id"] == "P0001" for item in items)
+        p0001 = next(item for item in items if item["id"] == "P0001")
+        assert p0001["appointment_count"] >= 1
+        assert p0001["next_appointment"]["start_at"]
+        assert p0001["next_appointment"]["service_name"]
         detail = await client.get("/api/v1/patients/P0001")
         assert detail.status_code == 200
         payload = detail.json()
