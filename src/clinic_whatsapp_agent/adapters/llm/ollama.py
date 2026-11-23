@@ -6,7 +6,13 @@ import time
 from typing import Any
 
 import httpx
+from langchain_core.callbacks import (
+    AsyncCallbackManagerForLLMRun,
+    CallbackManagerForLLMRun,
+)
 from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import BaseMessage
+from langchain_core.outputs import ChatResult
 from langchain_ollama import ChatOllama
 
 from clinic_whatsapp_agent.application.ports import ModelHealth, ModelInfo
@@ -29,6 +35,34 @@ _HEALTH_TIMEOUT_S = 2.0
 
 def _base_url(value: str) -> str:
     return value.rstrip("/")
+
+
+class _ConversationSafeOllama(ChatOllama):
+    """``ChatOllama`` that ignores the agent's internal conversation binding.
+
+    The graph binds ``conversation_id`` so the scripted fake can pick a script per
+    conversation; a real provider must never receive that transport argument.
+    """
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: CallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        kwargs.pop("conversation_id", None)
+        return super()._generate(messages, stop, run_manager, **kwargs)
+
+    async def _agenerate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: AsyncCallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        kwargs.pop("conversation_id", None)
+        return await super()._agenerate(messages, stop, run_manager, **kwargs)
 
 
 class OllamaChatModelAdapter:
@@ -54,7 +88,7 @@ class OllamaChatModelAdapter:
     def chat_model(self, purpose: str = "agent") -> BaseChatModel:
         """Build (and cache) the LangChain model for a purpose."""
         if purpose not in self._models:
-            self._models[purpose] = ChatOllama(
+            self._models[purpose] = _ConversationSafeOllama(
                 model=self._model,
                 base_url=self._base_url,
                 temperature=self._temperature,

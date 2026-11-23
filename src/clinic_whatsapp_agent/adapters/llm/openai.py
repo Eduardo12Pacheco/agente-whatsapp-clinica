@@ -11,7 +11,13 @@ from __future__ import annotations
 import os
 from typing import Any, cast
 
+from langchain_core.callbacks import (
+    AsyncCallbackManagerForLLMRun,
+    CallbackManagerForLLMRun,
+)
 from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import BaseMessage
+from langchain_core.outputs import ChatResult
 from pydantic import SecretStr
 
 from clinic_whatsapp_agent.application.ports import ModelHealth, ModelInfo
@@ -40,7 +46,31 @@ def _import_chat_openai() -> Any:
         raise OptionalDependencyMissing(
             f"langchain-openai is not installed; run: {_INSTALL_HINT}"
         ) from exc
-    return ChatOpenAI
+
+    class _ConversationSafeOpenAI(ChatOpenAI):
+        """Ignore the agent's internal ``conversation_id`` binding (fake-only)."""
+
+        def _generate(
+            self,
+            messages: list[BaseMessage],
+            stop: list[str] | None = None,
+            run_manager: CallbackManagerForLLMRun | None = None,
+            **kwargs: Any,
+        ) -> ChatResult:
+            kwargs.pop("conversation_id", None)
+            return super()._generate(messages, stop, run_manager, **kwargs)
+
+        async def _agenerate(
+            self,
+            messages: list[BaseMessage],
+            stop: list[str] | None = None,
+            run_manager: AsyncCallbackManagerForLLMRun | None = None,
+            **kwargs: Any,
+        ) -> ChatResult:
+            kwargs.pop("conversation_id", None)
+            return await super()._agenerate(messages, stop, run_manager, **kwargs)
+
+    return _ConversationSafeOpenAI
 
 
 class OpenAIChatModelAdapter:
