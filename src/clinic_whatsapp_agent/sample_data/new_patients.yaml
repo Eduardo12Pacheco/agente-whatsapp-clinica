@@ -1,0 +1,22 @@
+# Registration personas used by scenarios and tests (D17). They are NOT in the
+# seeded database: a conversation registers them through register_patient.
+# Cédulas are valid province-28 synthetic numbers produced by the same check-digit
+# algorithm as the rest of the dataset (asserted by tests).
+patients:
+  - full_name: "Andrea Paola Suárez Mora"
+    sex: F
+    birth_date: "1996-02-14"
+    cedula: "2803145677"
+    preferred_branch: SAM
+    insurer: null
+    guardian_name: null
+    guardian_cedula: null
+
+  - full_name: "Tomás Alejandro Vera Cedeño"
+    sex: M
+    birth_date: "2015-09-21"
+    cedula: "2809876549"
+    preferred_branch: URD
+    insurer: null
+    guardian_name: "Gabriela Cedeño Mora"
+    guardian_cedula: null
