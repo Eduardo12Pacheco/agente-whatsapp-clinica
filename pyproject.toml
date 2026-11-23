@@ -101,7 +101,7 @@ warn_unused_ignores = true
 
 [tool.pytest.ini_options]
 minversion = "9.0"
-addopts = "-ra --strict-markers --timeout=60"
+addopts = "-ra --strict-markers --timeout=60 --import-mode=importlib"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
