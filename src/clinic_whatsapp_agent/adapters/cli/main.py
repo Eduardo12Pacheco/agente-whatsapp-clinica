@@ -11,6 +11,8 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from clinic_whatsapp_agent import __version__
+from clinic_whatsapp_agent.adapters.cli.docs import docs_app
+from clinic_whatsapp_agent.adapters.cli.doctor import doctor
 from clinic_whatsapp_agent.adapters.persistence.audit import HashChainedAuditLog
 from clinic_whatsapp_agent.adapters.persistence.db import (
     make_engine,
@@ -35,6 +37,8 @@ privacy_app = typer.Typer(
     no_args_is_help=True,
 )
 app.add_typer(privacy_app, name="privacy")
+app.add_typer(docs_app, name="docs")
+app.command("doctor")(doctor)
 
 
 @app.callback()
