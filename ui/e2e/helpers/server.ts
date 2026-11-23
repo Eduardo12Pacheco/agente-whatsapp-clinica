@@ -123,17 +123,22 @@ async function startSidecar(
   });
   const pid = child.pid;
   if (pid === undefined) throw new Error("failed to spawn the whatsapp sidecar");
-  await waitForHealth(SIDECAR_URL, 30_000, "/v1/health");
-  const body = "";
-  const response = await fetch(`${SIDECAR_URL}/v1/unlink`, {
-    method: "POST",
-    headers: signedHeaders("POST", "/v1/unlink", body),
-    body,
-  });
-  if (!response.ok) {
-    throw new Error(`sidecar unlink failed: ${response.status} ${await response.text()}`);
+  try {
+    await waitForHealth(SIDECAR_URL, 30_000, "/v1/health");
+    const body = "";
+    const response = await fetch(`${SIDECAR_URL}/v1/unlink`, {
+      method: "POST",
+      headers: signedHeaders("POST", "/v1/unlink", body),
+      body,
+    });
+    if (!response.ok) {
+      throw new Error(`sidecar unlink failed: ${response.status} ${await response.text()}`);
+    }
+    return { pid, child };
+  } catch (error) {
+    await stopProcess(pid, child);
+    throw error;
   }
-  return { pid, child };
 }
 
 async function stopProcess(pid: number | undefined, child: ChildProcess | undefined) {
