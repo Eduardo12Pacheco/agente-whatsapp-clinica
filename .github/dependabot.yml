@@ -13,9 +13,15 @@ updates:
     directory: /sidecar
     schedule:
       interval: weekly
+  - package-ecosystem: npm
+    directory: /ui
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /packaging/compose
+    schedule:
+      interval: weekly
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-# The npm entry for /ui and the docker entry for /packaging/compose are added by
-# tasks T16 and T22 once those projects exist.
