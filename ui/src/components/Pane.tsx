@@ -9,6 +9,7 @@ export function Pane({
   children,
   className,
   headerClassName,
+  footer,
   "aria-label": ariaLabel,
 }: {
   title: ReactNode;
@@ -16,6 +17,7 @@ export function Pane({
   children: ReactNode;
   className?: string;
   headerClassName?: string;
+  footer?: ReactNode;
   "aria-label"?: string;
 }) {
   return (
@@ -35,7 +37,8 @@ export function Pane({
         <div className="flex min-w-0 items-center gap-2 type-h3 text-text">{title}</div>
         {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      {footer ? <div className="shrink-0">{footer}</div> : null}
     </section>
   );
 }
