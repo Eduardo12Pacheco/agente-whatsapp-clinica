@@ -42,6 +42,7 @@ export const queryKeys = {
   conversation: (id: string) => ["conversation", id] as const,
   messages: (id: string) => ["messages", id] as const,
   approvals: ["approvals"] as const,
+  patients: ["patients"] as const,
   audit: ["audit"] as const,
   traces: ["traces"] as const,
   eval: ["eval"] as const,

@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { ApprovalsPage } from "@/features/approvals/ApprovalsPage";
 import { InboxPage } from "@/features/inbox/InboxPage";
+import { PatientsPage } from "@/features/patients/PatientsPage";
 import { SimulatorPage } from "@/features/simulator/SimulatorPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { NotFoundPage } from "@/features/_placeholder/NotFoundPage";
@@ -25,11 +26,8 @@ export const routes = [
       { path: "bandeja/:conversationId", element: <InboxPage /> },
       { path: "simulador", element: <SimulatorPage /> },
       { path: "aprobaciones", element: <ApprovalsPage /> },
-      { path: "pacientes", element: <PlaceholderPage titleKey="pages.pacientes.title" /> },
-      {
-        path: "pacientes/:patientId",
-        element: <PlaceholderPage titleKey="pages.pacientes.title" />,
-      },
+      { path: "pacientes", element: <PatientsPage /> },
+      { path: "pacientes/:patientId", element: <PatientsPage /> },
       { path: "agenda", element: <PlaceholderPage titleKey="pages.agenda.title" /> },
       { path: "auditoria", element: <PlaceholderPage titleKey="pages.auditoria.title" /> },
       { path: "trazas", element: <PlaceholderPage titleKey="pages.trazas.title" /> },
