@@ -21,6 +21,7 @@ from clinic_whatsapp_agent.adapters.cli.graph import graph_command
 from clinic_whatsapp_agent.adapters.cli.knowledge import knowledge_app
 from clinic_whatsapp_agent.adapters.cli.reminders import reminders_app
 from clinic_whatsapp_agent.adapters.cli.serve import serve_command
+from clinic_whatsapp_agent.adapters.cli.ui import ui_app
 from clinic_whatsapp_agent.adapters.cli.users import users_app
 from clinic_whatsapp_agent.adapters.cli.voice import voice_app
 from clinic_whatsapp_agent.adapters.cli.whatsapp import whatsapp_app
@@ -56,6 +57,7 @@ app.add_typer(voice_app, name="voice")
 app.add_typer(users_app, name="users")
 app.add_typer(whatsapp_app, name="whatsapp")
 app.add_typer(export_app, name="export")
+app.add_typer(ui_app, name="ui")
 app.command("chat")(chat_command)
 app.command("doctor")(doctor)
 app.command("eval")(eval_command)
