@@ -86,6 +86,18 @@ def test_node_version_and_sidecar_source(tmp_path: Path, monkeypatch: pytest.Mon
     (sidecar / "src" / "main.js").write_text("", encoding="utf-8")
     settings = cli_whatsapp._settings(tmp_path / "home", sidecar)
     assert cli_whatsapp._sidecar_source(settings) == sidecar
+
+
+def test_sidecar_source_falls_back_to_repository_and_reports_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repository = Path(cli_whatsapp.__file__).resolve().parents[4] / "sidecar"
+    assert cli_whatsapp._sidecar_source(cli_whatsapp._settings(tmp_path / "home", None)) == (
+        repository
+    )
+
+    monkeypatch.setattr(cli_whatsapp, "__file__", str(tmp_path / "pkg" / "cli" / "whatsapp.py"))
+    monkeypatch.setattr(cli_whatsapp, "files", lambda package: tmp_path / "missing-package")
     assert cli_whatsapp._sidecar_source(cli_whatsapp._settings(tmp_path / "home2", None)) is None
 
 
