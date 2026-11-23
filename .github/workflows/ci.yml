@@ -66,6 +66,27 @@ jobs:
           uv run pytest -m "not e2e and not docker and not voice"
           --cov=clinic_whatsapp_agent --cov-report=term-missing --cov-fail-under=85 -q
 
+  sidecar:
+    name: WhatsApp sidecar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Set up Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: sidecar/package-lock.json
+      - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+        run: npm --prefix sidecar ci
+      - name: Typecheck
+        run: npm --prefix sidecar run typecheck
+      - name: Test
+        run: npm --prefix sidecar test
+
   security:
     name: Security
     runs-on: ubuntu-latest
