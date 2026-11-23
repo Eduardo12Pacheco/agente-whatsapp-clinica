@@ -101,8 +101,7 @@ export function ConversationPane({
 
   const pages = messages.data?.pages ?? [];
   const ordered = [...pages].reverse().flatMap((page) => page.items);
-  const canReply =
-    conversation.status === "human" && conversation.owner_user_id === currentUserId;
+  const canReply = conversation.status === "human" && conversation.owner_user_id === currentUserId;
   const name = conversation.patient?.full_name ?? conversation.display_name ?? t("inbox.unknown");
 
   useEffect(() => {
@@ -117,11 +116,7 @@ export function ConversationPane({
     const container = topRef.current?.parentElement;
     if (!container) return undefined;
     const onScroll = () => {
-      if (
-        container.scrollTop < 80 &&
-        messages.hasNextPage &&
-        !messages.isFetchingNextPage
-      ) {
+      if (container.scrollTop < 80 && messages.hasNextPage && !messages.isFetchingNextPage) {
         void messages.fetchNextPage();
       }
     };
@@ -139,8 +134,13 @@ export function ConversationPane({
       className={cn("min-w-0 flex-1", className)}
       title={
         <div className="flex min-w-0 flex-col">
-          <span className="truncate type-h3 text-text">{name}</span>
-          <span className="truncate font-mono type-caption text-text-subtle">
+          <span title={name} className="truncate type-h3 text-text">
+            {name}
+          </span>
+          <span
+            title={conversation.id}
+            className="truncate font-mono type-caption text-text-subtle"
+          >
             {conversation.id}
           </span>
         </div>
@@ -167,7 +167,11 @@ export function ConversationPane({
             </Button>
           ) : null}
           {onOpenContext ? (
-            <IconButton label={t("inbox.context.open")} className="xl:hidden" onClick={onOpenContext}>
+            <IconButton
+              label={t("inbox.context.open")}
+              className="xl:hidden"
+              onClick={onOpenContext}
+            >
               <Info className="size-4" aria-hidden="true" />
             </IconButton>
           ) : null}
@@ -267,10 +271,7 @@ export function ConversationPane({
             <Skeleton lines={3} label={t("inbox.messagesLoading")} />
           </div>
         ) : messages.isError ? (
-          <ErrorBanner
-            message={t("inbox.errorMessages")}
-            onRetry={() => void messages.refetch()}
-          />
+          <ErrorBanner message={t("inbox.errorMessages")} onRetry={() => void messages.refetch()} />
         ) : ordered.length === 0 ? (
           <EmptyState icon={Settings} title={t("inbox.noMessages")} />
         ) : (

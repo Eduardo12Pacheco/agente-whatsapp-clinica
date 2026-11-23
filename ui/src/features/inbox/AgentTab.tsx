@@ -69,8 +69,7 @@ export function AgentTab({
   if (!data) return null;
   const confidence = Math.round((data.retrieval?.confidence ?? 0) * 100);
   const sources = data.retrieval?.sources ?? [];
-  const empty =
-    !data.intent && data.tool_calls.length === 0 && data.policy_decisions.length === 0;
+  const empty = !data.intent && data.tool_calls.length === 0 && data.policy_decisions.length === 0;
   if (empty) {
     return (
       <p className="type-small text-text-muted" data-testid="agent-empty">
@@ -145,10 +144,10 @@ export function AgentTab({
                 className="rounded-[var(--radius-input)] border border-[var(--border)] p-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-mono type-caption text-text">{call.tool}</span>
-                  <Badge tone={decisionTone(call.decision)}>
-                    {decisionLabel(call.decision)}
-                  </Badge>
+                  <span title={call.tool} className="truncate font-mono type-caption text-text">
+                    {call.tool}
+                  </span>
+                  <Badge tone={decisionTone(call.decision)}>{decisionLabel(call.decision)}</Badge>
                 </div>
                 <div className="mt-1 flex flex-wrap gap-x-3 type-caption text-text-subtle">
                   {call.rule ? <span>{t("inbox.event.rule", { rule: call.rule })}</span> : null}
@@ -182,7 +181,10 @@ export function AgentTab({
                 key={`${decision.tool ?? "policy"}-${index}`}
                 className={cn("flex items-center justify-between gap-2 type-caption")}
               >
-                <span className="truncate font-mono text-text">
+                <span
+                  title={decision.tool ?? t("inbox.event.policy")}
+                  className="truncate font-mono text-text"
+                >
                   {decision.tool ?? t("inbox.event.policy")}
                 </span>
                 <span className="text-text-subtle">

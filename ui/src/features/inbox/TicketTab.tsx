@@ -101,7 +101,9 @@ export function TicketTab({ conversation }: { conversation: ConversationDetail }
                     {chunk.score.toFixed(3)}
                   </span>
                 </div>
-                <p className="mt-1 line-clamp-3 type-caption text-text-muted">{chunk.text}</p>
+                <p title={chunk.text} className="mt-1 line-clamp-3 type-caption text-text-muted">
+                  {chunk.text}
+                </p>
               </li>
             ))}
           </ul>

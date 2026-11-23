@@ -13,6 +13,7 @@ export function Card({
 }) {
   return (
     <section
+      data-card="true"
       className={cn(
         "rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-1)]",
         padding === "lg" ? "p-5" : "p-4",

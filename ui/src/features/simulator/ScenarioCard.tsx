@@ -39,10 +39,16 @@ export function ScenarioCard({
                   )}
                 >
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate type-small font-semibold text-text">
+                    <span
+                      title={scenario.title}
+                      className="truncate type-small font-semibold text-text"
+                    >
                       {scenario.title}
                     </span>
-                    <span className="line-clamp-2 type-caption text-text-muted">
+                    <span
+                      title={scenario.description}
+                      className="line-clamp-2 type-caption text-text-muted"
+                    >
                       {scenario.description}
                     </span>
                     {playing ? (

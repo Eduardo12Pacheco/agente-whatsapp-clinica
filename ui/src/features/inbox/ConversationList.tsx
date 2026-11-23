@@ -135,8 +135,7 @@ export function ConversationList({
                   onClick={() => onSelect(item)}
                   className={cn(
                     "flex h-[72px] w-full items-center gap-3 border-b border-[var(--border)] px-3 text-left transition-colors duration-[var(--motion-hover)] hover:bg-[var(--surface-2)]",
-                    (item.id === activeId || index === activeIndex) &&
-                      "bg-[var(--accent-soft)]",
+                    (item.id === activeId || index === activeIndex) && "bg-[var(--accent-soft)]",
                   )}
                 >
                   <span className="relative shrink-0">
@@ -150,7 +149,9 @@ export function ConversationList({
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex items-center gap-1.5">
-                      <span className="truncate type-body font-semibold text-text">{name}</span>
+                      <span title={name} className="truncate type-body font-semibold text-text">
+                        {name}
+                      </span>
                       <ChannelIcon
                         className="size-3.5 shrink-0 text-text-subtle"
                         aria-label={
@@ -160,7 +161,10 @@ export function ConversationList({
                         }
                       />
                     </span>
-                    <span className="truncate type-small text-text-muted">
+                    <span
+                      title={item.last_message_preview ?? t("inbox.noMessages")}
+                      className="truncate type-small text-text-muted"
+                    >
                       {item.last_message_preview ?? t("inbox.noMessages")}
                     </span>
                   </span>
