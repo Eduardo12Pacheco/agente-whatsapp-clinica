@@ -152,6 +152,9 @@ class Appointment:
     duration_min: int
     status: AppointmentStatus = AppointmentStatus.SCHEDULED
     created_at: datetime | None = None
+    confirmed_at: datetime | None = None
+    created_via: str | None = None
+    created_conversation_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
