@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import builtins
 from collections.abc import AsyncIterator, Sequence
+from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Protocol, runtime_checkable
+from typing import Literal, Protocol, runtime_checkable
+
+from langchain_core.language_models import BaseChatModel
 
 from clinic_whatsapp_agent.application.dto import (
     Approval,
@@ -44,12 +47,18 @@ __all__ = [
     "ApprovalRepository",
     "AuditLogPort",
     "CatalogRepository",
+    "ChatModelPort",
     "Clock",
     "ConversationRepository",
+    "EmbeddingError",
+    "EmbeddingsPort",
     "EvalRunRepository",
     "EventBusPort",
     "IdentityAttemptRepository",
     "InboundEventRepository",
+    "ModelHealth",
+    "ModelInfo",
+    "ModelUnavailable",
     "OutboxRepository",
     "PatientEraserPort",
     "PatientRepository",
@@ -60,6 +69,75 @@ __all__ = [
     "TraceStore",
     "UserRepository",
 ]
+
+ChatPurpose = Literal["agent", "summary"]
+
+
+@dataclass(frozen=True, slots=True)
+class ModelInfo:
+    """Identity of the configured chat or embedding model."""
+
+    provider: str
+    model: str
+    purpose: ChatPurpose = "agent"
+    base_url: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ModelHealth:
+    """Result of a non-raising model reachability check."""
+
+    ok: bool
+    provider: str
+    model: str
+    reachable: bool
+    model_present: bool
+    detail: str | None = None
+    latency_ms: float | None = None
+
+
+class ModelUnavailable(RuntimeError):
+    """Raised when a model cannot answer (timeout, offline or missing)."""
+
+    def __init__(
+        self,
+        detail: str,
+        *,
+        provider: str | None = None,
+        model: str | None = None,
+    ) -> None:
+        self.provider = provider
+        self.model = model
+        self.detail = detail
+        super().__init__(f"{provider or 'model'} ({model or 'unknown'}): {detail}")
+
+
+class EmbeddingError(RuntimeError):
+    """Raised when an embeddings provider fails after its retry budget."""
+
+
+@runtime_checkable
+class ChatModelPort(Protocol):
+    """Provider-independent factory of LangChain chat models (D5)."""
+
+    def chat_model(self, purpose: ChatPurpose = "agent") -> BaseChatModel: ...
+
+    def describe(self) -> ModelInfo: ...
+
+    async def health(self) -> ModelHealth: ...
+
+
+@runtime_checkable
+class EmbeddingsPort(Protocol):
+    """Provider-independent embeddings adapter (D6)."""
+
+    @property
+    def embedder_id(self) -> str: ...
+
+    @property
+    def dimension(self) -> int: ...
+
+    async def embed(self, texts: list[str]) -> list[list[float]]: ...
 
 
 @runtime_checkable
