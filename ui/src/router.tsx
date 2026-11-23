@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { AppShell } from "@/components/AppShell";
 
 import { LoginPage } from "@/features/auth/LoginPage";
+import { ApprovalsPage } from "@/features/approvals/ApprovalsPage";
 import { InboxPage } from "@/features/inbox/InboxPage";
 import { SimulatorPage } from "@/features/simulator/SimulatorPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
@@ -23,7 +24,7 @@ export const routes = [
       { path: "bandeja", element: <InboxPage /> },
       { path: "bandeja/:conversationId", element: <InboxPage /> },
       { path: "simulador", element: <SimulatorPage /> },
-      { path: "aprobaciones", element: <PlaceholderPage titleKey="pages.aprobaciones.title" /> },
+      { path: "aprobaciones", element: <ApprovalsPage /> },
       { path: "pacientes", element: <PlaceholderPage titleKey="pages.pacientes.title" /> },
       {
         path: "pacientes/:patientId",
