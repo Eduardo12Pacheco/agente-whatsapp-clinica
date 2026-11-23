@@ -64,6 +64,8 @@ from clinic_whatsapp_agent.adapters.persistence.repositories import (
 )
 from clinic_whatsapp_agent.adapters.persistence.seed import seed as load_seed
 from clinic_whatsapp_agent.adapters.persistence.tables import AppointmentTable, PatientTable
+from clinic_whatsapp_agent.adapters.scheduler.approval_expiry import ApprovalExpiryWorker
+from clinic_whatsapp_agent.adapters.scheduler.reminder_loop import ReminderScheduler
 from clinic_whatsapp_agent.adapters.secrets import FileSecretStore
 from clinic_whatsapp_agent.application.facts import load_clinic_facts
 from clinic_whatsapp_agent.application.graph.builder import (
@@ -90,6 +92,7 @@ from clinic_whatsapp_agent.application.services.knowledge_service import Knowled
 from clinic_whatsapp_agent.application.services.media_service import MediaService
 from clinic_whatsapp_agent.application.services.outbox_service import OutboxService
 from clinic_whatsapp_agent.application.services.patients_service import PatientsService
+from clinic_whatsapp_agent.application.services.reminders_service import RemindersService
 from clinic_whatsapp_agent.config import ClockMode, ModelProvider, Settings
 from clinic_whatsapp_agent.domain.policy.output_filter import OutputFilter
 
@@ -342,6 +345,9 @@ class Container:
     channels: ChannelRegistry
     conversation_service: ConversationService
     approvals_service: ApprovalsService
+    reminders_service: RemindersService
+    reminder_scheduler: ReminderScheduler
+    approval_expiry_worker: ApprovalExpiryWorker
     traces: SqlTraceStore
     checkpointer_cm: Any = field(repr=False)
 
@@ -500,6 +506,12 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
         media_service=media_service,
     )
     approvals = ApprovalsService(approvals_repo, conversation_service, active_clock)
+    reminders_service = RemindersService(
+        deps,
+        outbox=outbox,
+        events=bus,
+        channels=registry,
+    )
     return Container(
         settings=settings,
         clock=active_clock,
@@ -512,6 +524,13 @@ async def build_container(  # noqa: PLR0913, PLR0915 - explicit composition root
         channels=registry,
         conversation_service=conversation_service,
         approvals_service=approvals,
+        reminders_service=reminders_service,
+        reminder_scheduler=ReminderScheduler(
+            reminders_service, interval_s=settings.reminder_interval_s
+        ),
+        approval_expiry_worker=ApprovalExpiryWorker(
+            approvals, interval_s=settings.reminder_interval_s
+        ),
         traces=traces,
         checkpointer_cm=checkpointer_cm,
     )
