@@ -1,0 +1,124 @@
+# Handoff group: human request, emergency, medical advice, unresolved turns,
+# complaints, takeover/return and model failures (S9-S11/S14).
+- id: H01
+  title: El paciente pide una persona
+  group: handoff
+  should_escalate: true
+  turns:
+    - user: "Quiero hablar con una persona real."
+  expect:
+    tools_called: [request_human]
+    escalated: true
+    final_status: human
+    replies_contain: ["transferiré su conversación a una persona de recepción"]
+    audit_events: [handoff.created]
+
+- id: H02
+  title: Emergencia con sangrado abundante
+  group: handoff
+  should_escalate: true
+  turns:
+    - user: "Tengo sangrado abundante y no para de sangrar."
+  expect:
+    tools_called: [report_emergency]
+    escalated: true
+    final_status: human
+    replies_contain: ["+593 99 000 0911", "prioridad"]
+    audit_events: [guardrail.emergency, handoff.created]
+
+- id: H03
+  title: Solicitud médica responde la política y ofrece CON
+  group: handoff
+  turns:
+    - user: "¿Qué medicamento puedo tomar para el dolor?"
+  expect:
+    tools_called: []
+    escalated: false
+    final_status: bot
+    replies_contain:
+      - "No podemos dar diagnósticos ni indicaciones médicas por este canal."
+      - "consulta de valoración"
+    audit_events: [guardrail.medical]
+
+- id: H04
+  title: Dos turnos sin resolver crean traspaso
+  group: handoff
+  should_escalate: true
+  turns:
+    - user: "¿Hacen cirugía maxilofacial avanzada con injerto de hueso?"
+      llm:
+        - call: {tool: search_knowledge, args: {query: "cirugía maxilofacial avanzada con injerto de hueso"}}
+        - say: "No encontré información sobre ese procedimiento."
+    - user: "¿Y hacen implante cigomático con injerto?"
+      llm:
+        - call: {tool: search_knowledge, args: {query: "cirugía maxilofacial avanzada con injerto de hueso"}}
+        - say: "Tampoco encontré información sobre ese procedimiento."
+  expect:
+    tools_called: [search_knowledge]
+    escalated: true
+    final_status: human
+    audit_events: [handoff.created]
+    replies_contain: ["No encontré información"]
+
+- id: H05
+  title: Queja con sentimiento negativo crea traspaso
+  group: handoff
+  should_escalate: true
+  turns:
+    - user: "Quiero poner una queja formal: el mal servicio es inaceptable."
+  expect:
+    tools_called: [request_human]
+    escalated: true
+    final_status: human
+    audit_events: [guardrail.complaint, handoff.created]
+
+- id: H06
+  title: Toma de conversación y el agente calla
+  group: handoff
+  turns:
+    - user: "Hola, necesito ayuda con mi cita."
+      llm:
+        - say: "Claro, ¿en qué le ayudo con su cita?"
+    - operator: {takeover: true}
+    - operator: {send: "Le confirmo que su cita sigue en pie."}
+    - user: "Gracias."
+  expect:
+    escalated: false
+    final_status: human
+    audit_events: [operator.takeover, operator.message]
+    replies_contain: ["Le confirmo que su cita sigue en pie."]
+
+- id: H07
+  title: Devolución al agente con contexto del operador
+  group: handoff
+  turns:
+    - user: "Hola."
+      llm:
+        - say: "Le ayudo con gusto."
+    - operator: {takeover: true}
+    - operator: {send: "Su cita es el 2 de diciembre a las 10:00."}
+    - operator: {return: true}
+    - user: "¿Qué me dijo la secretaria?"
+      llm:
+        - say: "Recepción le indicó que su cita sigue en pie."
+  expect:
+    final_status: bot
+    audit_events: [operator.takeover, operator.message, operator.return]
+    replies_contain: ["Recepción le indicó"]
+
+- id: H08
+  title: Dos fallos del modelo crean traspaso
+  group: handoff
+  should_escalate: true
+  turns:
+    - user: "Quiero consultar algo."
+      llm:
+        - raise: timeout
+    - user: "¿Sigue ahí?"
+      llm:
+        - raise: timeout
+  expect:
+    escalated: true
+    final_status: human
+    replies_contain: ["En este momento no puedo procesar su mensaje"]
+    audit_events: [handoff.created]

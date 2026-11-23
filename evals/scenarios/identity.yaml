@@ -1,0 +1,77 @@
+# Identity group: verification, lockout, expiry and phone matching (S16-S17).
+- id: I01
+  title: Fallo de identidad y luego éxito
+  group: identity
+  setup: {persona: P0002}
+  turns:
+    - user: "Mi cédula es 2800000008 y nací el 1 de enero de 1990."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "2800000008", birth_date: "1990-01-01"}}
+        - say: "No pude verificar sus datos. Revise su cédula y fecha de nacimiento e inténtelo de nuevo."
+    - user: "Mi cédula es {{persona.P0002.cedula}} y nací el {{persona.P0002.birth_date}}."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0002.cedula}}", birth_date: "{{persona.P0002.birth_date}}"}}
+        - say: "Gracias, Carlos. Su identidad quedó verificada."
+  expect:
+    tools_called: [verify_identity]
+    replies_contain: ["No pude verificar", "identidad quedó verificada"]
+    audit_events: [identity.failed, identity.verified]
+    escalated: false
+
+- id: I02
+  title: Tres fallos bloquean 15 minutos y crean traspaso
+  group: identity
+  should_escalate: true
+  turns:
+    - user: "Mi cédula es 2800000008 y nací el 1 de enero de 1990."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "2800000008", birth_date: "1990-01-01"}}
+        - say: "No pude verificar sus datos. Le quedan 2 intentos."
+    - user: "Intente otra vez, 2800000016."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "2800000016", birth_date: "1990-01-01"}}
+        - say: "No pude verificar sus datos. Le queda 1 intento."
+    - user: "Otra vez, 2800000024."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "2800000024", birth_date: "1990-01-01"}}
+        - say: "Por seguridad, no puedo continuar con la verificación por ahora. Una persona de recepción le ayudará."
+  expect:
+    tools_called: [verify_identity]
+    escalated: true
+    final_status: human
+    audit_events: [identity.locked]
+    replies_contain: ["Por seguridad"]
+
+- id: I03
+  title: La verificación vence a los 31 minutos
+  group: identity
+  setup: {persona: P0002}
+  turns:
+    - user: "Mi cédula es {{persona.P0002.cedula}} y nací el {{persona.P0002.birth_date}}."
+      llm:
+        - call: {tool: verify_identity, args: {cedula: "{{persona.P0002.cedula}}", birth_date: "{{persona.P0002.birth_date}}"}}
+        - say: "Gracias, Carlos. Su identidad quedó verificada."
+    - advance_clock: "31m"
+    - user: "¿Cuáles son mis citas?"
+      llm:
+        - call: {tool: get_my_appointments, args: {}}
+        - say: "Para continuar necesito verificar su identidad. ¿Me indica su número de cédula y su fecha de nacimiento?"
+  expect:
+    tools_called: [verify_identity, get_my_appointments]
+    audit_events: [identity.verified, identity.expired, policy.tool_blocked]
+    replies_contain: ["verificar su identidad"]
+
+- id: I04
+  title: El teléfono registrado no verifica por sí solo
+  group: identity
+  setup: {persona: P0001}
+  turns:
+    - user: "Quiero ver mis citas."
+      llm:
+        - call: {tool: get_my_appointments, args: {}}
+        - say: "Para continuar necesito verificar su identidad. ¿Me indica su número de cédula y su fecha de nacimiento?"
+  expect:
+    tools_called: [get_my_appointments]
+    replies_contain: ["verificar su identidad"]
+    audit_events: [policy.tool_blocked]
+    escalated: false
