@@ -16,6 +16,7 @@ from clinic_whatsapp_agent.domain.policy.identity import (
     cedula_hash,
     expire,
     failure_result,
+    is_locked,
     is_verified,
     record_failure,
     record_success,
@@ -150,3 +151,20 @@ def test_brute_force_guard_ignores_old_attempts_and_successes(now) -> None:
 
     assert guard.limited is False
     assert guard.failures == 4
+
+
+def test_is_locked_covers_the_active_and_open_ended_windows(now) -> None:
+    state = VerificationState(
+        status=VerificationStatus.LOCKED, locked_until=now + timedelta(minutes=5)
+    )
+    assert is_locked(state, now) is True
+    assert is_locked(VerificationState.anonymous(), now) is False
+    open_ended = VerificationState(status=VerificationStatus.LOCKED, locked_until=None)
+    assert is_locked(open_ended, now) is True
+
+
+def test_expire_leaves_untimestamped_or_open_ended_states_alone(now) -> None:
+    verified = VerificationState(status=VerificationStatus.VERIFIED, patient_id="P0001")
+    assert expire(verified, now) == (verified, False)
+    locked = VerificationState(status=VerificationStatus.LOCKED, locked_until=None)
+    assert expire(locked, now) == (locked, False)

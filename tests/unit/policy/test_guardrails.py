@@ -116,3 +116,12 @@ def test_emergency_wins_over_every_other_detector() -> None:
     )
 
     assert route_for(results) == GuardrailCode.EMERGENCY.value
+
+
+def test_consent_no_and_invalid_base64_payloads_are_handled() -> None:
+    assert GuardrailCode.CONSENT_NO in _codes("No acepto", consent_prompted=True)
+    assert GuardrailCode.INJECTION not in _codes("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
+
+
+def test_off_topic_programming_request_is_detected() -> None:
+    assert GuardrailCode.OFF_TOPIC in _codes("Programa en python una calculadora")

@@ -94,3 +94,11 @@ def test_classification_rows_cover_p0_to_p4_in_spanish() -> None:
     assert [row["level"] for row in rows] == ["P0", "P1", "P2", "P3", "P4"]
     assert rows[3]["name"] == "Clínico"
     assert "Nunca" in rows[3]["rule"]
+
+
+def test_description_without_an_appointment_still_names_the_action() -> None:
+    description = describe_approval(
+        "cancel_appointment", None, service_name="", practitioner_name=""
+    )
+
+    assert description == "Cancelar una cita — servicio — profesional"

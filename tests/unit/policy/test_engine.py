@@ -533,3 +533,27 @@ def test_authorize_p95_stays_under_the_performance_budget(make_ctx: Any) -> None
     p95 = samples[int(len(samples) * 0.95)]
 
     assert p95 < 20.0
+
+
+def test_expired_verification_is_treated_as_anonymous(make_ctx: Any) -> None:
+    ctx = make_ctx(
+        last_activity_at=datetime(2026, 12, 1, 8, 0, tzinfo=timezone(timedelta(hours=-5)))
+    )
+
+    decision = _authorize("get_my_appointments", {}, ctx)
+
+    assert isinstance(decision, Deny)
+    assert decision.code is DenyCode.NOT_VERIFIED
+
+
+def test_authorized_call_repr_never_includes_arguments(make_ctx: Any) -> None:
+    decision = _authorize(
+        "book_appointment",
+        {"slot_id": "slot"},
+        make_ctx(),
+        PolicyFacts(slot_valid=True, prereq=True, age_allowed=True),
+    )
+
+    assert isinstance(decision, Allow)
+    assert "slot_id" not in repr(decision.call)
+    assert "book_appointment" in repr(decision.call)
