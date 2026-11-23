@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 from zoneinfo import ZoneInfo
 
 from langgraph.types import Command
@@ -74,6 +74,8 @@ class _Run:
 
 class GraphHarness:
     """One isolated full-stack graph instance for an integration test."""
+
+    instances: ClassVar[list[GraphHarness]] = []
 
     def __init__(self, **kwargs: Any) -> None:
         self.__dict__.update(kwargs)
@@ -228,6 +230,7 @@ entries:
             checkpointer_cm=checkpointer_cm,
             runs=[],
         )
+        GraphHarness.instances.append(harness)
         return harness
 
     # ------------------------------------------------------------------ lifecycle
