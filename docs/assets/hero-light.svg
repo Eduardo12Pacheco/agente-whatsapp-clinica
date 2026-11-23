@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="hero-title-light">
+  <title id="hero-title-light">Ceibo Dental — Recepción WhatsApp con controles verificables</title>
+  <rect width="1280" height="320" fill="#F7F8FA"/>
+  <rect x="0" y="0" width="1280" height="4" fill="#0F766E"/>
+
+  <g transform="translate(64 64)">
+    <path d="M32 56V24" stroke="#0F766E" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <ellipse cx="19" cy="26" rx="8" ry="19" transform="rotate(-35 19 26)" fill="#0F766E"/>
+    <ellipse cx="32" cy="19" rx="8" ry="19" fill="#0F766E"/>
+    <ellipse cx="45" cy="26" rx="8" ry="19" transform="rotate(35 45 26)" fill="#0F766E"/>
+  </g>
+  <text x="148" y="104" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="32" font-weight="650" fill="#14181F">Ceibo Dental</text>
+  <text x="148" y="136" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" fill="#5B6472">Recepción WhatsApp para pacientes</text>
+  <text x="64" y="190" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" fill="#64707F">LangGraph · RAG local · Políticas como código</text>
+
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">
+    <rect x="64" y="216" width="176" height="30" rx="999" fill="#E6F4F2"/>
+    <text x="152" y="236" text-anchor="middle" fill="#0F766E">Aprobaciones humanas</text>
+    <rect x="252" y="216" width="176" height="30" rx="999" fill="#FFFFFF" stroke="#E3E6EB"/>
+    <text x="340" y="236" text-anchor="middle" fill="#5B6472">Auditoría encadenada</text>
+    <rect x="440" y="216" width="142" height="30" rx="999" fill="#FFFFFF" stroke="#E3E6EB"/>
+    <text x="511" y="236" text-anchor="middle" fill="#5B6472">Datos P0–P4</text>
+  </g>
+
+  <g stroke="#E3E6EB" stroke-width="2" fill="none">
+    <path d="M660 188 L720 126 L780 188 L840 126 L900 188"/>
+    <path d="M660 188 L780 188 M720 126 L840 126"/>
+  </g>
+  <g>
+    <circle cx="660" cy="188" r="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+    <circle cx="720" cy="126" r="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+    <circle cx="780" cy="188" r="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+    <circle cx="840" cy="126" r="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+    <circle cx="900" cy="188" r="10" fill="#0F766E"/>
+  </g>
+  <text x="660" y="90" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#64707F">grafo de conversación</text>
+
+  <g transform="translate(932 216)">
+    <path d="M35 0 70 13v24c0 22-15 36-35 43-20-7-35-21-35-43V13z" fill="#E6F4F2" stroke="#0F766E" stroke-width="3"/>
+    <path d="m21 38 10 11 20-23" fill="none" stroke="#0F766E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="35" y="86" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#64707F">policy gate</text>
+  </g>
+
+  <g>
+    <rect x="1032" y="26" width="198" height="268" rx="24" fill="#FFFFFF" stroke="#E3E6EB" stroke-width="2"/>
+    <rect x="1048" y="42" width="166" height="36" rx="10" fill="#F1F3F6"/>
+    <circle cx="1068" cy="60" r="8" fill="#0F766E"/>
+    <text x="1084" y="65" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#14181F">Ceibo Dental</text>
+    <circle cx="1198" cy="60" r="6" fill="#15803D"/>
+
+    <rect x="1048" y="98" width="112" height="34" rx="10" fill="#F1F3F6"/>
+    <text x="1060" y="119" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#5B6472">Hola, ¿precios?</text>
+    <rect x="1126" y="146" width="88" height="32" rx="10" fill="#E6F4F2"/>
+    <text x="1136" y="166" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#0F766E">Limpieza · $40</text>
+    <rect x="1048" y="192" width="126" height="44" rx="10" fill="#F1F3F6"/>
+    <text x="1060" y="211" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#5B6472">¿Agenda el martes</text>
+    <text x="1060" y="226" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#5B6472">a las 10:00?</text>
+
+    <rect x="1048" y="252" width="166" height="30" rx="999" fill="#0F766E"/>
+    <text x="1131" y="271" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Verificado · P0002</text>
+  </g>
+</svg>
