@@ -197,6 +197,32 @@ def test_architecture_has_the_planned_sections() -> None:
         assert heading in text
 
 
+def test_readme_states_the_pending_release_and_source_install() -> None:
+    """The quickstart must not pretend that unpublished release assets exist."""
+    spanish = _read(README)
+    english = _read(README_EN)
+    assert "no está publicado" in spanish
+    assert "not published" in english
+    for text in (spanish, english):
+        assert "git clone" in text
+        assert "uv sync --group dev --extra openai" in text
+        assert "clinic-wa serve --demo --fake" in text
+
+
+def test_readme_does_not_claim_unbuilt_bundles_were_ci_tested() -> None:
+    spanish = _read(README)
+    english = _read(README_EN)
+    assert "solo se verifican en CI" not in spanish
+    assert "only verified in CI" not in english
+    assert "nunca se compilaron" in spanish
+    assert "never built" in english
+
+
+def test_changelog_does_not_call_0_1_0_a_published_release() -> None:
+    text = _read(ROOT / "CHANGELOG.md")
+    assert "not published" in text
+
+
 def test_readme_graph_is_the_committed_mermaid() -> None:
     graph = _read(DOCS / "graph.md")
     mermaid = graph.split("```mermaid", 1)[1].split("```", 1)[0].strip()

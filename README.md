@@ -7,8 +7,7 @@
 
 Asistente de WhatsApp para pacientes de **Clínica Dental Ceibo** (ficticia), construido con
 LangGraph, LangChain y un RAG local. Demuestra ingeniería de agentes y, sobre todo, **control de
-agentes**: clasificación de datos, permisos de herramientas, aprobaciones humanas, guardrails,
-auditoría encadenada y evaluación automática.
+agentes**: clasificación, permisos, aprobaciones humanas, guardrails, auditoría y evaluación.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Eduardo12Pacheco/agente-whatsapp-clinica/ci.yml?branch=main&label=CI)](https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F766E)](LICENSE)
@@ -34,6 +33,8 @@ auditoría encadenada y evaluación automática.
   medición real con Ollama publicada tal como se midió.
 - **Producto completo.** SDK tipado, CLI `clinic-wa`, API REST + SSE, consola React, simulador,
   recordatorios, sidecar de WhatsApp no oficial, bundles e instaladores.
+
+> **Release `v0.1.0` pendiente:** todavía no está publicado. Mientras tanto, instale desde el código fuente con `git clone https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica.git && uv sync --group dev --extra openai && uv run clinic-wa serve --demo --fake`.
 
 ## Inicio rápido
 
@@ -61,8 +62,7 @@ unzip agente-whatsapp-clinica-compose-0.1.0.zip && cd agente-whatsapp-clinica-co
 ./compose-init.sh && docker compose up -d app
 ```
 
-Con el modelo local: `clinic-wa serve --demo` abre la consola en `http://127.0.0.1:21000`; sin GPU
-use `--fake` para una demo determinista. La guía completa está en [docs/PACKAGING.md](docs/PACKAGING.md).
+Con el modelo local, `clinic-wa serve --demo` abre la consola en `http://127.0.0.1:21000`; use `--fake` sin GPU. Guía completa: [docs/PACKAGING.md](docs/PACKAGING.md).
 
 ## Arquitectura
 
@@ -149,20 +149,20 @@ simulada.
 
 ## Documentación
 
-[Arquitectura](docs/ARCHITECTURE.md) · [Políticas](docs/POLICY.md) · [SDK](docs/SDK.md) ·
-[Canales](docs/CHANNELS.md) · [Empaquetado](docs/PACKAGING.md) · [Configuración](docs/CONFIGURATION.md) ·
+[Arquitectura](docs/ARCHITECTURE.md) · [Políticas](docs/POLICY.md) · [SDK](docs/SDK.md) · [Canales](docs/CHANNELS.md) · [Empaquetado](docs/PACKAGING.md) · [Configuración](docs/CONFIGURATION.md) ·
 [Evaluación](docs/EVAL.md) · [Grafos](docs/graph.md) · [Terceros](docs/THIRD_PARTY.md) · [ADRs](docs/adr/README.md).
 
 ## Limitaciones
 
+- El release `v0.1.0` no está publicado todavía (CI bloqueada por facturación y sin assets): instale
+  desde el código fuente con `uv sync --group dev --extra openai` hasta que se publique.
 - El canal `webjs` es **no oficial**, usa `whatsapp-web.js` y puede hacer que WhatsApp bloquee el
   número; está apagado por defecto y exige confirmar el riesgo. La Cloud API solo está documentada.
 - Todos los datos son sintéticos y la clínica es ficticia; no hay datos reales ni asesoría clínica.
 - El alcance es una sola clínica: no hay multitenencia, pagos ni despliegue en la nube.
 - El modelo por defecto es un 7B local: su comportamiento real se publica en la tabla de evaluación y
   no se oculta ni se mezcla con la suite determinista.
-- La voz requiere la extra `[voice]` y no está incluida en los bundles; los bundles de Windows y macOS
-  solo se verifican en CI, no en este host Linux.
+- La voz requiere la extra `[voice]`; los bundles de Windows y macOS nunca se compilaron (no hay runners).
 
 ## Licencia
 

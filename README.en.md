@@ -7,8 +7,7 @@
 
 Patient WhatsApp assistant for the fictional **Clínica Dental Ceibo**, built with LangGraph,
 LangChain and a repo-local RAG. It demonstrates agent engineering and, above all, **agent control**:
-data classification, tool permissions, human approvals, guardrails, hash-chained auditing and
-automated evaluation.
+data classification, permissions, human approvals, guardrails, auditing and evaluation.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Eduardo12Pacheco/agente-whatsapp-clinica/ci.yml?branch=main&label=CI)](https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F766E)](LICENSE)
@@ -34,6 +33,8 @@ automated evaluation.
   Ollama measurement published exactly as measured.
 - **A complete product.** Typed SDK, `clinic-wa` CLI, REST + SSE API, React console, simulator,
   reminders, unofficial WhatsApp sidecar, bundles and installers.
+
+> **Release `v0.1.0` pending:** it is not published yet. Until then, install from source with `git clone https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica.git && uv sync --group dev --extra openai && uv run clinic-wa serve --demo --fake`.
 
 ## Quickstart
 
@@ -61,8 +62,7 @@ unzip agente-whatsapp-clinica-compose-0.1.0.zip && cd agente-whatsapp-clinica-co
 ./compose-init.sh && docker compose up -d app
 ```
 
-With the local model, `clinic-wa serve --demo` opens the console at `http://127.0.0.1:21000`; use
-`--fake` for a deterministic demo without a GPU. Full guide: [docs/PACKAGING.md](docs/PACKAGING.md).
+With the local model, `clinic-wa serve --demo` opens the console at `http://127.0.0.1:21000`; use `--fake` without a GPU. Full guide: [docs/PACKAGING.md](docs/PACKAGING.md).
 
 ## Architecture
 
@@ -151,6 +151,8 @@ gate and the `ollama` row is the author's real measurement, never mixed with the
 
 ## Limitations
 
+- Release `v0.1.0` is not published yet (CI is billing-blocked and there are no assets): install from
+  source with `uv sync --group dev --extra openai` until it ships.
 - The `webjs` channel is **unofficial**, uses `whatsapp-web.js` and may get the number blocked by
   WhatsApp; it is off by default and requires an explicit risk acknowledgement. The Cloud API is
   documented only.
@@ -158,8 +160,7 @@ gate and the `ollama` row is the author's real measurement, never mixed with the
 - Scope is one clinic: no multi-tenancy, payments or cloud deployment.
 - The default model is a local 7B: its real behaviour is published in the evaluation table and is
   never hidden or mixed with the deterministic suite.
-- Voice requires the optional `[voice]` extra and is not included in the bundles; the Windows and
-  macOS bundles are only verified in CI, not on this Linux host.
+- Voice requires the optional `[voice]` extra; the Windows and macOS bundles were never built (no runners).
 
 ## License
 

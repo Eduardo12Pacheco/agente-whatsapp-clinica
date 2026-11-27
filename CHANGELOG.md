@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.0] - 2026-11-23
 
+> Note: `0.1.0` is **not published** yet — there is no tag or GitHub Release (CI is billing-blocked).
+> This section describes the working tree that will become the release.
+
 ### Added
 
 - LangGraph patient assistant with persistent SQLite checkpoints, typed state,
