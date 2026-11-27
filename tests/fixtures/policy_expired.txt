@@ -1,0 +1,7 @@
+# Expired-approval conversation for the demo_policy script (persona P0001).
+Hola, quiero consultar mis citas
+Mi cédula es la de mi registro
+Quiero cancelar mi cita
+/clock +16m
+/approve
+/expect "La aprobación venció"

@@ -114,6 +114,7 @@ class Msg:
         "Lo siento, su solicitud de aprobación venció y no pude completarla. La "
         "transferiré con recepción para que le ayuden."
     )
+    approval_expired_decision: str = "La aprobación venció y ya no puede decidirse."
     approval_denied: str = (
         "No puedo realizar esa acción con los datos actuales. ¿Desea que le "
         "comuniquemos con recepción?"

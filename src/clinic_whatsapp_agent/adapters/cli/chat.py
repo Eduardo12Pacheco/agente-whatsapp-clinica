@@ -19,9 +19,11 @@ from clinic_whatsapp_agent.adapters.channels.simulator import chat_id_for_phone
 from clinic_whatsapp_agent.adapters.cli.render import render_reply, render_turn
 from clinic_whatsapp_agent.application.dto import Approval, InboundMessage
 from clinic_whatsapp_agent.application.ports import Clock
+from clinic_whatsapp_agent.application.services.approvals_service import ApprovalExpired
 from clinic_whatsapp_agent.bootstrap import Container, build_container
 from clinic_whatsapp_agent.config import Settings
 from clinic_whatsapp_agent.domain.ids import new_id
+from clinic_whatsapp_agent.locale.es_EC import MSG
 
 __all__ = ["chat_command"]
 
@@ -342,14 +344,20 @@ async def _decide(
         console.print(Text("No hay aprobaciones pendientes.", style="yellow"))
         return
     approval = pending[0]
-    if approved:
-        result = await session.container.approvals_service.approve(
-            approval.id, decided_by="cli_recepcion"
-        )
-    else:
-        result = await session.container.approvals_service.reject(
-            approval.id, decided_by="cli_recepcion", reason=reason or ""
-        )
+    try:
+        if approved:
+            result = await session.container.approvals_service.approve(
+                approval.id, decided_by="cli_recepcion"
+            )
+        else:
+            result = await session.container.approvals_service.reject(
+                approval.id, decided_by="cli_recepcion", reason=reason or ""
+            )
+    except ApprovalExpired:
+        session.last_reply = MSG.approval_expired_decision
+        session.history.append(MSG.approval_expired_decision)
+        console.print(Text(MSG.approval_expired_decision, style="yellow"))
+        return
     for reply in result.replies:
         session.last_reply = reply.text
         session.history.append(reply.text)

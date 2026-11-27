@@ -60,6 +60,30 @@ def test_chat_policy_script_shows_denial_and_approval(tmp_path: Path) -> None:
     assert "cancelada" in result.output
 
 
+def test_chat_expired_approval_is_refused(tmp_path: Path) -> None:
+    result = _RUNNER.invoke(
+        app,
+        [
+            "chat",
+            "--model",
+            "fake",
+            "--fake-script",
+            "demo_policy",
+            "--persona",
+            "P0001",
+            "--clock",
+            "frozen",
+            "--home",
+            str(tmp_path / "home"),
+            "--script",
+            str(_ROOT / "tests" / "fixtures" / "policy_expired.txt"),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "La aprobación venció" in result.output
+    assert "cancelada" not in result.output
+
+
 def test_chat_rejects_an_unknown_provider(tmp_path: Path) -> None:
     result = _RUNNER.invoke(
         app,

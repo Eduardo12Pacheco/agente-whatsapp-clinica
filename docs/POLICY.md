@@ -117,9 +117,15 @@ idempotente y el paciente recibe `Su solicitud está siendo revisada por recepci
 aprueba o rechaza (motivo obligatorio al rechazar) y el grafo se reanuda con
 `Command(resume={...})`. La llamada aprobada **vuelve a pasar** por el motor de políticas con hechos
 frescos antes de ejecutarse. Las aprobaciones caducan a los 15 minutos, producen una disculpa y un
-handoff.
+handoff. La caducidad se aplica en **dos puntos**: el barrido periódico
+(`ApprovalsService.expire_due`) y, de forma defensiva, en el momento de aprobar o rechazar
+(`ApprovalsService._pending`, con el reloj inyectado): una decisión tardía expira la fila y reanuda el
+grafo con la misma disculpa, el mismo ticket y el mismo evento `approval.expired` que el barrido, y se
+rechaza con `409`; la herramienta nunca se ejecuta aunque los planificadores estén desactivados
+(`serve --no-reminders`).
 
 Pruebas: [`test_approvals.py`](../tests/unit/policy/test_approvals.py),
+[`test_approvals.py`](../tests/unit/services/test_approvals.py),
 [`test_approvals.py`](../tests/integration/graph/test_approvals.py) y
 [`test_approval_expiry.py`](../tests/integration/test_approval_expiry.py).
 

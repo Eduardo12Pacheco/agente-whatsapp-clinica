@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
+from clinic_whatsapp_agent.domain.models import AppointmentStatus
 from tests.integration.api.conftest import ApiEnv
 
 pytestmark = pytest.mark.integration
@@ -48,6 +51,32 @@ async def test_approve_cancellation(api_env: ApiEnv) -> None:
         updated = await api_env.container.deps.appointments.get(target.id)
         assert updated is not None
         assert updated.status.value == "cancelled"
+
+
+async def test_approve_expired_approval_is_refused_and_keeps_appointment(
+    api_env: ApiEnv,
+) -> None:
+    approval_id = await _request_cancellation(api_env)
+    appointments = await api_env.container.deps.appointments.list_for_patient("P0001")
+    target = appointments[0]
+    api_env.clock.advance(timedelta(minutes=16))
+
+    async with api_env.client() as client:
+        await api_env.login(client, "recepcion")
+        response = await client.post(f"/api/v1/approvals/{approval_id}/approve")
+        assert response.status_code == 409, response.text
+        assert response.json()["error"]["code"] == "approval_already_decided"
+
+    row = await api_env.container.deps.approvals.get(approval_id)
+    assert row is not None
+    assert row.status == "expired"
+    updated = await api_env.container.deps.appointments.get(target.id)
+    assert updated is not None
+    assert updated.status is AppointmentStatus.SCHEDULED
+
+    events = [entry.event for entry in await api_env.container.deps.audit.list(limit=1000)]
+    assert "approval.expired" in events
+    assert "approval.approved" not in events
 
 
 async def test_reject_keeps_appointment(api_env: ApiEnv) -> None:
