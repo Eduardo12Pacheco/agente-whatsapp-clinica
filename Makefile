@@ -59,7 +59,7 @@ e2e:
 
 media:
 	pnpm --dir ui build
-	pnpm --dir ui e2e --grep @capture
+	pnpm --dir ui capture
 
 bundle:
 	pnpm --dir ui build
