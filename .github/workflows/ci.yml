@@ -63,7 +63,7 @@ jobs:
         run: uv sync --python ${{ matrix.python-version }} --group dev --extra openai --frozen
       - name: Run tests with coverage
         run: >-
-          uv run pytest -m "not e2e and not docker and not voice"
+          uv run --no-sync --python ${{ matrix.python-version }} pytest -m "not e2e and not docker and not voice"
           --cov=clinic_whatsapp_agent --cov-report=term-missing --cov-fail-under=85 -q
 
   sidecar:
