@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -224,6 +224,77 @@ describe("AgendaPage states", () => {
     });
     expect(screen.queryByTestId("closed-2026-12-01")).not.toBeInTheDocument();
     expect(screen.queryByTestId("closed-2026-12-03")).not.toBeInTheDocument();
+  });
+
+  it("drops the status badge in short blocks but keeps it in tall ones", async () => {
+    const longAppointment = {
+      ...appointment,
+      id: "appt_long",
+      service_code: "END",
+      service_name: "Endodoncia unirradicular",
+      start_at: "2026-12-02T11:00:00-05:00",
+      end_at: "2026-12-02T12:30:00-05:00",
+    };
+    mockFetch(
+      baseHandlers({
+        week_start: "2026-11-30",
+        week_end: "2026-12-06",
+        days: daysFor("2026-11-30"),
+        appointments: [appointment, longAppointment],
+        holidays: [],
+        working,
+      }),
+    );
+    renderPage();
+
+    const shortBlock = await screen.findByRole("button", {
+      name: /LIM · María Fernanda Ortiz Vera.*Programada/,
+    });
+    expect(shortBlock.querySelector("[data-tone]")).toBeNull();
+    expect(shortBlock).toHaveAttribute("title", expect.stringContaining("Programada"));
+    expect(shortBlock.className).not.toContain("border-l-4");
+
+    const tallBlock = screen.getByRole("button", {
+      name: /END · María Fernanda Ortiz Vera.*Programada/,
+    });
+    expect(within(tallBlock).getByText("Programada")).toBeInTheDocument();
+  });
+
+  it("keeps the Saturday header on two lines without repeating the full date", async () => {
+    mockFetch(
+      baseHandlers({
+        week_start: "2026-11-30",
+        week_end: "2026-12-06",
+        days: daysFor("2026-11-30"),
+        appointments: [],
+        holidays: [],
+        working,
+      }),
+    );
+    renderPage();
+
+    const header = await screen.findByTestId("day-header-2026-12-05");
+    expect(header).toHaveTextContent("sáb 5 dic");
+    expect(header).not.toHaveTextContent("2026");
+    expect(header.children.length).toBeLessThanOrEqual(2);
+  });
+
+  it("offers a Todas option in the branch filter", async () => {
+    const user = userEvent.setup();
+    mockFetch(
+      baseHandlers({
+        week_start: "2026-11-30",
+        week_end: "2026-12-06",
+        days: daysFor("2026-11-30"),
+        appointments: [],
+        holidays: [],
+        working,
+      }),
+    );
+    renderPage();
+
+    await user.click(await screen.findByLabelText("Sede"));
+    expect(await screen.findByRole("option", { name: "Todas" })).toBeInTheDocument();
   });
 
   it("marks a holiday week with the holiday badge", async () => {

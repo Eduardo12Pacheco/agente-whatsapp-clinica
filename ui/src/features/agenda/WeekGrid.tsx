@@ -60,16 +60,15 @@ export function WeekGrid({
           return (
             <div
               key={day.date}
+              data-testid={`day-header-${day.date}`}
+              title={formatDate(`${day.date}T12:00:00-05:00`)}
               className={cn(
-                "flex h-14 flex-col items-center justify-center border-r border-[var(--border)] px-2",
+                "flex h-14 flex-col items-center justify-center gap-0.5 overflow-hidden border-r border-[var(--border)] px-1",
                 isToday && "bg-[var(--accent-soft)]",
               )}
             >
-              <span className="type-caption font-medium uppercase tracking-[0.04em] text-text-muted">
+              <span className="whitespace-nowrap type-caption font-medium uppercase tracking-[0.04em] text-text-muted">
                 {DAYS_SHORT[day.weekday] ?? ""} {dayLabel(day.date)}
-              </span>
-              <span className="type-caption text-text-muted">
-                {formatDate(`${day.date}T12:00:00-05:00`)}
               </span>
               {holiday ? (
                 <Badge tone="danger">{t("agenda.holiday")}</Badge>
