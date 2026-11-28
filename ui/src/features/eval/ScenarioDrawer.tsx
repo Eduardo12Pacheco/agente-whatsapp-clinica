@@ -1,7 +1,7 @@
 import { Badge } from "@/components/Badge";
 import { Drawer } from "@/components/Drawer";
 import { t } from "@/i18n/es-EC";
-import { formatNumber } from "@/lib/format";
+import { formatLatency, formatNumber } from "@/lib/format";
 
 import { groupLabel } from "./labels";
 import type { EvalScenarioResult } from "./queries";
@@ -83,13 +83,9 @@ export function ScenarioDrawer({
             <div>
               <h4 className="type-label mb-2 text-text-subtle">{t("eval.latency")}</h4>
               <p className="type-small tabular text-text">
-                {t("eval.milliseconds", {
-                  value: formatNumber(
-                    Math.round(
-                      Math.max(0, ...(scenario.latency_ms.length ? scenario.latency_ms : [0])),
-                    ),
-                  ),
-                })}
+                {formatLatency(
+                  Math.max(0, ...(scenario.latency_ms.length ? scenario.latency_ms : [0])),
+                )}
               </p>
             </div>
           </section>

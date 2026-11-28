@@ -358,7 +358,7 @@ describe("DecisionRibbon", () => {
     );
     expect(screen.getAllByText("Guard de entrada ✓").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Intención «Cancelación»/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/92 %/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/92,0\s%/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Identidad ✓/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Cancelar cita · aprobación/).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Guard de salida ✓").length).toBeGreaterThan(0);

@@ -1,6 +1,7 @@
-import { DAYS_LONG, DAYS_SHORT, MONTHS_SHORT } from "@/i18n/es-EC";
+import { DAYS_LONG, MONTHS_SHORT } from "@/i18n/es-EC";
 
 const CLINIC_TZ = "America/Guayaquil";
+const NBSP = "\u00a0";
 
 /** Parse an API ISO timestamp, keeping the clinic offset when one is present. */
 export function parseClinicDate(value: string | null | undefined): Date | null {
@@ -15,6 +16,7 @@ function clinicParts(value: string | Date): {
   weekday: number;
   hours: number;
   minutes: number;
+  year: number;
 } {
   const date = typeof value === "string" ? new Date(value) : value;
   const formatter = new Intl.DateTimeFormat("en-US", {
@@ -37,26 +39,43 @@ function clinicParts(value: string | Date): {
     weekday: weekdayIndex < 0 ? 0 : weekdayIndex,
     hours: Number(get("hour")) % 24,
     minutes: Number(get("minute")),
+    year: Number(get("year")),
   };
 }
 
-/** "mar 1 dic · 09:00" in clinic-local time. */
-export function formatDayTime(value: string | Date): string {
-  const parts = clinicParts(value);
-  const dayName = DAYS_SHORT[(parts.weekday + 6) % 7] ?? "";
-  const month = MONTHS_SHORT[parts.month - 1] ?? "";
-  return `${dayName} ${parts.day} ${month} · ${pad(parts.hours)}:${pad(parts.minutes)}`;
+/** "1 dic 2026, 09:00" in clinic-local time (DESIGN §10). */
+export function formatDateTime(value: string | Date): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  return new Intl.DateTimeFormat("es-EC", {
+    timeZone: CLINIC_TZ,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
 }
 
-/** "1 dic 2026" in clinic-local time. */
+/** "1 dic 2026, 09:00" in clinic-local time; kept as the suite's compact date. */
+export function formatDayTime(value: string | Date): string {
+  return formatDateTime(value);
+}
+
+/** "1 dic 2026" in clinic-local time; date-only values stay on the intended day. */
 export function formatDate(value: string | Date): string {
-  const parts = clinicParts(value);
-  const date = typeof value === "string" ? new Date(value) : value;
-  const year = new Intl.DateTimeFormat("en-US", {
+  const date =
+    typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? new Date(`${value}T12:00:00-05:00`)
+      : typeof value === "string"
+        ? new Date(value)
+        : value;
+  return new Intl.DateTimeFormat("es-EC", {
     timeZone: CLINIC_TZ,
+    day: "numeric",
+    month: "short",
     year: "numeric",
   }).format(date);
-  return `${parts.day} ${MONTHS_SHORT[parts.month - 1] ?? ""} ${year}`;
 }
 
 /** "09:00" in clinic-local time. */
@@ -78,7 +97,7 @@ export function formatWeekRange(start: Date, end: Date): string {
   const right = clinicParts(end);
   return `${left.day} ${MONTHS_SHORT[left.month - 1] ?? ""} – ${right.day} ${
     MONTHS_SHORT[right.month - 1] ?? ""
-  } ${new Intl.DateTimeFormat("en-US", { timeZone: CLINIC_TZ, year: "numeric" }).format(end)}`;
+  } ${right.year}`;
 }
 
 /** Human relative time ("hace 2 min"); tolerant of future values. */
@@ -100,6 +119,49 @@ export function formatRelative(value: string | Date | null | undefined, now = ne
 /** Format a number with Spanish thousands separators. */
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat("es-EC").format(value);
+}
+
+/** Metrics and scores: es-EC decimals, never more than two (DESIGN §10). */
+export function formatMetric(value: number): string {
+  if (!Number.isFinite(value)) return "0";
+  return new Intl.NumberFormat("es-EC", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+/** A 0–1 rate rendered as "76,2 %" with a non-breaking space (DESIGN §10). */
+export function formatPercent(fraction: number): string {
+  return formatPercentValue((Number.isFinite(fraction) ? fraction : 0) * 100);
+}
+
+/** A 0–100 value rendered as "76,2 %" with a non-breaking space (DESIGN §10). */
+export function formatPercentValue(value: number): string {
+  const safe = Number.isFinite(value) ? value : 0;
+  const formatted = new Intl.NumberFormat("es-EC", {
+    style: "percent",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(safe / 100);
+  return formatted.replace("%", `${NBSP}%`);
+}
+
+/** "IC 95 %: 0,67–0,82" (DESIGN §10). */
+export function formatInterval(low: number, high: number, level = 95): string {
+  return `IC ${level} %: ${formatMetric(low)}–${formatMetric(high)}`;
+}
+
+/** Exactly one unit: "420 ms" or "1,2 s" (DESIGN §9/§10). */
+export function formatLatency(ms: number): string {
+  const safe = Number.isFinite(ms) ? Math.max(0, ms) : 0;
+  if (safe < 1_000) return `${formatNumber(Math.round(safe))} ms`;
+  return `${formatMetric(safe / 1_000)} s`;
+}
+
+/** First eight characters of an id's canonical display form (DESIGN §10). */
+export function shortId(value: string | null | undefined): string {
+  const text = value ?? "";
+  return text.length > 8 ? text.slice(0, 8) : text;
 }
 
 /** Clamp a number into [min, max]. */

@@ -9,6 +9,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { Search, ShieldCheck } from "@/components/icons";
 import { Input } from "@/components/Input";
 import { t } from "@/i18n/es-EC";
+import { formatMetric } from "@/lib/format";
 
 import type { ConversationDetail, KnowledgeChunk } from "./queries";
 
@@ -98,7 +99,7 @@ export function TicketTab({ conversation }: { conversation: ConversationDetail }
                     {chunk.title}
                   </span>
                   <span className="shrink-0 tabular type-caption text-text-subtle">
-                    {chunk.score.toFixed(3)}
+                    {formatMetric(chunk.score)}
                   </span>
                 </div>
                 <p title={chunk.text} className="mt-1 line-clamp-3 type-caption text-text-muted">

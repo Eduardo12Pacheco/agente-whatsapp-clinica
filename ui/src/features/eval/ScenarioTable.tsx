@@ -5,7 +5,7 @@ import { Button } from "@/components/Button";
 import { Table, TBody, TD, TH, THead, TR, TableEmpty } from "@/components/Table";
 import { t } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
-import { formatNumber } from "@/lib/format";
+import { formatLatency, formatNumber } from "@/lib/format";
 
 import { groupLabel } from "./labels";
 import type { EvalScenarioResult } from "./queries";
@@ -76,13 +76,9 @@ export function ScenarioTable({
                 </TD>
                 <TD numeric>{scenario.turns}</TD>
                 <TD numeric>
-                  {t("eval.milliseconds", {
-                    value: formatNumber(
-                      Math.round(
-                        Math.max(0, ...(scenario.latency_ms.length ? scenario.latency_ms : [0])),
-                      ),
-                    ),
-                  })}
+                  {formatLatency(
+                    Math.max(0, ...(scenario.latency_ms.length ? scenario.latency_ms : [0])),
+                  )}
                 </TD>
               </TR>
             ))

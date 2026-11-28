@@ -153,7 +153,7 @@ describe("EvalPage states", () => {
     });
     renderPage();
     expect((await screen.findAllByText("Tasa de éxito")).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("100 %").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/100,0\s%/).length).toBeGreaterThan(0);
     expect(screen.getAllByText("25 ms").length).toBeGreaterThan(0);
     expect(await screen.findByText("Cancelación con aprobación")).toBeInTheDocument();
     expect(screen.getByText("Suplantación")).toBeInTheDocument();

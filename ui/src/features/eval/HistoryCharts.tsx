@@ -11,7 +11,7 @@ import {
 
 import { Card, CardHeader } from "@/components/Card";
 import { t } from "@/i18n/es-EC";
-import { formatDate } from "@/lib/format";
+import { formatDateTime, formatLatency, formatPercentValue } from "@/lib/format";
 
 import type { EvalReportSummary } from "./queries";
 
@@ -24,9 +24,9 @@ function buildPoints(reports: EvalReportSummary[]): Point[] {
     )
     .sort((left, right) => Date.parse(left.generated_at) - Date.parse(right.generated_at))
     .map((report) => ({
-      label: formatDate(report.generated_at),
-      success: Math.round((report.metrics.task_success_rate ?? 0) * 100),
-      p95: Math.round(report.metrics.latency_p95_ms ?? 0),
+      label: formatDateTime(report.generated_at),
+      success: (report.metrics.task_success_rate ?? 0) * 100,
+      p95: report.metrics.latency_p95_ms ?? 0,
     }));
 }
 
@@ -45,8 +45,14 @@ export function HistoryCharts({ reports }: { reports: EvalReportSummary[] }) {
             <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
               <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--text-subtle)" />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke="var(--text-subtle)" />
+              <YAxis
+                domain={[0, 100]}
+                tick={{ fontSize: 11 }}
+                stroke="var(--text-subtle)"
+                tickFormatter={(value: number) => formatPercentValue(value)}
+              />
               <Tooltip
+                formatter={(value) => formatPercentValue(Number(value))}
                 contentStyle={{
                   background: "var(--surface)",
                   border: "1px solid var(--border)",
@@ -71,8 +77,13 @@ export function HistoryCharts({ reports }: { reports: EvalReportSummary[] }) {
             <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
               <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--text-subtle)" />
-              <YAxis tick={{ fontSize: 11 }} stroke="var(--text-subtle)" />
+              <YAxis
+                tick={{ fontSize: 11 }}
+                stroke="var(--text-subtle)"
+                tickFormatter={(value: number) => formatLatency(value)}
+              />
               <Tooltip
+                formatter={(value) => formatLatency(Number(value))}
                 contentStyle={{
                   background: "var(--surface)",
                   border: "1px solid var(--border)",
@@ -109,10 +120,10 @@ export function HistoryCharts({ reports }: { reports: EvalReportSummary[] }) {
               <tr key={point.label} className="border-t border-[var(--border)]">
                 <td className="px-2 py-1 type-small text-text">{point.label}</td>
                 <td className="px-2 py-1 type-small tabular text-text">
-                  {t("eval.percent", { value: point.success })}
+                  {formatPercentValue(point.success)}
                 </td>
                 <td className="px-2 py-1 type-small tabular text-text">
-                  {t("eval.milliseconds", { value: point.p95 })}
+                  {formatLatency(point.p95)}
                 </td>
               </tr>
             ))}

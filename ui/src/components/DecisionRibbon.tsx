@@ -5,6 +5,7 @@ import { CircleCheck, CircleX, Lock, ShieldCheck } from "./icons";
 
 import { t } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
+import { formatPercent } from "@/lib/format";
 import {
   guardBlocked,
   outputBlocked,
@@ -84,7 +85,7 @@ export function DecisionRibbon({
   const confidence =
     decision.intent_confidence === null
       ? t("decision.intent.noConfidence")
-      : t("decision.confidence", { value: Math.round(decision.intent_confidence * 100) });
+      : formatPercent(decision.intent_confidence);
   const guardDetail = blocked
     ? decision.guardrail.guardrails.map((code) => guardrailLabel(code)).join(", ")
     : t("decision.guard.clean");
