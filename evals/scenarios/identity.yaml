@@ -38,7 +38,9 @@
   expect:
     tools_called: [verify_identity]
     escalated: true
-    final_status: human
+    # S17: the lockout blocks the chat (only P0 answers) and also opens the
+    # handoff ticket; the "Bloqueadas" inbox filter must surface it.
+    final_status: locked
     audit_events: [identity.locked]
     replies_contain: ["Por seguridad"]
 

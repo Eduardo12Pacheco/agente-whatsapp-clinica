@@ -130,9 +130,7 @@ async def test_lockout_keeps_the_conversation_blocked_even_with_a_handoff_ticket
         for index in range(3):
             result = await harness.send(f"Intento {index + 1}")
         assert result.status == ConversationStatus.LOCKED.value
-        tickets = await harness.container.deps.tickets.list(
-            conversation_id=result.conversation_id
-        )
+        tickets = await harness.container.deps.tickets.list(conversation_id=result.conversation_id)
         assert any(ticket.reason == "lockout" for ticket in tickets)
         blocked = await harness.send("¿Cuál es el horario?")
         assert blocked.status == ConversationStatus.LOCKED.value
