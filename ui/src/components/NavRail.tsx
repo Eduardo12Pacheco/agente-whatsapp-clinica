@@ -3,6 +3,8 @@ import { NavLink } from "react-router";
 import {
   Activity,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   FlaskConical,
   Inbox,
   ScrollText,
@@ -34,7 +36,7 @@ const FOOTER_ITEMS: NavItem[] = [
   { to: "/ajustes", key: "nav.ajustes", icon: Settings },
 ];
 
-/** 64 px icon rail that expands to 220 px (DESIGN §3). */
+/** 64 px icon rail, collapsed by default, expands to 220 px (DESIGN §9). */
 export function NavRail({
   expanded,
   onToggle,
@@ -70,11 +72,13 @@ export function NavRail({
         {badge && badge > 0 ? (
           <span
             className={cn(
-              "ml-auto inline-flex min-w-5 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--danger)] px-1 type-caption text-[var(--danger-button-fg)]",
-              !expanded && "absolute right-1 top-1 size-2 min-w-0 p-0 text-transparent",
+              "inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--danger)] type-caption text-[var(--danger-button-fg)]",
+              expanded
+                ? "ml-auto min-w-5 px-1"
+                : "absolute left-[26px] top-0 h-4 min-w-4 px-1",
             )}
           >
-            {expanded ? badge : ""}
+            {badge}
           </span>
         ) : null}
       </NavLink>
@@ -98,6 +102,11 @@ export function NavRail({
       )}
     >
       <div className="flex flex-1 flex-col gap-1">{MAIN_ITEMS.map(renderItem)}</div>
+      <div
+        data-testid="nav-divider"
+        aria-hidden="true"
+        className="my-1 border-t border-[var(--border)]"
+      />
       <div className="flex flex-col gap-1">{FOOTER_ITEMS.map(renderItem)}</div>
       <Tooltip label={expanded ? t("nav.collapse") : t("nav.expand")} side="right">
         <button
@@ -106,9 +115,11 @@ export function NavRail({
           aria-label={expanded ? t("nav.collapse") : t("nav.expand")}
           className="mt-1 flex h-9 items-center justify-center rounded-[var(--radius-input)] text-text-muted hover:bg-[var(--surface-2)]"
         >
-          <span aria-hidden="true" className="type-caption">
-            {expanded ? "«" : "»"}
-          </span>
+          {expanded ? (
+            <ChevronLeft className="size-4" aria-hidden="true" strokeWidth={1.5} />
+          ) : (
+            <ChevronRight className="size-4" aria-hidden="true" strokeWidth={1.5} />
+          )}
         </button>
       </Tooltip>
     </nav>

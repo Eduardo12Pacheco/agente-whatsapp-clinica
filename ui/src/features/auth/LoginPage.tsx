@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 
-import logoMark from "@/assets/logo-mark.svg";
 import { Button } from "@/components/Button";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { Input } from "@/components/Input";
+import { Logo } from "@/components/Logo";
 
 import { ApiError } from "@/api/client";
 import { t } from "@/i18n/es-EC";
@@ -47,7 +47,7 @@ export function LoginPage() {
     <div className="flex min-h-full flex-col items-center justify-center gap-4 bg-[var(--bg)] p-6">
       <div className="w-[400px] max-w-full rounded-[var(--radius-dialog)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-2)]">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <img src={logoMark} alt={t("app.logoAlt")} className="size-10 text-[var(--accent)]" />
+          <Logo />
           <p className="type-small text-text-muted">{t("app.name")}</p>
           <h1 className="type-h1 text-text">{t("login.title")}</h1>
         </div>

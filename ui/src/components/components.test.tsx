@@ -16,6 +16,7 @@ import { EmptyState } from "./EmptyState";
 import { ErrorBanner } from "./ErrorBanner";
 import { Inbox } from "./icons";
 import { IconButton } from "./IconButton";
+import { Logo } from "./Logo";
 import { NavRail } from "./NavRail";
 import { Skeleton } from "./Skeleton";
 import { Switch } from "./Switch";
@@ -24,6 +25,7 @@ import { TBody, TH, THead, TR, Table, TableEmpty } from "./Table";
 import { ThemeToggle } from "./ThemeToggle";
 import { TraceTimeline } from "./TraceTimeline";
 import { Volatile } from "./Volatile";
+import { modelPillLabel } from "./TopBar";
 
 import { ThemeProvider } from "@/lib/theme";
 
@@ -236,6 +238,25 @@ function NavHarness() {
     </MemoryRouter>
   );
 }
+
+describe("suite shell", () => {
+  it("renders the canonical inline leaf logo", () => {
+    render(<Logo />);
+    const logo = screen.getByRole("img", { name: "Logotipo de Clínica Dental Ceibo" });
+    expect(logo.tagName.toLowerCase()).toBe("svg");
+    expect(logo.querySelector('path[fill="var(--accent)"]')).not.toBeNull();
+  });
+
+  it("labels the model pill without raw provider ids", () => {
+    expect(modelPillLabel({ ok: true, provider: "fake", model: "free" })).toBe(
+      "Modelo demo · determinista",
+    );
+    expect(modelPillLabel({ ok: true, provider: "ollama", model: "qwen2.5:7b-instruct" })).toBe(
+      "Ollama · qwen2.5:7b-instruct",
+    );
+    expect(modelPillLabel({ ok: false })).toBe("Modelo no disponible");
+  });
+});
 
 describe("NavRail", () => {
   it("marks the active route and expands on toggle", async () => {

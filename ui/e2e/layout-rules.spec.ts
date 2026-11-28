@@ -90,6 +90,16 @@ test.describe("layout and accessibility sweep", () => {
       await page.goto(`${server.baseURL}${route}`);
       await page.waitForLoadState("networkidle");
       await expect(page.locator("main header").first()).toBeVisible();
+      const topBar = page.locator("header").first();
+      await expect(
+        topBar.locator('svg[role="img"][aria-label="Logotipo de Clínica Dental Ceibo"]'),
+      ).toBeVisible();
+      await expect(topBar.getByText("Modelo demo · determinista")).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Navegación principal" })).toHaveAttribute(
+        "data-expanded",
+        "false",
+      );
+      await expect(page.getByTestId("nav-divider")).toBeVisible();
       expect(await page.evaluate(() => location.pathname)).toBe(route.split("?")[0]);
       await expectDesignRules(page);
     }

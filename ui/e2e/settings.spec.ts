@@ -92,17 +92,14 @@ test.describe("settings", () => {
     await page.screenshot({ path: "test-results/t19-ajustes-qr.png", fullPage: true });
     await page.getByRole("dialog").getByRole("button", { name: "Cerrar", exact: true }).click();
 
-    const demo = page
-      .locator("header")
-      .first()
-      .getByText(/Demo ·/);
-    const before = await demo.textContent();
+    const demo = page.locator("header").first().getByTitle(/Reloj de demostración/);
+    const before = await demo.getAttribute("title");
     const advance = page.waitForResponse((response) =>
       response.url().endsWith("/api/v1/clock/advance"),
     );
     await page.getByRole("button", { name: "+24 horas" }).click();
     expect((await advance).status()).toBe(200);
-    await expect(demo).not.toHaveText(before ?? "", { timeout: 10_000 });
+    await expect(demo).not.toHaveAttribute("title", before ?? "", { timeout: 10_000 });
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await expectNoHorizontalScroll(page);

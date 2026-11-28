@@ -5,7 +5,8 @@ import { test, expect } from "./helpers/console";
 test.describe("app shell", () => {
   test.use({ storageState: AUTH_STATE.recepcion });
 
-  test("renders the nav rail, top bar and active inbox route", async ({ page }) => {
+  test("renders the suite shell: inline logo, model pill and one demo pill", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/bandeja");
     await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Bandeja" })).toHaveAttribute(
@@ -14,6 +15,34 @@ test.describe("app shell", () => {
     );
     await expect(page.getByRole("heading", { name: "Bandeja" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Buscar/ })).toBeVisible();
+
+    const topBar = page.locator("header").first();
+    await expect(
+      topBar.locator('svg[role="img"][aria-label="Logotipo de Clínica Dental Ceibo"]'),
+    ).toBeVisible();
+    await expect(topBar.locator("img")).toHaveCount(0);
+    await expect(topBar.getByText("Modelo demo · determinista")).toBeVisible();
+    const demoPill = topBar.getByText("Demo", { exact: true });
+    await expect(demoPill).toHaveCount(1);
+    await expect(page.getByTitle(/Reloj de demostración/)).toBeVisible();
+    await expect(page.getByTestId("nav-divider")).toBeVisible();
+  });
+
+  test("rail is collapsed by default at every width and remembers expansion", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/bandeja");
+    const nav = page.getByRole("navigation", { name: "Navegación principal" });
+    await expect(nav).toHaveAttribute("data-expanded", "false");
+    await expect(nav).toHaveCSS("width", "64px");
+
+    await page.getByRole("button", { name: "Expandir navegación" }).click();
+    await expect(nav).toHaveAttribute("data-expanded", "true");
+    await expect(nav).toHaveCSS("width", "220px");
+
+    await page.reload();
+    await expect(nav).toHaveAttribute("data-expanded", "true");
+    await page.getByRole("button", { name: "Contraer navegación" }).click();
+    await expect(nav).toHaveAttribute("data-expanded", "false");
   });
 
   test("theme toggle switches data-theme and persists after reload without a flash", async ({ page }) => {

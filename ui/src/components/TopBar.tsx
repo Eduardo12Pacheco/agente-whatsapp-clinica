@@ -1,55 +1,71 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Link } from "react-router";
 
-import logoMark from "@/assets/logo-mark.svg";
 import { Avatar } from "./Avatar";
 import { Badge } from "./Badge";
-import { LogOut, Search } from "./icons";
+import { Logo } from "./Logo";
+import { ChevronDown, LogOut, Search } from "./icons";
 import { ThemeToggle } from "./ThemeToggle";
 import { Volatile } from "./Volatile";
 
-import { useClock, useReady } from "@/api/queries";
+import { useClock, useReady, type ReadyResponse } from "@/api/queries";
 import { t, ROLES } from "@/i18n/es-EC";
 import { useAuth } from "@/lib/auth";
 import { formatDayTime, initials } from "@/lib/format";
 
-/** 56 px top bar: brand, command palette, model, demo, theme and user (DESIGN §3). */
+type ModelStatus = ReadyResponse["model"];
+
+/** Human model pill per DESIGN §9: never raw provider ids. */
+export function modelPillLabel(model: ModelStatus | undefined): string {
+  if (!model?.ok) return t("topbar.modelUnavailable");
+  const name = model.model ?? "";
+  switch (model.provider) {
+    case "fake":
+      return t("topbar.modelDemo");
+    case "ollama":
+      return t("topbar.modelOllama", { model: name });
+    case "openai":
+      return t("topbar.modelOpenai", { model: name });
+    default:
+      return name || t("topbar.modelUnavailable");
+  }
+}
+
+/** 56 px top bar: brand, command palette, model, demo, theme and user (DESIGN §9). */
 export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { user, demo, logout } = useAuth();
   const ready = useReady();
   const clock = useClock();
   const model = ready.data?.model;
   const modelOk = Boolean(model?.ok);
-  const provider = model?.provider ?? "";
-  const modelName = model?.model ?? "";
   const isDemo = demo || clock.data?.mode === "demo";
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-4">
-      <Link to="/bandeja" className="flex items-center gap-2">
-        <img src={logoMark} alt={t("app.logoAlt")} className="size-7 text-[var(--accent)]" />
+    <header className="relative flex h-14 shrink-0 items-center gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-4">
+      <Link to="/bandeja" className="flex shrink-0 items-center gap-2">
+        <Logo />
         <span className="type-h3 text-text">{t("app.name")}</span>
         <span className="hidden type-small text-text-muted lg:inline">{t("app.product")}</span>
       </Link>
 
-      <div className="flex flex-1 justify-center">
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-center lg:flex">
         <button
           type="button"
           onClick={onOpenPalette}
           title={t("topbar.searchLabel")}
-          className="flex h-9 w-full max-w-md items-center gap-2 rounded-[var(--radius-input)] border border-[var(--border)] bg-[var(--surface-2)] px-3 type-small text-text-subtle hover:bg-[var(--surface)]"
+          className="pointer-events-auto flex h-9 w-full max-w-[420px] items-center gap-2 rounded-[var(--radius-input)] border border-[var(--border)] bg-[var(--surface-2)] px-3 type-small text-text-subtle hover:bg-[var(--surface)]"
         >
           <Search className="size-4" aria-hidden="true" />
           <span className="flex-1 text-left">{t("topbar.search")}</span>
         </button>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Link to="/ajustes">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <Link to="/ajustes" title={modelOk ? undefined : t("topbar.modelUnavailableHint")}>
           {modelOk ? (
             <Badge tone="success">
               <span className="size-1.5 rounded-full bg-[var(--success)]" aria-hidden="true" />
-              {t("topbar.modelLabel", { provider, model: modelName })}
+              {modelPillLabel(model)}
             </Badge>
           ) : (
             <Badge tone="danger">
@@ -59,11 +75,15 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           )}
         </Link>
         {isDemo ? (
-          <Volatile className="hidden md:inline-flex">
-            <Badge tone="info">
-              {t("app.demo")}
-              {clock.data?.now ? ` · ${formatDayTime(clock.data.now)}` : ""}
-            </Badge>
+          <Volatile
+            className="hidden md:inline-flex"
+            title={
+              clock.data?.now
+                ? t("topbar.demoClock", { time: formatDayTime(clock.data.now) })
+                : t("app.demo")
+            }
+          >
+            <Badge tone="accent">{t("app.demo")}</Badge>
           </Volatile>
         ) : null}
         <ThemeToggle />
@@ -85,6 +105,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                   {user ? t(ROLES[user.role]) : t("app.unknownUser")}
                 </span>
               </span>
+              <ChevronDown className="hidden size-4 text-text-subtle lg:block" aria-hidden="true" />
             </button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>

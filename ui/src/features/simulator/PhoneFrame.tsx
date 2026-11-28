@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
-import logoMark from "@/assets/logo-mark.svg";
 import { Composer } from "@/components/Composer";
+import { Logo } from "@/components/Logo";
 import { BadgeCheck, Mic } from "@/components/icons";
 import { Volatile } from "@/components/Volatile";
 import { t } from "@/i18n/es-EC";
@@ -44,7 +44,7 @@ export function PhoneFrame({
       className="mx-auto flex h-[780px] w-[390px] shrink-0 flex-col overflow-hidden rounded-[var(--radius-dialog)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-2)]"
     >
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3">
-        <img src={logoMark} alt="" aria-hidden="true" className="size-8" />
+        <Logo />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-1 truncate type-small font-semibold text-text">
             {t("app.name")}
