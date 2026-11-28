@@ -14,6 +14,7 @@ export type PatientPayload = {
   phone: string | null;
   email: string | null;
   preferred_branch: string | null;
+  preferred_branch_name?: string | null;
   insurer: string | null;
   guardian_name: string | null;
   guardian_cedula: string | null;
@@ -211,9 +212,10 @@ export function useClinicalRecord(id: string | null, enabled: boolean) {
 function useConversationAction(path: "takeover" | "return" | "close") {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => apiFetch<ConversationDetail>(`/conversations/${id}/${path}`, {
-      method: "POST",
-    }),
+    mutationFn: (id: string) =>
+      apiFetch<ConversationDetail>(`/conversations/${id}/${path}`, {
+        method: "POST",
+      }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.conversations });
       void queryClient.invalidateQueries({ queryKey: ["conversation"] });

@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
+
 import { Card, CardHeader } from "@/components/Card";
+import { CatalogLabel } from "@/components/CatalogLabel";
 import { EmptyState } from "@/components/EmptyState";
 import { Info, Lock, ShieldCheck, UserRound } from "@/components/icons";
 import { Skeleton } from "@/components/Skeleton";
@@ -8,7 +11,7 @@ import { formatDate, formatDayTime } from "@/lib/format";
 
 import { useClinicalRecord, type ConversationDetail } from "./queries";
 
-type Field = { label: string; value: string | null | undefined };
+type Field = { label: string; value: ReactNode };
 
 function FieldList({ fields }: { fields: Field[] }) {
   return (
@@ -16,7 +19,10 @@ function FieldList({ fields }: { fields: Field[] }) {
       {fields.map((field) => (
         <div key={field.label} className="contents">
           <dt className="type-small text-text-muted">{field.label}</dt>
-          <dd className="truncate type-small text-text" title={field.value ?? undefined}>
+          <dd
+            className="truncate type-small text-text"
+            title={typeof field.value === "string" ? field.value : undefined}
+          >
             {field.value || t("inbox.patient.none")}
           </dd>
         </div>
@@ -101,7 +107,15 @@ export function PatientTab({
             },
             { label: t("inbox.patient.phone"), value: patient.phone },
             { label: t("inbox.patient.email"), value: patient.email },
-            { label: t("inbox.patient.branch"), value: patient.preferred_branch },
+            {
+              label: t("inbox.patient.branch"),
+              value: (
+                <CatalogLabel
+                  name={patient.preferred_branch_name}
+                  code={patient.preferred_branch}
+                />
+              ),
+            },
             { label: t("inbox.patient.insurer"), value: patient.insurer },
             {
               label: t("inbox.patient.consent"),
@@ -121,9 +135,13 @@ export function PatientTab({
                 <Volatile className="type-small font-medium text-text">
                   {formatDayTime(appointment.start_at)}
                 </Volatile>
-                <span className="type-caption text-text-muted">
-                  {appointment.service_name ?? appointment.service_code} ·{" "}
-                  {appointment.practitioner_name ?? appointment.practitioner_id}
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-1 type-caption text-text-muted">
+                  <CatalogLabel name={appointment.service_name} code={appointment.service_code} />
+                  <span aria-hidden="true">·</span>
+                  <CatalogLabel
+                    name={appointment.practitioner_name}
+                    code={appointment.practitioner_id}
+                  />
                 </span>
               </li>
             ))}

@@ -55,6 +55,16 @@ def _encode_cursor(value: int) -> str:
     return base64.urlsafe_b64encode(str(value).encode("ascii")).decode("ascii")
 
 
+def _branch_name(facts: Any, code: str | None) -> str | None:
+    """Resolve a branch code to its human name (P0) without failing on stale codes."""
+    if not code:
+        return None
+    try:
+        return str(facts.branch(code).name)
+    except KeyError:
+        return None
+
+
 @router.get("/patients")
 async def list_patients(
     request: Request,
@@ -83,7 +93,7 @@ async def list_patients(
             ),
             key=lambda appointment: appointment.start_at,
         )
-        payload = patient_payload(item)
+        payload = patient_payload(item, branch_name=_branch_name(facts, item.preferred_branch))
         payload["appointment_count"] = len(appointments)
         payload["next_appointment"] = (
             appointment_payload(
@@ -119,11 +129,28 @@ async def get_patient(
     )
     conversations = await context.container.deps.conversations.list(limit=200)
     patient_conversations = [item for item in conversations if item.patient_id == patient_id]
+    facts = context.container.deps.facts
     return {
-        "patient": patient_payload(patient),
-        "appointments": [appointment_payload(item, patient=patient) for item in appointments],
+        "patient": patient_payload(
+            patient, branch_name=_branch_name(facts, patient.preferred_branch)
+        ),
+        "appointments": [
+            appointment_payload(
+                item,
+                patient=patient,
+                service=facts.service(item.service_code),
+                practitioner=facts.practitioner(item.practitioner_id),
+                branch=facts.branch(item.branch_code),
+            )
+            for item in appointments
+        ],
         "conversations": [
-            conversation_payload(item, patient=patient) for item in patient_conversations
+            conversation_payload(
+                item,
+                patient=patient,
+                branch_name=_branch_name(facts, patient.preferred_branch),
+            )
+            for item in patient_conversations
         ],
         "consent": {
             "lopdp_at": iso(patient.consent_lopdp_at),

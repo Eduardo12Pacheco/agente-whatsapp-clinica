@@ -198,7 +198,10 @@ class UserPatchRequest(BaseModel):
 
 
 def conversation_payload(
-    conversation: Conversation, *, patient: Patient | None = None
+    conversation: Conversation,
+    *,
+    patient: Patient | None = None,
+    branch_name: str | None = None,
 ) -> dict[str, Any]:
     """Serialise a conversation plus the P1/P2 patient projection."""
     payload: dict[str, Any] = {
@@ -220,7 +223,9 @@ def conversation_payload(
         "updated_at": iso(conversation.updated_at),
         "last_message_preview": conversation.last_message_preview,
         "phone_match": _phone_match(conversation, patient),
-        "patient": patient_payload(patient) if patient is not None else None,
+        "patient": (
+            patient_payload(patient, branch_name=branch_name) if patient is not None else None
+        ),
     }
     return payload
 
@@ -251,7 +256,7 @@ def message_payload(message: Message) -> dict[str, Any]:
     }
 
 
-def patient_payload(patient: Patient) -> dict[str, Any]:
+def patient_payload(patient: Patient, *, branch_name: str | None = None) -> dict[str, Any]:
     """Serialise only P0-P2 patient fields (never clinical data)."""
     return {
         "id": patient.id,
@@ -262,6 +267,7 @@ def patient_payload(patient: Patient) -> dict[str, Any]:
         "phone": patient.phone,
         "email": patient.email,
         "preferred_branch": patient.preferred_branch,
+        "preferred_branch_name": branch_name,
         "insurer": patient.insurer,
         "guardian_name": patient.guardian_name,
         "guardian_cedula": patient.guardian_cedula,

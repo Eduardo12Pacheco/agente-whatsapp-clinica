@@ -59,7 +59,7 @@ test.describe("clinic journeys", () => {
 
     await page.goto(`${server.baseURL}/agenda`);
     const block = page.getByRole("button", {
-      name: /LIM · María Fernanda Ortiz Vera.*10:00–10:45.*Programada/,
+      name: /Limpieza dental \(profilaxis\) · María Fernanda Ortiz Vera.*10:00–10:45.*Programada/,
     });
     await expect(block).toBeVisible();
     await block.click();

@@ -27,6 +27,10 @@ async def test_patient_search_and_detail(api_env: ApiEnv) -> None:
         assert payload["patient"]["cedula"].startswith("28")
         assert payload["consent"]["lopdp_at"]
         assert payload["appointments"]
+        first = payload["appointments"][0]
+        assert first["service_name"]
+        assert first["practitioner_name"]
+        assert first["branch_name"]
         missing = await client.get("/api/v1/patients/P9999")
         assert missing.status_code == 404
 

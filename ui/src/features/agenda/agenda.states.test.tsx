@@ -187,12 +187,12 @@ describe("AgendaPage states", () => {
     renderPage();
 
     const block = await screen.findByRole("button", {
-      name: /LIM · María Fernanda Ortiz Vera.*10:00–10:45.*Programada/,
+      name: /Limpieza dental \(profilaxis\) · María Fernanda Ortiz Vera.*10:00–10:45.*Programada/,
     });
     expect(block).toHaveStyle({ top: "144px" });
 
     await user.click(block);
-    expect(await screen.findByText("Cita appt_1")).toBeInTheDocument();
+    expect(await screen.findByText("appt_1")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Abrir conversación" })).toHaveAttribute(
       "href",
       "/bandeja/conv_01",
@@ -248,14 +248,14 @@ describe("AgendaPage states", () => {
     renderPage();
 
     const shortBlock = await screen.findByRole("button", {
-      name: /LIM · María Fernanda Ortiz Vera.*Programada/,
+      name: /Limpieza dental \(profilaxis\) · María Fernanda Ortiz Vera.*Programada/,
     });
     expect(shortBlock.querySelector("[data-tone]")).toBeNull();
     expect(shortBlock).toHaveAttribute("title", expect.stringContaining("Programada"));
     expect(shortBlock.className).not.toContain("border-l-4");
 
     const tallBlock = screen.getByRole("button", {
-      name: /END · María Fernanda Ortiz Vera.*Programada/,
+      name: /Endodoncia unirradicular · María Fernanda Ortiz Vera.*Programada/,
     });
     expect(within(tallBlock).getByText("Programada")).toBeInTheDocument();
   });

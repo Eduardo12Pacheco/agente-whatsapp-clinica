@@ -1,9 +1,11 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
+import { CatalogLabel } from "@/components/CatalogLabel";
 import { Drawer } from "@/components/Drawer";
 import { Ellipsis, Lock } from "@/components/icons";
 import { Skeleton } from "@/components/Skeleton";
@@ -22,7 +24,7 @@ const APPOINTMENT_STATUS: Record<string, I18nKey> = {
   no_show: "agenda.legend.no_show",
 };
 
-function Field({ label, value }: { label: string; value: string | null | undefined }) {
+function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="type-caption text-text-subtle">{label}</dt>
@@ -109,7 +111,15 @@ export function PatientDrawer({
                 />
                 <Field label={t("inbox.patient.phone")} value={patient.phone} />
                 <Field label={t("inbox.patient.email")} value={patient.email} />
-                <Field label={t("inbox.patient.branch")} value={patient.preferred_branch} />
+                <Field
+                  label={t("inbox.patient.branch")}
+                  value={
+                    <CatalogLabel
+                      name={patient.preferred_branch_name}
+                      code={patient.preferred_branch}
+                    />
+                  }
+                />
                 <Field label={t("inbox.patient.insurer")} value={patient.insurer} />
               </dl>
             </section>
@@ -127,11 +137,18 @@ export function PatientDrawer({
                     >
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <span className="type-small font-medium text-text">
-                          {appointment.service_name ?? appointment.service_code}
+                          <CatalogLabel
+                            name={appointment.service_name}
+                            code={appointment.service_code}
+                          />
                         </span>
-                        <span className="type-caption text-text-muted">
-                          {formatDayTime(appointment.start_at)} ·{" "}
-                          {appointment.practitioner_name ?? appointment.practitioner_id}
+                        <span className="flex min-w-0 flex-wrap items-baseline gap-x-1 type-caption text-text-muted">
+                          <span>{formatDayTime(appointment.start_at)}</span>
+                          <span aria-hidden="true">·</span>
+                          <CatalogLabel
+                            name={appointment.practitioner_name}
+                            code={appointment.practitioner_id}
+                          />
                         </span>
                       </div>
                       <Badge tone={appointment.status === "scheduled" ? "accent" : "neutral"}>

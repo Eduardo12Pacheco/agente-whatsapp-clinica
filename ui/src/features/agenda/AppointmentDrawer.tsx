@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Drawer } from "@/components/Drawer";
+import { ShortId } from "@/components/ShortId";
 import { Tooltip } from "@/components/Tooltip";
 import { t, type I18nKey } from "@/i18n/es-EC";
 import { formatDate, formatTime } from "@/lib/format";
@@ -39,7 +40,14 @@ export function AppointmentDrawer({
       open={open}
       onOpenChange={onOpenChange}
       title={
-        appointment ? t("agenda.drawerTitle", { id: appointment.id }) : t("pages.agenda.title")
+        appointment ? (
+          <span className="inline-flex items-center gap-1.5">
+            {t("agenda.drawerTitleLabel")}
+            <ShortId value={appointment.id} />
+          </span>
+        ) : (
+          t("pages.agenda.title")
+        )
       }
       description={
         appointment

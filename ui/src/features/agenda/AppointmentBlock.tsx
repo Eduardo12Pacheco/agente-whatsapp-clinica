@@ -73,7 +73,8 @@ export function AppointmentBlock({
       <span className="flex items-center gap-1 truncate type-caption font-medium text-text">
         <span className={cn("size-1.5 shrink-0 rounded-full", dot)} aria-hidden="true" />
         <span className="truncate">
-          {appointment.service_code} · {appointment.patient_name ?? appointment.patient_id}
+          {appointment.service_name ?? appointment.service_code} ·{" "}
+          {appointment.patient_name ?? appointment.patient_id}
         </span>
       </span>
       {showTime ? (

@@ -68,6 +68,22 @@ async def _patient_for(context: Any, conversation: Conversation) -> Any:
     return await context.container.deps.patients.get(conversation.patient_id)
 
 
+def _branch_name(context: Any, patient: Any) -> str | None:
+    """Resolve the patient's preferred branch to its human name (P0)."""
+    if patient is None or not patient.preferred_branch:
+        return None
+    try:
+        return str(context.container.deps.facts.branch(patient.preferred_branch).name)
+    except KeyError:
+        return None
+
+
+def _conversation_payload(context: Any, conversation: Conversation, patient: Any) -> dict[str, Any]:
+    return conversation_payload(
+        conversation, patient=patient, branch_name=_branch_name(context, patient)
+    )
+
+
 @router.get("/conversations")
 async def list_conversations(
     request: Request,
@@ -87,7 +103,7 @@ async def list_conversations(
     items = []
     for conversation in page:
         patient = await _patient_for(context, conversation)
-        items.append(conversation_payload(conversation, patient=patient))
+        items.append(_conversation_payload(context, conversation, patient))
     next_cursor = _encode_cursor(offset + limit) if len(rows) > offset + limit else None
     return {"items": items, "next_cursor": next_cursor}
 
@@ -105,11 +121,21 @@ async def get_conversation(
     tickets = await context.container.deps.tickets.list(conversation_id=conversation_id, limit=1)
     appointments = []
     if patient is not None:
+        facts = context.container.deps.facts
         rows = await context.container.deps.appointments.list_for_patient(
             patient.id, now=context.now()
         )
-        appointments = [appointment_payload(item, patient=patient) for item in rows[:3]]
-    payload = conversation_payload(conversation, patient=patient)
+        appointments = [
+            appointment_payload(
+                item,
+                patient=patient,
+                service=facts.service(item.service_code),
+                practitioner=facts.practitioner(item.practitioner_id),
+                branch=facts.branch(item.branch_code),
+            )
+            for item in rows[:3]
+        ]
+    payload = _conversation_payload(context, conversation, patient)
     payload["ticket"] = ticket_payload(tickets[0]) if tickets else None
     payload["appointments"] = appointments
     return payload
@@ -185,7 +211,7 @@ async def takeover(
         conversation_id, operator_id=_auth.user.id
     )
     patient = await _patient_for(context, conversation)
-    return conversation_payload(conversation, patient=patient)
+    return _conversation_payload(context, conversation, patient)
 
 
 @router.post("/conversations/{conversation_id}/return")
@@ -199,7 +225,7 @@ async def return_to_agent(
     await _conversation_or_404(context, conversation_id)
     conversation = await context.container.deps.handoff_service.return_to_agent(conversation_id)
     patient = await _patient_for(context, conversation)
-    return conversation_payload(conversation, patient=patient)
+    return _conversation_payload(context, conversation, patient)
 
 
 @router.post("/conversations/{conversation_id}/close")
@@ -213,7 +239,7 @@ async def close_conversation(
     await _conversation_or_404(context, conversation_id)
     conversation = await context.container.deps.handoff_service.close(conversation_id)
     patient = await _patient_for(context, conversation)
-    return conversation_payload(conversation, patient=patient)
+    return _conversation_payload(context, conversation, patient)
 
 
 @router.post("/conversations/{conversation_id}/messages")

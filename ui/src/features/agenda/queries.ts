@@ -1,7 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { apiFetch } from "@/api/client";
+import { useClinicCatalog, type ClinicPayload } from "@/api/queries";
 import type { PatientAppointment } from "@/features/patients/queries";
+
+export { useClinicCatalog };
+export type { ClinicPayload };
 
 export type AgendaDay = {
   date: string;
@@ -21,29 +25,6 @@ export type AgendaPayload = {
   holidays: string[];
   working: WorkingDay[];
 };
-
-export type ClinicPractitioner = {
-  id: string;
-  name: string;
-  specialty: string;
-  schedule: Record<string, string>;
-};
-
-export type ClinicBranch = { code: string; name: string; address: string };
-
-export type ClinicPayload = {
-  clinic: { name: string; short_name: string; city: string; timezone: string; currency: string };
-  branches: ClinicBranch[];
-  practitioners: ClinicPractitioner[];
-};
-
-export function useClinicCatalog() {
-  return useQuery({
-    queryKey: ["clinic-catalog"],
-    queryFn: () => apiFetch<ClinicPayload>("/clinic"),
-    staleTime: 5 * 60_000,
-  });
-}
 
 export function useAgenda({
   week,

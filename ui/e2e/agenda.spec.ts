@@ -34,7 +34,7 @@ test.describe("agenda", () => {
 
     await page.goto(`${server.baseURL}/agenda`);
     const p0001Block = page.getByRole("button", {
-      name: /LIM · María Fernanda Ortiz Vera.*10:00–10:45.*Programada/,
+      name: /Limpieza dental \(profilaxis\) · María Fernanda Ortiz Vera.*10:00–10:45.*Programada/,
     });
     await expect(p0001Block).toBeVisible();
     expect(await p0001Block.evaluate((element) => parseFloat(element.style.top))).toBeCloseTo(
@@ -77,7 +77,7 @@ test.describe("agenda", () => {
 
     await page.reload();
     const bookedBlock = page.getByRole("button", {
-      name: /LIM · Carlos Andrés Mejía Loor.*\d{2}:\d{2}–\d{2}:\d{2}.*Programada/,
+      name: /Limpieza dental \(profilaxis\) · Carlos Andrés Mejía Loor.*\d{2}:\d{2}–\d{2}:\d{2}.*Programada/,
     });
     await expect(bookedBlock).toBeVisible();
     await bookedBlock.click();

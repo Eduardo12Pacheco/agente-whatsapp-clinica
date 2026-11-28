@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/Button";
+import { CatalogLabel } from "@/components/CatalogLabel";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { Input } from "@/components/Input";
@@ -98,7 +99,12 @@ export function PatientsPage() {
                   <TD className="font-medium">{patient.full_name}</TD>
                   <TD className="type-mono">{patient.cedula}</TD>
                   <TD className="whitespace-nowrap">{patient.phone ?? "—"}</TD>
-                  <TD>{patient.preferred_branch ?? "—"}</TD>
+                  <TD>
+                    <CatalogLabel
+                      name={patient.preferred_branch_name}
+                      code={patient.preferred_branch}
+                    />
+                  </TD>
                   <TD className="max-w-[180px]">{patient.insurer ?? "—"}</TD>
                   <TD className="whitespace-nowrap">
                     {patient.next_appointment

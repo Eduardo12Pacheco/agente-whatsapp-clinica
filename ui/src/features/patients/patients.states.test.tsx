@@ -28,6 +28,7 @@ const patient = {
   phone: "+593 99 000 1001",
   email: "maria@example.com",
   preferred_branch: "URD",
+  preferred_branch_name: "Urdesa",
   insurer: "Seguros Andinos Demo",
   guardian_name: null,
   guardian_cedula: null,
@@ -154,7 +155,7 @@ describe("PatientsPage states", () => {
 
     expect(await screen.findByText("María Fernanda Ortiz Vera")).toBeInTheDocument();
     expect(screen.getByText("2800000001")).toBeInTheDocument();
-    expect(screen.getByText("mié 2 dic · 10:00")).toBeInTheDocument();
+    expect(screen.getByText("2 dic 2026, 10:00")).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /María Fernanda Ortiz Vera/ })).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Buscar pacientes"), "Ortiz");
@@ -175,6 +176,7 @@ describe("PatientsPage states", () => {
 
     expect(await screen.findByText("Contacto")).toBeInTheDocument();
     expect(screen.getByText("maria@example.com")).toBeInTheDocument();
+    expect(screen.getAllByText("Urdesa").length).toBeGreaterThan(0);
     expect(screen.getByText("Otorgado el 1 feb 2026")).toBeInTheDocument();
     expect(screen.getByText("Limpieza dental (profilaxis)")).toBeInTheDocument();
     expect(screen.queryByText("Registro clínico")).not.toBeInTheDocument();
