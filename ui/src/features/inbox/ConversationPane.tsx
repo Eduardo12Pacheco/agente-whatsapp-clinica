@@ -7,20 +7,20 @@ import { Button } from "@/components/Button";
 import { ChatBubble } from "@/components/ChatBubble";
 import { Composer } from "@/components/Composer";
 import { EmptyState } from "@/components/EmptyState";
+import { DecisionRibbon } from "@/components/DecisionRibbon";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { IconButton } from "@/components/IconButton";
 import { Ellipsis, Info, Settings, ShieldCheck } from "@/components/icons";
 import { Pane } from "@/components/Pane";
 import { Skeleton } from "@/components/Skeleton";
-import { SystemEventLine } from "@/components/SystemEventLine";
 import { Volatile } from "@/components/Volatile";
 import { t } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
+import { asTurnDecision } from "@/lib/decisions";
 import { formatTime } from "@/lib/format";
 
 import {
   markConversationRead,
-  useAgentContext,
   useCloseConversation,
   useMessages,
   useReturnToAgent,
@@ -55,6 +55,11 @@ function verificationBadge(conversation: ConversationDetail) {
 }
 
 function messageBubble(message: MessagePayload) {
+  const decision =
+    message.direction === "out" && message.sender === "agent"
+      ? asTurnDecision(message.meta?.["decision"])
+      : null;
+  const below = decision ? <DecisionRibbon decision={decision} /> : undefined;
   if (message.direction === "in") {
     const transcript = message.meta["transcript"];
     return (
@@ -76,6 +81,7 @@ function messageBubble(message: MessagePayload) {
       variant={message.sender === "operator" ? "operator" : "agent"}
       author={message.sender === "operator" ? t("chat.operator") : undefined}
       time={message.created_at ? formatTime(message.created_at) : undefined}
+      below={below}
     >
       {message.body}
     </ChatBubble>
@@ -92,7 +98,6 @@ export function ConversationPane({
 }: Props) {
   const navigate = useNavigate();
   const messages = useMessages(conversation.id);
-  const agent = useAgentContext(conversation.id);
   const takeover = useTakeover();
   const returnToAgent = useReturnToAgent();
   const close = useCloseConversation();
@@ -119,8 +124,7 @@ export function ConversationPane({
     const previous = scrollState.current;
     const firstLoad = previous.conversationId !== conversation.id;
     const initialMessages = previous.count === 0 && ordered.length > 0;
-    const nearBottom =
-      container.scrollHeight - container.scrollTop - container.clientHeight < 80;
+    const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 80;
     if (firstLoad || initialMessages || (ordered.length > previous.count && nearBottom)) {
       container.scrollTop = container.scrollHeight;
     }
@@ -296,47 +300,6 @@ export function ConversationPane({
             {ordered.map((message) => messageBubble(message))}
           </div>
         )}
-
-        {agent.data?.tool_calls.length ? (
-          <div className="flex flex-col gap-1">
-            {agent.data.tool_calls.map((call, index) => (
-              <SystemEventLine
-                key={`${call.tool}-${index}`}
-                icon={<Settings className="size-3" aria-hidden="true" />}
-                label={t("inbox.event.tool", {
-                  tool: call.tool,
-                  decision:
-                    call.decision === "allow"
-                      ? t("inbox.event.allow")
-                      : call.decision === "approval"
-                        ? t("inbox.event.approval")
-                        : t("inbox.event.deny"),
-                })}
-                details={
-                  <div className="flex flex-col gap-1">
-                    {call.rule ? (
-                      <p className="type-caption text-text-muted">
-                        {t("inbox.event.rule", { rule: call.rule })}
-                      </p>
-                    ) : null}
-                    {call.code ? (
-                      <p className="type-caption text-text-muted">
-                        {t("inbox.event.code", { code: call.code })}
-                      </p>
-                    ) : null}
-                    <p className="type-caption text-text-subtle">
-                      {t("inbox.event.duration", { ms: Math.round(call.duration_ms) })}
-                    </p>
-                    <p className="type-caption text-text-subtle">{t("inbox.event.args")}</p>
-                    <pre className="overflow-x-auto rounded bg-[var(--surface-2)] p-2 font-mono type-caption text-text">
-                      {JSON.stringify(call.args, null, 2)}
-                    </pre>
-                  </div>
-                }
-              />
-            ))}
-          </div>
-        ) : null}
       </div>
     </Pane>
   );

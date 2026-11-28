@@ -119,9 +119,7 @@ describe("ConversationList states", () => {
 
   it("renders an error banner with retry", async () => {
     const onRetry = vi.fn();
-    renderWithQuery(
-      <ConversationList {...base} loading={false} error onRetry={onRetry} />,
-    );
+    renderWithQuery(<ConversationList {...base} loading={false} error onRetry={onRetry} />);
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(onRetry).toHaveBeenCalled();
   });
@@ -131,18 +129,18 @@ describe("ConversationPane states", () => {
   it("renders a messages skeleton while loading", () => {
     mockFetch({
       "GET /api/v1/conversations/conv_01/messages": () => new Promise<Response>(() => {}),
-      "GET /api/v1/conversations/conv_01/agent-context": () =>
-        new Promise<Response>(() => {}),
+      "GET /api/v1/conversations/conv_01/agent-context": () => new Promise<Response>(() => {}),
       "POST /api/v1/conversations/conv_01/read": () => json({}, 204),
     });
-    renderWithQuery(<ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />);
+    renderWithQuery(
+      <ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />,
+    );
     expect(screen.getAllByLabelText("Cargando mensajes").length).toBeGreaterThan(0);
   });
 
   it("renders the empty conversation state", async () => {
     mockFetch({
-      "GET /api/v1/conversations/conv_01/messages": () =>
-        json({ items: [], next_cursor: null }),
+      "GET /api/v1/conversations/conv_01/messages": () => json({ items: [], next_cursor: null }),
       "GET /api/v1/conversations/conv_01/agent-context": () =>
         json({
           conversation_id: "conv_01",
@@ -157,7 +155,9 @@ describe("ConversationPane states", () => {
         }),
       "POST /api/v1/conversations/conv_01/read": () => json({}, 204),
     });
-    renderWithQuery(<ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />);
+    renderWithQuery(
+      <ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />,
+    );
     expect(await screen.findByText("Aún no hay mensajes.")).toBeInTheDocument();
   });
 
@@ -168,21 +168,77 @@ describe("ConversationPane states", () => {
       "GET /api/v1/conversations/conv_01/agent-context": () => json({ tool_calls: [] }),
       "POST /api/v1/conversations/conv_01/read": () => json({}, 204),
     });
-    renderWithQuery(<ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />);
+    renderWithQuery(
+      <ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />,
+    );
     expect(await screen.findByText("No se pudieron cargar los mensajes.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
   });
 
+  it("renders the decision ribbon under each agent reply with trace links", async () => {
+    const decision = {
+      run_id: "run_01",
+      turn_id: "turn_01",
+      intent: "cancel",
+      intent_confidence: 1,
+      guardrail: { route: "agent", guardrails: [] },
+      verification: { status: "verified" },
+      tools: [
+        {
+          tool: "cancel_appointment",
+          decision: "approval",
+          rule: "cancel_lt_24h",
+          code: "cancel_lt_24h",
+          step: 3,
+        },
+      ],
+      steps: { guard: 1, intent: 2, identity: 4, output: 5 },
+      risk_score: 0,
+      blocked: false,
+    };
+    mockFetch({
+      "GET /api/v1/conversations/conv_01/messages": () =>
+        json({
+          items: [
+            {
+              id: "msg_in",
+              conversation_id: "conv_01",
+              direction: "in",
+              sender: "patient",
+              kind: "text",
+              body: "Quiero cancelar mi cita",
+              meta: {},
+              created_at: "2026-12-01T09:05:00-05:00",
+            },
+            {
+              id: "msg_out",
+              conversation_id: "conv_01",
+              direction: "out",
+              sender: "agent",
+              kind: "text",
+              body: "Su solicitud está siendo revisada por recepción.",
+              meta: { decision },
+              created_at: "2026-12-01T09:05:01-05:00",
+            },
+          ],
+          next_cursor: null,
+        }),
+      "GET /api/v1/conversations/conv_01/agent-context": () => json({ tool_calls: [] }),
+      "POST /api/v1/conversations/conv_01/read": () => json({}, 204),
+    });
+    renderWithQuery(
+      <ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />,
+    );
+    expect((await screen.findAllByText("Guard de entrada ✓")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Identidad ✓/).length).toBeGreaterThan(0);
+    const links = screen.getAllByRole("link");
+    expect(links.some((link) => link.getAttribute("href") === "/trazas/run_01#paso-3")).toBe(true);
+  });
+
   it("opens the conversation anchored at the latest message", async () => {
     const scrollTopValues = new Map<Element, number>();
-    const originalScrollHeight = Object.getOwnPropertyDescriptor(
-      Element.prototype,
-      "scrollHeight",
-    );
-    const originalClientHeight = Object.getOwnPropertyDescriptor(
-      Element.prototype,
-      "clientHeight",
-    );
+    const originalScrollHeight = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight");
+    const originalClientHeight = Object.getOwnPropertyDescriptor(Element.prototype, "clientHeight");
     const originalScrollTop = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
     Object.defineProperty(Element.prototype, "scrollHeight", {
       configurable: true,

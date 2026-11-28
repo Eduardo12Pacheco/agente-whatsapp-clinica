@@ -14,12 +14,14 @@ export function ChatBubble({
   author,
   time,
   voice,
+  below,
   children,
 }: {
   variant: ChatBubbleVariant;
   author?: string;
   time?: string;
   voice?: boolean;
+  below?: ReactNode;
   children: ReactNode;
 }) {
   const alignment = variant === "patient" ? "items-start" : "items-end";
@@ -52,6 +54,7 @@ export function ChatBubble({
           {time}
         </Volatile>
       ) : null}
+      {below ? <div className="w-full max-w-[72%]">{below}</div> : null}
     </div>
   );
 }

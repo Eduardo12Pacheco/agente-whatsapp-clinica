@@ -8,6 +8,7 @@ import { Avatar } from "./Avatar";
 import { Badge, ClassificationBadge, RiskBadge, StatusBadge } from "./Badge";
 import { Button } from "./Button";
 import { Card, CardHeader } from "./Card";
+import { DecisionRibbon } from "./DecisionRibbon";
 import { ChatBubble } from "./ChatBubble";
 import { Composer } from "./Composer";
 import { Dialog } from "./Dialog";
@@ -323,5 +324,60 @@ describe("Card, Switch, Avatar and TraceTimeline", () => {
     expect(screen.getByText("ingest")).toBeInTheDocument();
     expect(screen.getAllByText("<1 s").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /JSON/ })).toBeInTheDocument();
+  });
+});
+
+describe("DecisionRibbon", () => {
+  const decision = {
+    run_id: "run_01",
+    turn_id: "turn_01",
+    intent: "cancel",
+    intent_confidence: 0.92,
+    guardrail: { route: "agent", guardrails: [] },
+    verification: { status: "verified" },
+    tools: [
+      {
+        tool: "cancel_appointment",
+        decision: "approval",
+        rule: "cancel_lt_24h",
+        code: "cancel_lt_24h",
+        step: 4,
+      },
+    ],
+    steps: { guard: 1, intent: 2, identity: 3, output: 6 },
+    risk_score: 10,
+    blocked: false,
+  };
+
+  it("renders the chain with Spanish labels and trace deep links", () => {
+    render(
+      <MemoryRouter>
+        <DecisionRibbon decision={decision} />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByText("Guard de entrada ✓").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Intención «Cancelación»/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/92 %/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Identidad ✓/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Cancelar cita · aprobación/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Guard de salida ✓").length).toBeGreaterThan(0);
+    const links = screen.getAllByRole("link");
+    expect(links.some((link) => link.getAttribute("href") === "/trazas/run_01#paso-4")).toBe(true);
+  });
+
+  it("shows blocking guardrails and blocked output in danger tone", () => {
+    render(
+      <MemoryRouter>
+        <DecisionRibbon
+          decision={{
+            ...decision,
+            guardrail: { route: "canned", guardrails: ["injection"] },
+            blocked: true,
+          }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByText("Guard de entrada ✗").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Guard de salida ✗").length).toBeGreaterThan(0);
   });
 });
