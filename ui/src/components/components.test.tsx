@@ -366,6 +366,38 @@ describe("DecisionRibbon", () => {
     expect(links.some((link) => link.getAttribute("href") === "/trazas/run_01#paso-4")).toBe(true);
   });
 
+  it("labels deterministic intents without inventing a percentage", () => {
+    render(
+      <MemoryRouter>
+        <DecisionRibbon
+          decision={{
+            ...decision,
+            intent_confidence: null,
+            guardrail: { route: "forced", guardrails: [] },
+          }}
+        />
+      </MemoryRouter>,
+    );
+    expect(document.body.textContent).not.toMatch(/%/);
+    const chip = screen
+      .getAllByText(/Intención «Cancelación»/)
+      .find((element) => element.textContent?.includes("regla"));
+    expect(chip).toBeDefined();
+  });
+
+  it("omits the percentage for a plain answer with no measured confidence", () => {
+    render(
+      <MemoryRouter>
+        <DecisionRibbon decision={{ ...decision, intent_confidence: null }} />
+      </MemoryRouter>,
+    );
+    expect(document.body.textContent).not.toMatch(/%/);
+    const chip = screen
+      .getAllByText(/Intención «Cancelación»/)
+      .find((element) => element.textContent?.includes("sin medida"));
+    expect(chip).toBeDefined();
+  });
+
   it("shows blocking guardrails and blocked output in danger tone", () => {
     render(
       <MemoryRouter>

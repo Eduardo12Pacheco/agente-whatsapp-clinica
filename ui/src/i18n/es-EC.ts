@@ -729,6 +729,7 @@ export const esEC = {
   "decision.intent": "Intención «{label}»",
   "decision.intent.title": "Intención detectada: {label}. Confianza: {confidence}.",
   "decision.intent.noConfidence": "sin medida",
+  "decision.intent.rule": "regla",
   "decision.confidence": "{value} %",
   "decision.identity.verified": "Identidad ✓",
   "decision.identity.pending": "Identidad pendiente",

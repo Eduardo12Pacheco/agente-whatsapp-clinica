@@ -82,9 +82,13 @@ export function DecisionRibbon({
   const outputOff = outputBlocked(decision);
   const guardMark = blocked ? "✗" : "✓";
   const outputMark = outputOff ? "✗" : "✓";
+  const deterministic =
+    decision.guardrail.route === "forced" ||
+    decision.guardrail.route === "canned" ||
+    decision.guardrail.route === "emergency";
   const confidence =
     decision.intent_confidence === null
-      ? t("decision.intent.noConfidence")
+      ? `· ${deterministic ? t("decision.intent.rule") : t("decision.intent.noConfidence")}`
       : formatPercent(decision.intent_confidence);
   const guardDetail = blocked
     ? decision.guardrail.guardrails.map((code) => guardrailLabel(code)).join(", ")

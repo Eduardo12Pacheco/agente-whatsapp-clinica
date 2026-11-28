@@ -331,22 +331,18 @@ def _find_step(steps: list[dict[str, Any]], node: str, **data_match: Any) -> int
     return None
 
 
-def _intent_confidence(
-    value: Mapping[str, Any], *, tools: list[dict[str, Any]], route: str
-) -> float | None:
-    """Honest confidence for the intent chip (T28).
+def _intent_confidence(value: Mapping[str, Any]) -> float | None:
+    """Honest confidence for the intent chip (T28/T31).
 
-    Retrieval-backed intents use the retrieval confidence. Deterministic
-    intents (guardrail routes or a tool the gate executed) are pinned at 1.0;
-    a free model answer without retrieval has no measured confidence (``None``).
+    Only a measured retrieval score is a confidence. A deterministic route or a
+    tool call is a rule, not a measurement, so it carries no percentage (T31
+    WP-5); the UI renders it as "regla" instead of fabricating ``100 %``.
     """
     retrieval = value.get("retrieval")
     if isinstance(retrieval, Mapping):
         confidence = retrieval.get("confidence")
         if isinstance(confidence, int | float):
             return round(float(confidence), 2)
-    if value.get("intent") and (tools or route in {"forced", "canned", "emergency"}):
-        return 1.0
     return None
 
 
@@ -407,7 +403,7 @@ def turn_decision(value: Mapping[str, Any], recorder: TraceRecorder) -> dict[str
         "run_id": recorder.run_id,
         "turn_id": value.get("turn_id"),
         "intent": value.get("intent"),
-        "intent_confidence": _intent_confidence(value, tools=tools, route=route),
+        "intent_confidence": _intent_confidence(value),
         "guardrail": {
             "route": route,
             "guardrails": [str(item) for item in guard_data.get("guardrails") or []],
