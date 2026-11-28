@@ -28,9 +28,13 @@ test.describe("whatsapp simulator", () => {
     await page.getByRole("button", { name: /Agendar con verificación/ }).click();
     await expect(page.getByText(/Fecha y hora:/)).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Verificado · P0002")).toBeVisible();
-    await expect(page.getByText("Cadena de decisión")).toBeVisible();
-    await expect(page.getByText("Guard de entrada ✓").first()).toBeVisible();
-    await expect(page.getByText(/Herramienta Buscar horarios/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Cadena de decisión" })).toBeVisible();
+    const ribbon = page.getByTestId("operator-decision-compact").first();
+    await expect(ribbon).toBeVisible();
+    await expect(ribbon).toContainText("Guard ✓");
+    const toolChip = ribbon.getByRole("link", { name: /1 herramienta/ });
+    await expect(toolChip).toHaveAttribute("title", /Agendar cita/);
+    await expect(page.getByText(/Herramienta Agendar cita: permitido/).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Abrir en Bandeja" })).toBeVisible();
   });
 
@@ -40,8 +44,12 @@ test.describe("whatsapp simulator", () => {
     await expect(card).toBeVisible({ timeout: 30_000 });
     await expect(card.getByText("Aprobación pendiente")).toBeVisible();
     await expect(card.getByText(/Cancelación con menos de 24 h/)).toBeVisible();
-    await expect(page.getByText("Cadena de decisión")).toBeVisible();
-    await expect(page.getByText(/Herramienta Cancelar cita · aprobación/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Cadena de decisión" })).toBeVisible();
+    const ribbon = page.getByTestId("operator-decision-compact").first();
+    await expect(ribbon).toBeVisible();
+    const toolChip = ribbon.getByRole("link", { name: /herramientas?$/ });
+    await expect(toolChip).toHaveAttribute("title", /Cancelar cita/);
+    await expect(page.getByText(/Herramienta Cancelar cita: aprobación/).first()).toBeVisible();
     await expect(page.getByText("Sin eventos todavía.")).toHaveCount(0);
 
     await card.getByRole("button", { name: "Aprobar" }).click();
