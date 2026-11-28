@@ -61,6 +61,25 @@ jobs:
           enable-cache: true
       - name: Sync dependencies
         run: uv sync --python ${{ matrix.python-version }} --group dev --extra openai --frozen
+      - name: TEMP sqlite extension diagnostic
+        shell: bash
+        run: |
+          uv run --no-sync --python ${{ matrix.python-version }} python - <<'PY'
+          import sqlite3
+          import sysconfig
+
+          conn = sqlite3.connect(":memory:")
+          print("sqlite", sqlite3.sqlite_version, "has enable_load_extension:", hasattr(conn, "enable_load_extension"))
+          print("CONFIG_ARGS:", sysconfig.get_config_var("CONFIG_ARGS"))
+          try:
+              import sqlite_vec
+
+              conn.enable_load_extension(True)
+              sqlite_vec.load(conn)
+              print("vec0 loaded:", conn.execute("select vec_version()").fetchone())
+          except Exception as exc:
+              print("vec0 load failed:", type(exc).__name__, exc)
+          PY
       - name: Run tests with coverage
         run: >-
           uv run --no-sync --python ${{ matrix.python-version }} pytest -m "not e2e and not docker and not voice"
@@ -146,6 +165,15 @@ jobs:
         run: pnpm --dir ui exec playwright install --with-deps chromium
       - name: Run e2e journeys
         run: pnpm --dir ui e2e
+      - name: TEMP regenerate visual baselines on this runner
+        if: always()
+        run: pnpm --dir ui exec playwright test e2e/visual.spec.ts --update-snapshots
+      - name: TEMP upload regenerated baselines
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: visual-baselines
+          path: ui/e2e/visual.spec.ts-snapshots
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7.0.2
