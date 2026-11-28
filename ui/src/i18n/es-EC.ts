@@ -208,6 +208,7 @@ export const esEC = {
   "inbox.patient.upcoming": "Próximas citas",
   "inbox.patient.noUpcoming": "Sin citas próximas.",
   "inbox.patient.phoneMatch": "Coincide con el teléfono registrado de {id} (no verificado)",
+  "inbox.patient.identityVerified": "Identidad verificada (cédula + fecha de nacimiento)",
   "inbox.patient.clinical": "Registro clínico",
   "inbox.patient.clinicalLock": "Visible solo para clinician. Nunca se envía por canales.",
   "inbox.patient.noClinical": "Sin registro clínico.",

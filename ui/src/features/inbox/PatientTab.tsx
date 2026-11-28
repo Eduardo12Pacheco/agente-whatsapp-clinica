@@ -1,6 +1,6 @@
 import { Card, CardHeader } from "@/components/Card";
 import { EmptyState } from "@/components/EmptyState";
-import { Info, Lock, UserRound } from "@/components/icons";
+import { Info, Lock, ShieldCheck, UserRound } from "@/components/icons";
 import { Skeleton } from "@/components/Skeleton";
 import { Volatile } from "@/components/Volatile";
 import { t } from "@/i18n/es-EC";
@@ -78,7 +78,12 @@ export function PatientTab({
   }
   return (
     <div className="flex flex-col gap-4">
-      {conversation.phone_match?.matches ? (
+      {conversation.verification.status === "verified" ? (
+        <p className="flex items-start gap-2 rounded-[var(--radius-input)] bg-[var(--success-soft)] px-2 py-1.5 type-caption text-[var(--success-fg)]">
+          <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          {t("inbox.patient.identityVerified")}
+        </p>
+      ) : conversation.phone_match?.matches ? (
         <p className="flex items-start gap-2 rounded-[var(--radius-input)] bg-[var(--info-soft)] px-2 py-1.5 type-caption text-[var(--info-fg)]">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           {t("inbox.patient.phoneMatch", { id: conversation.phone_match.patient_id })}

@@ -191,6 +191,30 @@ describe("context tab states", () => {
     expect(screen.getByText("No registrado")).toBeInTheDocument();
   });
 
+  it("PatientTab confirms verification instead of the contradictory phone hint", () => {
+    renderWithQuery(<PatientTab conversation={conversation} role="recepcion" />);
+    expect(
+      screen.getByText("Identidad verificada (cédula + fecha de nacimiento)"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Coincide con el teléfono registrado/)).not.toBeInTheDocument();
+  });
+
+  it("PatientTab keeps the phone-match hint only while unverified", () => {
+    renderWithQuery(
+      <PatientTab
+        conversation={{
+          ...conversation,
+          verification: { status: "anonymous", patient_id: null },
+        }}
+        role="recepcion"
+      />,
+    );
+    expect(
+      screen.getByText("Coincide con el teléfono registrado de P0001 (no verificado)"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Identidad verificada/)).not.toBeInTheDocument();
+  });
+
   it("AgentTab shows a skeleton while the context loads", () => {
     mockFetch({
       "GET /api/v1/conversations/conv_01/agent-context": () => new Promise<Response>(() => {}),
