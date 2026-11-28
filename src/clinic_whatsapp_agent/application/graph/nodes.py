@@ -761,6 +761,7 @@ async def approval_gate(
         )
     )
     if not approved:
+        approval_event = {"type": "approval", "tool": row.tool, "decision": status}
         if expired:
             ticket = await deps.handoff_service.create_ticket(
                 conversation_id=state.get("conversation_id", ""),
@@ -789,17 +790,20 @@ async def approval_gate(
                     "ticket_id": ticket.id,
                     "priority": "normal",
                 },
+                "events": [approval_event],
             }
         return {
             "approval": None,
             "reply": MSG.approval_rejected,
             "intent": "approval",
+            "events": [approval_event],
         }
 
     ctx = _tool_context(state, runtime)
     runner = GateRunner(deps.executor)
     raw = RawToolCall(name=row.tool, args=dict(row.args), call_id=row.tool_call_id)
     approved_rules = frozenset({ApprovalRule(row.rule)}) if row.rule else frozenset()
+    started = time.perf_counter()
     outcome = await runner.run(
         raw,
         ctx,
@@ -808,6 +812,18 @@ async def approval_gate(
     )
     runtime.context.trace.add_policy(
         tool=raw.name, decision=outcome.decision, code=outcome.code, rule=outcome.rule
+    )
+    runtime.context.trace.add_step(
+        "approval_gate",
+        duration_ms=(time.perf_counter() - started) * 1000,
+        summary=f"{raw.name}: {outcome.decision}",
+        data={
+            "tool": raw.name,
+            "decision": outcome.decision,
+            "rule": outcome.rule,
+            "code": outcome.code,
+            "approval": status,
+        },
     )
     if outcome.decision != "allow":
         return {
@@ -831,7 +847,7 @@ async def approval_gate(
                 tool_call_id=raw.call_id,
             )
         ],
-        "events": [{"type": "approval", "tool": raw.name, "decision": "approved"}],
+        "events": [{"type": "approval", "tool": raw.name, "decision": status}],
         **outcome.state_updates,
     }
     return updates

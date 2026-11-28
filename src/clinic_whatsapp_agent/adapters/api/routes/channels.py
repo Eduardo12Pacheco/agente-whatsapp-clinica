@@ -232,10 +232,17 @@ async def simulator_message(
         if conversation is not None and conversation.patient_id
         else None
     )
+    recent = await context.container.deps.conversations.list_messages(
+        result.conversation_id, limit=10
+    )
+    outbound = [message for message in recent if message.direction == "out"]
+    decision = outbound[-1].meta.get("decision") if outbound else None
     return {
         "conversation_id": result.conversation_id,
         "status": result.status,
         "duplicate": result.duplicate,
+        "trace_id": result.trace_id,
+        "decision": decision if isinstance(decision, dict) else None,
         "replies": [
             {
                 "id": reply.idempotency_key,

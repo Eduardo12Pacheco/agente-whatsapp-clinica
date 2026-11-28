@@ -22,7 +22,7 @@ from clinic_whatsapp_agent.application.ports import TraceStore
 from clinic_whatsapp_agent.domain.ids import new_id
 from clinic_whatsapp_agent.domain.policy.redaction import redact_pii
 
-__all__ = ["TraceRecorder", "new_run_context", "summary_text", "traced"]
+__all__ = ["TraceRecorder", "new_run_context", "summary_text", "traced", "turn_decision"]
 
 _ID_RNG = random.Random()  # noqa: S311 - process-seeded identifiers, never secrets
 _SUMMARY_LIMIT = 200
@@ -151,6 +151,129 @@ def summary_text(state: ConversationState) -> str:
     ).strip()
 
 
+def _tool_names(result: Mapping[str, Any]) -> list[str]:
+    names: list[str] = []
+    for message in result.get("messages") or []:
+        for call in getattr(message, "tool_calls", None) or []:
+            name = call.get("name") if isinstance(call, Mapping) else None
+            if name:
+                names.append(str(name))
+    return names
+
+
+def _approval_events(result: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    return [
+        event
+        for event in result.get("events") or []
+        if isinstance(event, Mapping) and event.get("type") == "approval"
+    ]
+
+
+def _step_data(  # noqa: PLR0911 - one explicit projection per node
+    name: str, state: Mapping[str, Any], result: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Compact, PII-free projection shown by the operator console (T28)."""
+    match name:
+        case "ingest":
+            return {
+                "input_source": state.get("input_source") or "text",
+                "input_kind": state.get("input_kind") or "text",
+            }
+        case "input_guard":
+            guardrail = result.get("guardrail")
+            payload = guardrail if isinstance(guardrail, Mapping) else {}
+            return {
+                "intent": result.get("intent"),
+                "route": payload.get("route") or "agent",
+                "guardrails": [
+                    str(item.get("code"))
+                    for item in payload.get("results") or []
+                    if isinstance(item, Mapping) and item.get("code")
+                ],
+            }
+        case "prepare_forced":
+            return {
+                "intent": result.get("intent"),
+                "forced_tools": [
+                    str(item.get("name"))
+                    for item in result.get("forced_tool_calls") or []
+                    if isinstance(item, Mapping) and item.get("name")
+                ],
+            }
+        case "canned_reply":
+            return {"intent": result.get("intent"), "canned": True}
+        case "agent":
+            return {
+                "intent": result.get("intent"),
+                "iterations": int(result.get("iterations") or 0),
+                "tool_calls": _tool_names(result),
+                "model_error": "unresolved_streak" in result,
+            }
+        case "tool_gate":
+            return {"tool_calls": _tool_names(result)}
+        case "approval_gate":
+            events = _approval_events(result)
+            last = events[-1] if events else {}
+            return {
+                "decision": last.get("decision"),
+                "tool": last.get("tool"),
+            }
+        case "compose_reply":
+            return {"intent": result.get("intent"), "forced_reply": True}
+        case "output_guard":
+            blocked = any(
+                isinstance(event, Mapping)
+                and event.get("type") == "policy"
+                and event.get("decision") == "blocked_output"
+                for event in result.get("events") or []
+            )
+            return {"blocked": blocked, "risk_score": int(result.get("risk_score") or 0)}
+        case "escalation":
+            handoff = result.get("handoff")
+            payload = handoff if isinstance(handoff, Mapping) else {}
+            return {"handoff": bool(payload), "reason": payload.get("reason")}
+        case "finish":
+            return {
+                "notice_added": bool(result.get("notice_sent")),
+                "trimmed": state.get("summary") != result.get("summary"),
+            }
+        case _:
+            return {}
+
+
+def _step_summary(name: str, data: Mapping[str, Any]) -> str:  # noqa: PLR0911 - one per node
+    """Short English technical summary; the UI renders Spanish labels."""
+    match name:
+        case "ingest":
+            return f"input: {data.get('input_source')} {data.get('input_kind')}"
+        case "input_guard":
+            codes = ", ".join(str(item) for item in data.get("guardrails") or []) or "none"
+            return f"guardrails: {codes} · route: {data.get('route')}"
+        case "prepare_forced":
+            tools = ", ".join(str(item) for item in data.get("forced_tools") or []) or "none"
+            return f"forced tools: {tools}"
+        case "canned_reply":
+            return f"canned reply: {data.get('intent')}"
+        case "agent":
+            tools = ", ".join(str(item) for item in data.get("tool_calls") or []) or "none"
+            return f"intent: {data.get('intent')} · tools: {tools}"
+        case "tool_gate":
+            tools = ", ".join(str(item) for item in data.get("tool_calls") or []) or "none"
+            return f"tools: {tools}"
+        case "approval_gate":
+            return f"approval: {data.get('decision') or 'completed'}"
+        case "compose_reply":
+            return f"composed reply: {data.get('intent')}"
+        case "output_guard":
+            return "output blocked" if data.get("blocked") else "output clean"
+        case "escalation":
+            return f"handoff: {data.get('reason')}" if data.get("handoff") else "no escalation"
+        case "finish":
+            return "reply committed"
+        case _:
+            return "completed"
+
+
 class NodeFn(Protocol):
     """A LangGraph node: state plus keyword-only runtime context."""
 
@@ -169,6 +292,7 @@ def traced(name: str) -> Callable[[NodeFn], NodeFn]:
         ) -> dict[str, Any]:
             recorder = runtime.context.trace
             started = time.perf_counter()
+            before = len(recorder.steps)
             try:
                 result = await function(state, runtime=runtime)
             except Exception as error:
@@ -179,14 +303,123 @@ def traced(name: str) -> Callable[[NodeFn], NodeFn]:
                     summary=f"{type(error).__name__}: {error}",
                 )
                 raise
+            data = _step_data(name, state, result)
+            if len(recorder.steps) > before:
+                # Nodes such as tool_gate record one step per tool call and are
+                # more precise than a generic "node finished" row.
+                return result
             recorder.add_step(
                 name,
                 duration_ms=(time.perf_counter() - started) * 1000,
-                summary=f"{len(result)} state fields updated",
-                data={"keys": sorted(result)},
+                summary=_step_summary(name, data),
+                data=data,
             )
             return result
 
         return wrapper
 
     return decorate
+
+
+def _find_step(steps: list[dict[str, Any]], node: str, **data_match: Any) -> int | None:
+    for index, step in enumerate(steps):
+        if step.get("node") != node:
+            continue
+        data = step.get("data") or {}
+        if all(data.get(key) == value for key, value in data_match.items()):
+            return index
+    return None
+
+
+def _intent_confidence(
+    value: Mapping[str, Any], *, tools: list[dict[str, Any]], route: str
+) -> float | None:
+    """Honest confidence for the intent chip (T28).
+
+    Retrieval-backed intents use the retrieval confidence. Deterministic
+    intents (guardrail routes or a tool the gate executed) are pinned at 1.0;
+    a free model answer without retrieval has no measured confidence (``None``).
+    """
+    retrieval = value.get("retrieval")
+    if isinstance(retrieval, Mapping):
+        confidence = retrieval.get("confidence")
+        if isinstance(confidence, int | float):
+            return round(float(confidence), 2)
+    if value.get("intent") and (tools or route in {"forced", "canned", "emergency"}):
+        return 1.0
+    return None
+
+
+def turn_decision(value: Mapping[str, Any], recorder: TraceRecorder) -> dict[str, Any]:
+    """Build the compact decision chain of one graph turn (T28).
+
+    Everything here is derived from the persisted trace and the run state, so a
+    reply bubble can link each chip to its trace step without a second query.
+    """
+    steps = recorder.steps
+    guard_index = _find_step(steps, "input_guard")
+    ingest_index = _find_step(steps, "ingest")
+    intent_index = _find_step(steps, "agent") or guard_index
+    output_index = (
+        _find_step(steps, "output_guard")
+        or _find_step(steps, "approval_gate")
+        or (len(steps) - 1 if steps else None)
+    )
+    guard_data = dict(steps[guard_index].get("data") or {}) if guard_index is not None else {}
+    output_data = dict(steps[output_index].get("data") or {}) if output_index is not None else {}
+    route = str(guard_data.get("route") or "agent")
+
+    raw_decisions = recorder.policy.get("decisions") or []
+    tools: list[dict[str, Any]] = []
+    for decision in raw_decisions:
+        if not isinstance(decision, Mapping):
+            continue
+        tool = str(decision.get("tool") or "")
+        outcome = str(decision.get("decision") or "")
+        step = _find_step(steps, "tool_gate", tool=tool, decision=outcome)
+        if step is None:
+            step = _find_step(steps, "approval_gate", tool=tool)
+        tools.append(
+            {
+                "tool": tool,
+                "decision": outcome,
+                "rule": decision.get("rule"),
+                "code": decision.get("code"),
+                "step": step,
+            }
+        )
+
+    verification = value.get("verification")
+    status = (
+        str(verification.get("status") or "anonymous")
+        if isinstance(verification, Mapping)
+        else "anonymous"
+    )
+    identity_step = next(
+        (
+            tool["step"]
+            for tool in tools
+            if tool["tool"] == "verify_identity" and tool["step"] is not None
+        ),
+        None,
+    )
+    return {
+        "run_id": recorder.run_id,
+        "turn_id": value.get("turn_id"),
+        "intent": value.get("intent"),
+        "intent_confidence": _intent_confidence(value, tools=tools, route=route),
+        "guardrail": {
+            "route": route,
+            "guardrails": [str(item) for item in guard_data.get("guardrails") or []],
+        },
+        "verification": {"status": status},
+        "tools": tools,
+        "steps": {
+            "guard": guard_index,
+            "intent": intent_index,
+            "identity": identity_step if identity_step is not None else ingest_index,
+            "output": output_index,
+        },
+        "risk_score": int(value.get("risk_score") or 0),
+        "blocked": bool(output_data.get("blocked")),
+    }

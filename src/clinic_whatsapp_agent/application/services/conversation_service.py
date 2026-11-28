@@ -43,7 +43,7 @@ from clinic_whatsapp_agent.application.graph.state import (
     verification_from_dict,
     verification_to_dict,
 )
-from clinic_whatsapp_agent.application.graph.trace import new_run_context
+from clinic_whatsapp_agent.application.graph.trace import new_run_context, turn_decision
 from clinic_whatsapp_agent.application.ports import (
     EventBusPort,
     InboundEventRepository,
@@ -187,7 +187,10 @@ class ConversationService:
                 last_message_preview=reply[:140],
             )
             await self._deps.conversations.save(updated, now=now)
-            outbound = await self._send_agent_reply(updated, reply, now=now)
+            decision = turn_decision(value, context.trace)
+            outbound = await self._send_agent_reply(
+                updated, reply, now=now, meta={"decision": decision}
+            )
             await self._publish_conversation(updated)
             events = self._typed_events(
                 conversation.id,
@@ -694,7 +697,10 @@ class ConversationService:
             last_message_preview=reply[:140],
         )
         await self._deps.conversations.save(updated, now=now)
-        outbound = await self._send_agent_reply(updated, reply, now=now)
+        decision = turn_decision(value, context.trace)
+        outbound = await self._send_agent_reply(
+            updated, reply, now=now, meta={"decision": decision}
+        )
         if target is not conversation.status:
             await self._audit(
                 now,
@@ -764,6 +770,7 @@ class ConversationService:
         *,
         now: datetime,
         quick_replies: tuple[str, ...] = (),
+        meta: Mapping[str, Any] | None = None,
     ) -> OutboundMessage:
         message_id = new_id("msg", now, _ID_RNG)
         await self._deps.conversations.add_message(
@@ -774,6 +781,7 @@ class ConversationService:
                 sender="agent",
                 kind="text",
                 body=text,
+                meta=dict(meta or {}),
                 created_at=now,
             )
         )

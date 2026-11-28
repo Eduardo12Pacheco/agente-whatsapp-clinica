@@ -31,6 +31,15 @@ async def test_booking_run_persists_a_redacted_trace_with_tokens(tmp_path: Path)
         assert trace.output_tokens > 0
         assert trace.duration_ms >= 0
         assert all(step["duration_ms"] >= 0 for step in trace.steps)
+        by_node = {step["node"]: step for step in trace.steps}
+        assert by_node["input_guard"]["data"]["route"] in {"agent", "forced", "canned", "emergency"}
+        assert by_node["agent"]["data"]["intent"] == "identity"
+        tool_steps = [
+            step for step in trace.steps if step.get("data", {}).get("tool") == "verify_identity"
+        ]
+        assert tool_steps
+        assert tool_steps[0]["data"]["decision"] == "allow"
+        assert all("state fields updated" not in step["summary"] for step in trace.steps)
         cedula = harness.patient("P0002").cedula
         payload = json.dumps({"steps": trace.steps, "policy": trace.policy}, ensure_ascii=False)
         assert cedula not in payload
