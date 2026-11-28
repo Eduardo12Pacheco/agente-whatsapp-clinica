@@ -147,6 +147,26 @@ describe("SettingsPage states", () => {
     expect(screen.getByLabelText("Cargando ajustes")).toBeInTheDocument();
   });
 
+  it("shows human provider labels and a Spanish demo status instead of raw ids", async () => {
+    mockFetch({
+      ...baseHandlers(),
+      "GET /api/v1/settings": () =>
+        json({
+          ...settings,
+          model: {
+            ...settings.model,
+            status: { ok: true, provider: "fake", detail: "deterministic scripted model" },
+          },
+        }),
+    });
+    renderPage();
+    expect(await screen.findByText("Modelo de chat")).toBeInTheDocument();
+    expect(screen.getAllByText("Modelo demo").length).toBe(2);
+    expect(screen.queryByText("fake")).not.toBeInTheDocument();
+    expect(screen.queryByText("deterministic scripted model")).not.toBeInTheDocument();
+    expect(screen.getByText("Modelo demo determinista, sin conexión externa.")).toBeInTheDocument();
+  });
+
   it("renders an error banner with retry", async () => {
     mockFetch({
       ...baseHandlers(),

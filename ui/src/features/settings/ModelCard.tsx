@@ -17,6 +17,19 @@ import {
 
 const PROVIDERS = ["ollama", "openai", "fake"] as const;
 
+const PROVIDER_OPTIONS = PROVIDERS.map((value) => ({
+  value,
+  label: t(`settings.model.providerLabel.${value}`),
+}));
+
+/** Status line under the form: never surface raw adapter details for the demo model. */
+function statusText(settings: SettingsPayload): string {
+  const status = settings.model.status;
+  if (!status) return "";
+  if (status.provider === "fake") return t("settings.model.demoStatus");
+  return status.detail ?? "";
+}
+
 /** Model provider, model names, connection test and write-only OpenAI key. */
 export function ModelCard({ settings }: { settings: SettingsPayload }) {
   const [form, setForm] = useState<ModelUpdate>(() => modelForm(settings));
@@ -77,7 +90,7 @@ export function ModelCard({ settings }: { settings: SettingsPayload }) {
         <Select
           label={t("settings.model.provider")}
           value={form.provider ?? "ollama"}
-          options={PROVIDERS.map((value) => ({ value, label: value }))}
+          options={PROVIDER_OPTIONS}
           onValueChange={(value) => patch("provider", value)}
         />
         <Input
@@ -88,7 +101,7 @@ export function ModelCard({ settings }: { settings: SettingsPayload }) {
         <Select
           label={t("settings.model.embedProvider")}
           value={form.embed_provider ?? "ollama"}
-          options={PROVIDERS.map((value) => ({ value, label: value }))}
+          options={PROVIDER_OPTIONS}
           onValueChange={(value) => patch("embed_provider", value)}
         />
         <Input
@@ -134,7 +147,7 @@ export function ModelCard({ settings }: { settings: SettingsPayload }) {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="type-small text-text-muted" role="status">
-          {feedback ?? settings.model.status?.detail ?? ""}
+          {feedback ?? statusText(settings)}
         </p>
         <div className="flex items-center gap-2">
           <Button variant="secondary" onClick={onTest} loading={test.isPending}>

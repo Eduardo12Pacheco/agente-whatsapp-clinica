@@ -614,6 +614,10 @@ export const esEC = {
   "settings.model.keyHint": "La clave se guarda localmente y nunca se devuelve por la API.",
   "settings.model.saveKey": "Guardar clave",
   "settings.model.keySaved": "Clave guardada.",
+  "settings.model.providerLabel.ollama": "Ollama (local)",
+  "settings.model.providerLabel.openai": "OpenAI",
+  "settings.model.providerLabel.fake": "Modelo demo",
+  "settings.model.demoStatus": "Modelo demo determinista, sin conexión externa.",
 
   "settings.channels.title": "Canales",
   "settings.channels.simulator": "Simulador",
