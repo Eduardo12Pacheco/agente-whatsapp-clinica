@@ -1,0 +1,9 @@
+# Gitleaks configuration. The default ruleset stays fully enabled.
+[extend]
+useDefault = true
+
+# Fake credentials used as literal request fixtures in the API integration tests.
+# Only these two test files are exempt; every other path keeps the default rules.
+[allowlist]
+description = "API integration tests use fake credentials as request fixtures"
+paths = ['''^tests/integration/api/test_(roles_matrix|settings)\.py$''']

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -21,11 +22,27 @@ pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell req
 
 STUB_VERSION = "9.9.9"
 
+# Release target that install.sh selects for each (uname -s, uname -m) pair it supports.
+_SH_TARGETS = {
+    ("Linux", "x86_64"): "linux-x64",
+    ("Linux", "amd64"): "linux-x64",
+    ("Darwin", "arm64"): "macos-arm64",
+    ("Darwin", "aarch64"): "macos-arm64",
+}
+
 
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     digest.update(path.read_bytes())
     return digest.hexdigest()
+
+
+def _host_release_target() -> str:
+    key = (platform.system(), platform.machine())
+    target = _SH_TARGETS.get(key)
+    if target is None:
+        pytest.skip(f"install.sh publishes no release asset for {key[0]}/{key[1]}")
+    return target
 
 
 def _make_release(tmp_path: Path, *, corrupt: bool = False) -> Path:
@@ -41,7 +58,7 @@ def _make_release(tmp_path: Path, *, corrupt: bool = False) -> Path:
         encoding="utf-8",
     )
     executable.chmod(0o755)
-    archive = release / f"clinic-wa-{STUB_VERSION}-linux-x64.tar.gz"
+    archive = release / f"clinic-wa-{STUB_VERSION}-{_host_release_target()}.tar.gz"
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(stage, arcname="clinic-wa")
     checksum = "0" * 64 if corrupt else _sha256(archive)

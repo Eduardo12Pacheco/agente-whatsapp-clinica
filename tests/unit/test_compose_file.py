@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -20,6 +22,32 @@ BUNDLE_SCRIPT = ROOT / "scripts" / "build_compose_bundle.py"
 
 def _compose() -> dict[str, object]:
     return yaml.safe_load(COMPOSE_FILE.read_text(encoding="utf-8"))
+
+
+def _posix_bash() -> str:
+    """Return a POSIX bash for shell-syntax checks, or skip when the host has none.
+
+    On Windows runners ``bash`` on PATH resolves to the WSL launcher in System32,
+    which fails without an installed distribution, so Git for Windows' bash is used.
+    """
+    if sys.platform == "win32":
+        program_files = os.environ.get("PROGRAMFILES", r"C:\Program Files")
+        candidate = Path(program_files) / "Git" / "bin" / "bash.exe"
+        bash = str(candidate) if candidate.is_file() else None
+    else:
+        bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("no POSIX bash on this host (Git for Windows bash is needed on Windows)")
+    return bash
+
+
+def _bash_syntax_check(script: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(  # noqa: S603
+        [_posix_bash(), "-n", script.as_posix()],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def test_compose_declares_expected_services_and_ports() -> None:
@@ -71,12 +99,7 @@ def test_root_compose_includes_the_packaged_bundle() -> None:
 
 def test_compose_init_is_valid_shell_and_manages_secrets() -> None:
     assert INIT_SCRIPT.is_file()
-    syntax = subprocess.run(  # noqa: S603
-        ["bash", "-n", str(INIT_SCRIPT)],  # noqa: S607
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    syntax = _bash_syntax_check(INIT_SCRIPT)
     assert syntax.returncode == 0, syntax.stderr
     text = INIT_SCRIPT.read_text(encoding="utf-8")
     assert "uv build --sdist --wheel" in text
@@ -149,16 +172,20 @@ def test_compose_bundle_builder_packages_runtime_files(tmp_path: Path) -> None:
     assert "SIDECAR_BUILD_CONTEXT=./sidecar" in example
 
 
+def test_compose_bundle_setup_script_is_valid_shell() -> None:
+    script = COMPOSE_DIR / "compose-init.sh"
+    assert script.is_file()
+    syntax = _bash_syntax_check(script)
+    assert syntax.returncode == 0, syntax.stderr
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="asserts a POSIX 0600 mode on the generated .env, which NTFS does not enforce",
+)
 def test_compose_bundle_setup_script_creates_private_env(tmp_path: Path) -> None:
     script = COMPOSE_DIR / "compose-init.sh"
     assert script.is_file()
-    syntax = subprocess.run(  # noqa: S603
-        ["bash", "-n", str(script)],  # noqa: S607
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert syntax.returncode == 0, syntax.stderr
     bundle = tmp_path / "agente-whatsapp-clinica-compose"
     bundle.mkdir()
     bundled_script = bundle / script.name
