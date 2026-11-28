@@ -132,7 +132,13 @@ describe("ApprovalsPage states", () => {
 
     expect(await screen.findByText("Riesgo alto")).toBeInTheDocument();
     expect(screen.getByText(approval.description)).toBeInTheDocument();
-    expect(screen.getByText("Regla: cancel_lt_24h")).toBeInTheDocument();
+    expect(
+      screen.getByText("Regla: Cancelación con menos de 24 h"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("cancel_lt_24h")).toBeInTheDocument();
+    expect(screen.getByTestId("approval-countdown-ring")).toBeInTheDocument();
+    expect(screen.getAllByText(/^\d{2}:\d{2}$/)).toHaveLength(1);
+    expect(screen.queryByText(/Vence en/)).not.toBeInTheDocument();
     expect(screen.getByText("María Fernanda Ortiz Vera")).toBeInTheDocument();
     expect(await screen.findByText("10:00")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Aprobar" })).toBeInTheDocument();

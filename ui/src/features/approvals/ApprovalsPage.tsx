@@ -61,7 +61,7 @@ export function ApprovalsPage() {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-6">
-        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-3">
+        <div className="flex w-full max-w-[960px] flex-col gap-3">
           {query.isError ? <ErrorBanner onRetry={() => void query.refetch()} /> : null}
 
           {query.isLoading ? (

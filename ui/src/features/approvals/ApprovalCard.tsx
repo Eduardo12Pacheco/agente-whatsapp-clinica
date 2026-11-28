@@ -7,13 +7,54 @@ import { Card } from "@/components/Card";
 import { Textarea } from "@/components/Textarea";
 import { Volatile } from "@/components/Volatile";
 import { t } from "@/i18n/es-EC";
-import { formatCountdown, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { formatCountdown, formatRelative } from "@/lib/format";
+import { approvalRuleLabel } from "@/lib/labels";
 
 import type { ApprovalPayload } from "./queries";
 import { useApproveApproval, useRejectApproval } from "./queries";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
+const RING_SIZE = 36;
+const RING_STROKE = 3;
+
+function CountdownRing({ remaining, total }: { remaining: number; total: number }) {
+  const radius = (RING_SIZE - RING_STROKE) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const ratio = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
+  const urgent = remaining > 0 && remaining < FIVE_MINUTES;
+  return (
+    <svg
+      width={RING_SIZE}
+      height={RING_SIZE}
+      viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+      data-testid="approval-countdown-ring"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <circle
+        cx={RING_SIZE / 2}
+        cy={RING_SIZE / 2}
+        r={radius}
+        fill="none"
+        stroke="var(--surface-2)"
+        strokeWidth={RING_STROKE}
+      />
+      <circle
+        cx={RING_SIZE / 2}
+        cy={RING_SIZE / 2}
+        r={radius}
+        fill="none"
+        stroke={urgent ? "var(--danger)" : "var(--accent)"}
+        strokeWidth={RING_STROKE}
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={circumference * (1 - ratio)}
+        transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
+      />
+    </svg>
+  );
+}
 
 export type ApprovalCardProps = {
   approval: ApprovalPayload;
@@ -39,8 +80,9 @@ export function ApprovalCard({
   const approve = useApproveApproval();
   const reject = useRejectApproval();
   const expires = approval.expires_at ? new Date(approval.expires_at).getTime() : 0;
+  const requested = approval.requested_at ? new Date(approval.requested_at).getTime() : expires;
+  const total = Math.max(1, expires - requested);
   const remaining = Math.max(0, expires - now);
-  const urgent = remaining > 0 && remaining < FIVE_MINUTES;
   const busy = approve.isPending || reject.isPending;
 
   useEffect(() => {
@@ -81,8 +123,9 @@ export function ApprovalCard({
               </Link>
             </div>
             {approval.rule ? (
-              <p className="type-caption text-text-subtle">
-                {t("approvals.rule", { rule: approval.rule })}
+              <p className="flex flex-wrap items-center gap-1.5 type-caption text-text-subtle">
+                <span>{t("approvals.ruleLabel", { label: approvalRuleLabel(approval.rule) })}</span>
+                <span className="font-mono text-text-subtle">{approval.rule}</span>
               </p>
             ) : null}
             <Volatile className="type-caption text-text-subtle">
@@ -91,18 +134,17 @@ export function ApprovalCard({
               })}
             </Volatile>
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-1">
+          <div className="flex shrink-0 items-center gap-2">
+            <CountdownRing remaining={remaining} total={total} />
             <Volatile
               className={cn(
                 "type-mono tabular text-[var(--text)]",
-                urgent && "text-[var(--warning)]",
+                remaining > 0 && remaining < FIVE_MINUTES && "text-[var(--danger)]",
               )}
+              title={t("approvals.countdown", { countdown: formatCountdown(remaining) })}
             >
               {formatCountdown(remaining)}
             </Volatile>
-            <span className="type-caption text-text-subtle">
-              {t("approvals.expires", { countdown: formatCountdown(remaining) })}
-            </span>
           </div>
         </div>
 
