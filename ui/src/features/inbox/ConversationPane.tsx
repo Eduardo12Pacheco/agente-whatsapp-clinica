@@ -59,7 +59,6 @@ function messageBubble(message: MessagePayload) {
     message.direction === "out" && message.sender === "agent"
       ? asTurnDecision(message.meta?.["decision"])
       : null;
-  const below = decision ? <DecisionRibbon decision={decision} /> : undefined;
   if (message.direction === "in") {
     const transcript = message.meta["transcript"];
     return (
@@ -75,16 +74,24 @@ function messageBubble(message: MessagePayload) {
       </ChatBubble>
     );
   }
-  return (
+  const bubble = (
     <ChatBubble
       key={message.id}
       variant={message.sender === "operator" ? "operator" : "agent"}
       author={message.sender === "operator" ? t("chat.operator") : undefined}
       time={message.created_at ? formatTime(message.created_at) : undefined}
-      below={below}
     >
       {message.body}
     </ChatBubble>
+  );
+  if (!decision) return bubble;
+  return (
+    <div key={message.id} className="flex w-full flex-col items-end gap-1">
+      {bubble}
+      <div className="w-full">
+        <DecisionRibbon decision={decision} />
+      </div>
+    </div>
   );
 }
 

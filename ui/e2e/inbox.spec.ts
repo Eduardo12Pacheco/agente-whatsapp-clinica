@@ -40,12 +40,13 @@ test.describe("inbox", () => {
     await expect(page).toHaveURL(new RegExp(`/bandeja/${first.conversation_id}`));
 
     await expect(page.getByText("Hola, quiero consultar mis citas")).toBeVisible();
-    const ribbon = page.getByTestId("decision-ribbon-compact").first();
+    const ribbon = page.getByTestId("decision-ribbon-full").first();
     await expect(ribbon).toBeVisible();
-    await expect(ribbon).toContainText("Guard ✓");
+    await expect(ribbon).toContainText("Guard de entrada ✓");
     await expect(ribbon).toContainText("Intención «");
-    const toolChip = ribbon.getByRole("link", { name: /1 herramienta/ });
-    await expect(toolChip).toHaveAttribute("title", /Consultar mis citas/);
+    const toolChip = ribbon.getByRole("link", {
+      name: /Herramienta Consultar mis citas · denegado/,
+    });
     await expect(toolChip).toHaveAttribute("href", /\/trazas\/run_\w+#paso-\d+$/);
 
     await postSimulator(page, server, {
