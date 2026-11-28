@@ -300,7 +300,7 @@ describe("Card, Switch, Avatar and TraceTimeline", () => {
     );
     expect(screen.getByText("MF")).toBeInTheDocument();
     expect(screen.getByText("ingest")).toBeInTheDocument();
-    expect(screen.getByText("40 ms")).toBeInTheDocument();
+    expect(screen.getAllByText("<1 s").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /JSON/ })).toBeInTheDocument();
   });
 });

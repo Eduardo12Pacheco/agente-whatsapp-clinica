@@ -2,7 +2,7 @@ import { Badge } from "@/components/Badge";
 import { Card, CardHeader } from "@/components/Card";
 import { TraceTimeline, type TraceStep } from "@/components/TraceTimeline";
 import { t } from "@/i18n/es-EC";
-import { formatNumber } from "@/lib/format";
+import { formatDuration, formatNumber } from "@/lib/format";
 
 import type { TraceRecord } from "./queries";
 
@@ -35,9 +35,7 @@ export function RunDetail({ trace }: { trace: TraceRecord }) {
         <Badge tone="neutral">
           {t("traces.chip.tokens", { count: formatNumber(tokens) })}
         </Badge>
-        <Badge tone="neutral">
-          {t("traces.chip.duration", { ms: trace.duration_ms })}
-        </Badge>
+        <Badge tone="neutral">{formatDuration(trace.duration_ms)}</Badge>
         <Badge tone="neutral">{t("traces.chip.nodes", { count: steps.length })}</Badge>
       </div>
 

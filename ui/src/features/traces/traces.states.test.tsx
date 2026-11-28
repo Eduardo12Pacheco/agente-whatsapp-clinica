@@ -113,6 +113,23 @@ describe("TracesPage states", () => {
     expect(screen.getByText(/"channel"/)).toBeInTheDocument();
   });
 
+  it("never renders a negative duration and uses the shared formatter", async () => {
+    mockFetch((url) =>
+      url.pathname.endsWith("/run_01")
+        ? json({
+            ...trace,
+            duration_ms: -719_208_178,
+            steps: trace.steps.map((step) => ({ ...step, duration_ms: -12 })),
+          })
+        : json({ items: [trace], next_cursor: null }),
+    );
+    renderPage("/trazas/run_01");
+    expect(await screen.findByText("ingest")).toBeInTheDocument();
+    expect(screen.queryByText("-719208178 ms")).not.toBeInTheDocument();
+    expect(screen.queryByText("-12 ms")).not.toBeInTheDocument();
+    expect(screen.getAllByText("<1 s").length).toBeGreaterThan(0);
+  });
+
   it("shows policy decisions and avoids rendering raw cédulas", async () => {
     mockFetch((url) =>
       url.pathname.endsWith("/run_01")

@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, CircleCheck, CircleX } from "./icons";
 
 import { t } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
+import { formatDuration } from "@/lib/format";
 
 export type TraceStep = {
   node: string;
@@ -34,7 +35,7 @@ export function TraceTimeline({ steps }: { steps: TraceStep[] }) {
               )}
               <span className="type-small font-medium text-text">{step.node}</span>
               <span className="ml-auto tabular type-caption text-text-subtle">
-                {t("trace.duration", { ms: step.durationMs })}
+                {formatDuration(step.durationMs)}
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded bg-[var(--surface-2)]">

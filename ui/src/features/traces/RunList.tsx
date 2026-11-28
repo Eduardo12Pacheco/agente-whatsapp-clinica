@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Badge } from "@/components/Badge";
 import { t } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
-import { formatDayTime, formatNumber } from "@/lib/format";
+import { formatDayTime, formatDuration, formatNumber } from "@/lib/format";
 
 import type { TraceRecord } from "./queries";
 
@@ -44,9 +44,7 @@ export function RunList({
                 selectedRunId === trace.run_id ? "text-text-muted" : "text-text-subtle",
               )}
             >
-              <span className="tabular">
-                {t("traces.chip.duration", { ms: trace.duration_ms })}
-              </span>
+              <span className="tabular">{formatDuration(trace.duration_ms)}</span>
               <span className="tabular">
                 {t("traces.chip.tokens", {
                   count: formatNumber((trace.input_tokens ?? 0) + (trace.output_tokens ?? 0)),

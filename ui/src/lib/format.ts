@@ -107,6 +107,23 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+/**
+ * Human duration per DESIGN §9: "<1 s", "12 s", "4 min 05 s", "2 h 15 min".
+ * Negative or non-finite inputs render as "<1 s" instead of leaking a sign.
+ */
+export function formatDuration(ms: number): string {
+  if (!Number.isFinite(ms)) return "<1 s";
+  const total = Math.max(0, Math.round(ms));
+  if (total < 1_000) return "<1 s";
+  const totalSeconds = Math.floor(total / 1_000);
+  if (totalSeconds < 60) return `${totalSeconds} s`;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes < 60) return `${minutes} min ${pad(seconds)} s`;
+  const hours = Math.floor(minutes / 60);
+  return `${hours} h ${minutes % 60} min`;
+}
+
 /** "MM:SS" countdown from milliseconds. */
 export function formatCountdown(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));

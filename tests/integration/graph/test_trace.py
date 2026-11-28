@@ -29,6 +29,8 @@ async def test_booking_run_persists_a_redacted_trace_with_tokens(tmp_path: Path)
         )
         assert trace.input_tokens > 0
         assert trace.output_tokens > 0
+        assert trace.duration_ms >= 0
+        assert all(step["duration_ms"] >= 0 for step in trace.steps)
         cedula = harness.patient("P0002").cedula
         payload = json.dumps({"steps": trace.steps, "policy": trace.policy}, ensure_ascii=False)
         assert cedula not in payload

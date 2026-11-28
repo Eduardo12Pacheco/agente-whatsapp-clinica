@@ -46,6 +46,7 @@ class TraceRecorder:
     run_id: str
     model: str
     started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    started_monotonic: float = field(default_factory=time.perf_counter, repr=False)
     steps: list[dict[str, Any]] = field(default_factory=list)
     policy: dict[str, Any] = field(default_factory=dict)
     input_tokens: int = 0
@@ -94,8 +95,13 @@ class TraceRecorder:
         self.output_tokens += max(0, output_tokens)
 
     async def save(self, store: TraceStore) -> None:
-        """Persist the trace through the store port."""
-        duration_ms = int((datetime.now(UTC) - self.started_at).total_seconds() * 1000)
+        """Persist the trace through the store port.
+
+        Elapsed time comes from ``perf_counter`` (monotonic): ``started_at`` may
+        come from the demo/frozen clock and can be ahead of the host clock, which
+        used to produce huge negative durations (W-P0-1).
+        """
+        duration_ms = max(0, int((time.perf_counter() - self.started_monotonic) * 1000))
         await store.save(
             TraceRecord(
                 id=new_id("trc", self.started_at, _ID_RNG),
