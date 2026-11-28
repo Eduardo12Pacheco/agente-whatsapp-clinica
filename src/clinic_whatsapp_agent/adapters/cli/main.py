@@ -14,6 +14,7 @@ from clinic_whatsapp_agent import __version__
 from clinic_whatsapp_agent.adapters.cli.audit import audit_app
 from clinic_whatsapp_agent.adapters.cli.chat import chat_command
 from clinic_whatsapp_agent.adapters.cli.clock import clock_app
+from clinic_whatsapp_agent.adapters.cli.console_io import ensure_utf8_streams
 from clinic_whatsapp_agent.adapters.cli.db import db_app
 from clinic_whatsapp_agent.adapters.cli.docs import docs_app
 from clinic_whatsapp_agent.adapters.cli.doctor import doctor
@@ -72,6 +73,7 @@ app.command("serve")(serve_command)
 @app.callback()
 def main() -> None:
     """Patient assistant and operator console for the fictional Clinica Dental Ceibo."""
+    ensure_utf8_streams()
 
 
 @app.command()
