@@ -32,7 +32,7 @@ test.describe("evaluation", () => {
     await expect(lastReport).not.toHaveText(previousReport ?? "", { timeout: 180_000 });
     await expect(runButton).toBeEnabled({ timeout: 180_000 });
     await expect(page.getByText("Tasa de éxito").first()).toBeVisible({ timeout: 120_000 });
-    await expect(page.getByText("100 %").first()).toBeVisible();
+    await expect(page.getByText(/100,0\s%/).first()).toBeVisible();
     await expect(page.getByText("0", { exact: true }).first()).toBeVisible();
 
     await expect(page.getByText("1–20 de 60")).toBeVisible({ timeout: 20_000 });
