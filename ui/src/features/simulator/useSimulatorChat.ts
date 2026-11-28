@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { apiFetch } from "@/api/client";
-import { t } from "@/i18n/es-EC";
+import type { ApprovalPage, ApprovalPayload } from "@/features/approvals/queries";
 import type {
   ConversationDetail,
   ConversationPage,
   ConversationSummary,
   MessagePage,
 } from "@/features/inbox/queries";
+import { t } from "@/i18n/es-EC";
+import { asTurnDecision, type TurnDecision } from "@/lib/decisions";
 
 export type SimulatorPersona = {
   id: string;
@@ -70,6 +72,8 @@ export type SimulatorEvent = {
   decision?: string;
   rule?: string | null;
   code?: string | null;
+  verified?: boolean;
+  locked?: boolean;
   args?: Record<string, unknown>;
   duration_ms?: number;
 };
@@ -85,9 +89,11 @@ export type SimulatorResponse = {
   conversation_id: string;
   status: string;
   duplicate: boolean;
+  trace_id: string | null;
+  decision: TurnDecision | null;
   replies: SimulatorReply[];
   events: SimulatorEvent[];
-  approval: { id: string; rule: string | null; risk: string } | null;
+  approval: ApprovalPayload | null;
   conversation: ConversationSummary | null;
 };
 
@@ -108,7 +114,10 @@ function newClientId(): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function transcriptFor(presets: MediaPresets | undefined, options: SendOptions): string | undefined {
+function transcriptFor(
+  presets: MediaPresets | undefined,
+  options: SendOptions,
+): string | undefined {
   if (options.attachment?.kind !== "voice" || !presets) return undefined;
   return presets.voice.find((item) => item.id === options.attachment?.presetId)?.transcript;
 }
@@ -137,6 +146,9 @@ export function useSimulatorChat(persona: SimulatorPersona, presets?: MediaPrese
   const [events, setEvents] = useState<SimulatorEvent[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversation, setConversation] = useState<ConversationSummary | null>(null);
+  const [decision, setDecision] = useState<TurnDecision | null>(null);
+  const [approval, setApproval] = useState<ApprovalPayload | null>(null);
+  const [traceId, setTraceId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -149,6 +161,9 @@ export function useSimulatorChat(persona: SimulatorPersona, presets?: MediaPrese
     setEvents([]);
     setConversationId(null);
     setConversation(null);
+    setDecision(null);
+    setApproval(null);
+    setTraceId(null);
     setError(null);
   }, [persona.phone]);
 
@@ -195,6 +210,9 @@ export function useSimulatorChat(persona: SimulatorPersona, presets?: MediaPrese
         });
         setConversationId(response.conversation_id);
         setConversation(response.conversation);
+        setDecision(response.decision);
+        setApproval(response.approval);
+        setTraceId(response.trace_id);
         setEvents(response.events);
         const replies: PhoneMessage[] = response.replies.map((reply) => ({
           id: reply.id,
@@ -226,14 +244,16 @@ export function useSimulatorChat(persona: SimulatorPersona, presets?: MediaPrese
         (item) => item.external_chat_id === `sim:${digits}` && item.status !== "closed",
       );
       if (!match) return;
-      const [page, detail] = await Promise.all([
+      const [page, detail, pending] = await Promise.all([
         apiFetch<MessagePage>(`/conversations/${match.id}/messages`, {
           query: { limit: 50 },
         }),
         apiFetch<ConversationDetail>(`/conversations/${match.id}`),
+        apiFetch<ApprovalPage>("/approvals", { query: { status: "pending" } }),
       ]);
       setConversationId(match.id);
       setConversation(detail);
+      setApproval(pending.items.find((item) => item.conversation_id === match.id) ?? null);
       setMessages(
         page.items.map((message) => ({
           id: message.id,
@@ -243,6 +263,12 @@ export function useSimulatorChat(persona: SimulatorPersona, presets?: MediaPrese
           quickReplies: storedQuickReplies(message.meta),
         })),
       );
+      const lastDecision = [...page.items]
+        .reverse()
+        .map((message) => asTurnDecision(message.meta?.["decision"]))
+        .find((item): item is TurnDecision => item !== null);
+      setDecision(lastDecision ?? null);
+      setTraceId(lastDecision?.run_id ?? null);
     } catch {
       // history is best-effort; the simulator still works for new chats
     }
@@ -286,6 +312,9 @@ export function useSimulatorChat(persona: SimulatorPersona, presets?: MediaPrese
     setEvents([]);
     setConversationId(null);
     setConversation(null);
+    setDecision(null);
+    setApproval(null);
+    setTraceId(null);
     setError(null);
   }, [conversationId, persona.phone]);
 
@@ -294,6 +323,9 @@ export function useSimulatorChat(persona: SimulatorPersona, presets?: MediaPrese
     events,
     conversationId,
     conversation,
+    decision,
+    approval,
+    traceId,
     quickReplies,
     sending,
     playingId,

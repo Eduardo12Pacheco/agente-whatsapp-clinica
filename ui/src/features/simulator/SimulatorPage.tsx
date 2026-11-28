@@ -156,9 +156,7 @@ export function SimulatorPage() {
                   disabled={!persona.id || chat.playingId !== null}
                   onSend={(text) => void chat.send({ text })}
                   onQuickReply={(value) => void chat.send({ quickReply: value })}
-                  onAttach={(kind, presetId) =>
-                    void chat.send({ attachment: { kind, presetId } })
-                  }
+                  onAttach={(kind, presetId) => void chat.send({ attachment: { kind, presetId } })}
                 />
               ) : (
                 <EmptyState icon={Smartphone} title={t("simulator.operator.noConversation")} />
@@ -170,6 +168,9 @@ export function SimulatorPage() {
               conversation={chat.conversation}
               conversationId={chat.conversationId}
               events={chat.events}
+              decision={chat.decision}
+              approval={chat.approval}
+              onDecided={() => void chat.loadHistory()}
             />
           </div>
         )}

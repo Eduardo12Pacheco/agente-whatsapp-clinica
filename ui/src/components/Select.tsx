@@ -36,9 +36,10 @@ export function Select({
   name,
 }: SelectProps) {
   const id = useId();
+  const selected = options.find((option) => option.value === value);
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="type-small font-medium text-text-muted">
+      <label htmlFor={id} className="type-small font-medium whitespace-nowrap text-text-muted">
         {label}
       </label>
       <SelectPrimitive.Root
@@ -52,12 +53,13 @@ export function Select({
           id={id}
           aria-label={label}
           aria-invalid={error ? true : undefined}
+          title={selected?.label}
           className={cn(
-            "flex h-9 w-full items-center justify-between gap-2 rounded-[var(--radius-input)] border bg-[var(--surface)] px-3 type-body text-text focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60",
+            "flex h-9 w-full items-center justify-between gap-2 overflow-hidden rounded-[var(--radius-input)] border bg-[var(--surface)] px-3 type-body whitespace-nowrap text-text focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60",
             error ? "border-[var(--danger)]" : "border-[var(--border)]",
           )}
         >
-          <SelectPrimitive.Value placeholder={placeholder} />
+          <SelectPrimitive.Value placeholder={placeholder} className="truncate" />
           <SelectPrimitive.Icon>
             <ChevronDown className="size-4 text-text-muted" aria-hidden="true" />
           </SelectPrimitive.Icon>
