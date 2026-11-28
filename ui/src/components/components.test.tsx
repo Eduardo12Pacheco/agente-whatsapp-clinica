@@ -264,10 +264,10 @@ describe("NavRail", () => {
     render(<NavHarness />);
     const inbox = screen.getByRole("link", { name: "Bandeja" });
     expect(inbox).toHaveAttribute("aria-current", "page");
-    expect(inbox.className).toContain("bg-[var(--accent-soft)]");
+    expect(screen.getByTestId("nav-active-bar")).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Navegación principal" });
     expect(nav).toHaveAttribute("data-expanded", "false");
-    await userEvent.click(screen.getByRole("button", { name: "Expandir navegación" }));
+    await userEvent.click(screen.getByRole("button", { name: "Expandir menú" }));
     expect(nav).toHaveAttribute("data-expanded", "true");
     expect(screen.getByText("Bandeja")).toBeInTheDocument();
   });

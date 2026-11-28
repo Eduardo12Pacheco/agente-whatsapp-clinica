@@ -14,6 +14,8 @@ export {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   CircleCheck,
   CircleExclamationPoint,
   CircleX,

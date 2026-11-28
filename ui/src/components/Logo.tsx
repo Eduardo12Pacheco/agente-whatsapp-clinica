@@ -5,11 +5,11 @@ import { t } from "@/i18n/es-EC";
  * the suite reference. Accent fill keeps it visible in light and dark; never an
  * <img> and never a tinted tile behind it.
  */
-export function Logo() {
+export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg
-      width={28}
-      height={28}
+      width={size}
+      height={size}
       viewBox="0 0 32 32"
       role="img"
       aria-label={t("app.logoAlt")}

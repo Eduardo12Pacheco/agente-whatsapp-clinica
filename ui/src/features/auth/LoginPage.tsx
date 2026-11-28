@@ -47,7 +47,7 @@ export function LoginPage() {
     <div className="flex min-h-full flex-col items-center justify-center gap-4 bg-[var(--bg)] p-6">
       <div className="w-[400px] max-w-full rounded-[var(--radius-dialog)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-2)]">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <Logo />
+          <Logo size={48} />
           <p className="type-small text-text-muted">{t("app.name")}</p>
           <h1 className="type-h1 text-text">{t("login.title")}</h1>
         </div>

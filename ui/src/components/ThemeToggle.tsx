@@ -9,11 +9,11 @@ export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
   const label = theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark");
   return (
-    <IconButton label={label} onClick={toggleTheme} data-testid="theme-toggle">
+    <IconButton label={label} onClick={toggleTheme} data-testid="theme-toggle" className="border-0">
       {theme === "dark" ? (
-        <Sun className="size-4" aria-hidden="true" />
+        <Sun className="size-[18px]" aria-hidden="true" />
       ) : (
-        <Moon className="size-4" aria-hidden="true" />
+        <Moon className="size-[18px]" aria-hidden="true" />
       )}
     </IconButton>
   );
