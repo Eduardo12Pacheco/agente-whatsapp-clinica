@@ -219,6 +219,8 @@ jobs:
           fetch-depth: 0
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.0
         with:
