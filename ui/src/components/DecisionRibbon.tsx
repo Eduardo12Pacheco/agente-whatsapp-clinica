@@ -43,7 +43,6 @@ function Chip({
     <Link
       to={href}
       title={title}
-      aria-label={title}
       className="inline-flex rounded-[var(--radius-pill)] hover:brightness-95"
     >
       {badge}
@@ -114,10 +113,11 @@ export function DecisionRibbon({
   return (
     <div
       data-testid={testId}
+      role="group"
+      aria-label={t("decision.label")}
       data-blocked={outputOff ? "true" : "false"}
       className={cn("@container flex flex-col gap-1", className)}
     >
-      <span className="sr-only">{t("decision.label")}</span>
       <div
         className="hidden flex-wrap items-center gap-1 @min-[640px]:flex"
         data-testid={`${testId}-full`}

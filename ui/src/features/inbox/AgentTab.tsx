@@ -6,6 +6,7 @@ import { Activity, Bot } from "@/components/icons";
 import { Skeleton } from "@/components/Skeleton";
 import { t, type I18nKey } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
+import { approvalRuleLabel, policyDecisionLabel, toolLabel } from "@/lib/labels";
 
 import { useAgentContext, type ConversationDetail } from "./queries";
 
@@ -144,13 +145,19 @@ export function AgentTab({
                 className="rounded-[var(--radius-input)] border border-[var(--border)] p-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span title={call.tool} className="truncate font-mono type-caption text-text">
-                    {call.tool}
+                  <span title={call.tool} className="min-w-0 truncate type-caption text-text">
+                    {toolLabel(call.tool)}{" "}
+                    <span className="font-mono text-text-subtle">{call.tool}</span>
                   </span>
                   <Badge tone={decisionTone(call.decision)}>{decisionLabel(call.decision)}</Badge>
                 </div>
                 <div className="mt-1 flex flex-wrap gap-x-3 type-caption text-text-subtle">
-                  {call.rule ? <span>{t("inbox.event.rule", { rule: call.rule })}</span> : null}
+                  {call.rule ? (
+                    <span>
+                      {t("inbox.event.rule", { rule: approvalRuleLabel(call.rule) })}{" "}
+                      <span className="font-mono">{call.rule}</span>
+                    </span>
+                  ) : null}
                   {call.code ? <span>{t("inbox.event.code", { code: call.code })}</span> : null}
                   <span>{t("inbox.event.duration", { ms: Math.round(call.duration_ms) })}</span>
                 </div>
@@ -183,12 +190,15 @@ export function AgentTab({
               >
                 <span
                   title={decision.tool ?? t("inbox.event.policy")}
-                  className="truncate font-mono text-text"
+                  className="min-w-0 truncate text-text"
                 >
-                  {decision.tool ?? t("inbox.event.policy")}
+                  {decision.tool ? `${toolLabel(decision.tool)} ` : `${t("inbox.event.policy")} `}
+                  <span className="font-mono text-text-subtle">{decision.tool ?? ""}</span>
                 </span>
                 <span className="text-text-subtle">
-                  {decision.code ?? decision.decision ?? decision.rule}
+                  {decision.code ??
+                    policyDecisionLabel(decision.decision) ??
+                    (decision.rule ? approvalRuleLabel(decision.rule) : null)}
                 </span>
               </li>
             ))}

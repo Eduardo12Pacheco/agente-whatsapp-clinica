@@ -312,7 +312,7 @@ describe("SimulatorPage states", () => {
     expect(screen.getByText("Aprobación pendiente")).toBeInTheDocument();
     expect(screen.getByText("Cancelación con menos de 24 h", { exact: false })).toBeInTheDocument();
     expect(screen.queryByText("Sin eventos todavía.")).not.toBeInTheDocument();
-    const shortId = screen.getByRole("button", { name: "Copiar identificador" });
+    const shortId = screen.getByTitle("conv_01ABCDEFGH");
     expect(shortId).toHaveAttribute("title", "conv_01ABCDEFGH");
 
     await user.click(screen.getByRole("button", { name: "Aprobar" }));

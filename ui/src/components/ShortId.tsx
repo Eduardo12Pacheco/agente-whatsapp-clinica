@@ -29,7 +29,6 @@ export function ShortId({
         type="button"
         onClick={copy}
         title={value}
-        aria-label={t("id.copy")}
         className={cn(
           "inline-flex max-w-full items-center gap-1 rounded-[var(--radius-input)] font-mono type-caption text-text-muted hover:text-text",
           className,
