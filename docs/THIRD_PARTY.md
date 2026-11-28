@@ -145,7 +145,7 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | starlette | 1.10.0 | BSD-3-Clause |
 | structlog | 26.1.0 | MIT OR Apache-2.0 |
 | tenacity | 9.2.1 | Apache-2.0 |
-| tiktoken | 0.14.0 | MIT License Copyright (c) 2022 OpenAI, Shantanu Jain Permission is hereby granted, free of charge, t |
+| tiktoken | 0.14.0 | MIT |
 | tokenizers | 0.23.3 | Apache-2.0 |
 | tomli | 2.5.0 | MIT |
 | tomli-w | 1.2.0 | MIT |

@@ -60,6 +60,9 @@ FALLBACK_LICENSES: dict[str, str] = {
 LICENSE_OVERRIDES: dict[str, str] = {
     "clinic-whatsapp-agent": "MIT",
     "pyinstaller": "GPL-2.0-or-later WITH Bootloader-exception",
+    # The wheel ships a full MIT licence text in ``License``; keep the short
+    # identifier so the document is identical with and without that metadata.
+    "tiktoken": "MIT",
 }
 
 CLASSIFIER_LICENSES: dict[str, str] = {
