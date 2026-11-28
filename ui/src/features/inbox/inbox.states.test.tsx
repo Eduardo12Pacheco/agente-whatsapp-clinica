@@ -172,6 +172,76 @@ describe("ConversationPane states", () => {
     expect(await screen.findByText("No se pudieron cargar los mensajes.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
   });
+
+  it("opens the conversation anchored at the latest message", async () => {
+    const scrollTopValues = new Map<Element, number>();
+    const originalScrollHeight = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      "scrollHeight",
+    );
+    const originalClientHeight = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      "clientHeight",
+    );
+    const originalScrollTop = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
+    Object.defineProperty(Element.prototype, "scrollHeight", {
+      configurable: true,
+      get: () => 1_200,
+    });
+    Object.defineProperty(Element.prototype, "clientHeight", {
+      configurable: true,
+      get: () => 400,
+    });
+    Element.prototype.scrollIntoView = vi.fn();
+    Object.defineProperty(Element.prototype, "scrollTop", {
+      configurable: true,
+      get(this: Element) {
+        return scrollTopValues.get(this) ?? 0;
+      },
+      set(this: Element, value: number) {
+        scrollTopValues.set(this, value);
+      },
+    });
+    mockFetch({
+      "GET /api/v1/conversations/conv_01/messages": () =>
+        json({
+          items: Array.from({ length: 12 }, (_, index) => ({
+            id: `msg_${index}`,
+            conversation_id: "conv_01",
+            direction: "in",
+            sender: "patient",
+            kind: "text",
+            body: `Mensaje ${index}`,
+            meta: {},
+            created_at: "2026-12-01T09:10:00-05:00",
+          })),
+          next_cursor: null,
+        }),
+      "GET /api/v1/conversations/conv_01/agent-context": () => json({ tool_calls: [] }),
+      "POST /api/v1/conversations/conv_01/read": () => json({}, 204),
+    });
+
+    try {
+      renderWithQuery(
+        <ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />,
+      );
+      await screen.findByText("Mensaje 11");
+      const scroll = await screen.findByTestId("conversation-scroll");
+      expect(scroll.scrollTop).toBe(1_200);
+    } finally {
+      if (originalScrollHeight) {
+        Object.defineProperty(Element.prototype, "scrollHeight", originalScrollHeight);
+      }
+      if (originalClientHeight) {
+        Object.defineProperty(Element.prototype, "clientHeight", originalClientHeight);
+      }
+      if (originalScrollTop) {
+        Object.defineProperty(Element.prototype, "scrollTop", originalScrollTop);
+      } else {
+        delete (Element.prototype as { scrollTop?: number }).scrollTop;
+      }
+    }
+  });
 });
 
 describe("context tab states", () => {

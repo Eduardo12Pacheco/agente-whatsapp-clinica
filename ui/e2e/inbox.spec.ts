@@ -197,4 +197,45 @@ test.describe("inbox", () => {
       }
     }
   });
+
+  test("opens long conversations at the latest message with no bubble under the header", async ({
+    page,
+  }) => {
+    const scrollPhone = "+593 99 000 1003";
+    const first = await postSimulator(page, server, {
+      phone: scrollPhone,
+      name: "Andrea Carolina Vera Loor",
+      text: "Mensaje de prueba 1",
+    });
+    for (let index = 2; index <= 8; index += 1) {
+      await postSimulator(page, server, {
+        phone: scrollPhone,
+        text: `Mensaje de prueba ${index}`,
+      });
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${server.baseURL}/bandeja/${first.conversation_id}`);
+    await expect(page.getByText("Mensaje de prueba 8").first()).toBeVisible();
+
+    const scroll = page.getByTestId("conversation-scroll");
+    const metrics = await scroll.evaluate((element) => ({
+      top: element.scrollTop,
+      height: element.scrollHeight,
+      client: element.clientHeight,
+    }));
+    expect(metrics.height).toBeGreaterThan(metrics.client);
+    expect(metrics.top + metrics.client).toBeGreaterThanOrEqual(metrics.height - 2);
+
+    await scroll.evaluate((element) => {
+      element.scrollTop = 0;
+    });
+    const pane = page.locator('section[aria-label="Bandeja"]').nth(1);
+    const [header, bubble] = await Promise.all([
+      pane.locator("header").first().boundingBox(),
+      page.locator('[data-variant="patient"]').first().boundingBox(),
+    ]);
+    expect(header).not.toBeNull();
+    expect(bubble).not.toBeNull();
+    expect(bubble!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+  });
 });

@@ -1,5 +1,5 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { Badge, StatusBadge } from "@/components/Badge";
@@ -98,7 +98,11 @@ export function ConversationPane({
   const close = useCloseConversation();
   const send = useSendOperatorMessage(conversation.id);
   const topRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollState = useRef<{ conversationId: string | null; count: number }>({
+    conversationId: null,
+    count: 0,
+  });
 
   const pages = messages.data?.pages ?? [];
   const ordered = [...pages].reverse().flatMap((page) => page.items);
@@ -109,9 +113,19 @@ export function ConversationPane({
     void markConversationRead(conversation.id);
   }, [conversation.id]);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [ordered.length]);
+  useLayoutEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const previous = scrollState.current;
+    const firstLoad = previous.conversationId !== conversation.id;
+    const initialMessages = previous.count === 0 && ordered.length > 0;
+    const nearBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight < 80;
+    if (firstLoad || initialMessages || (ordered.length > previous.count && nearBottom)) {
+      container.scrollTop = container.scrollHeight;
+    }
+    scrollState.current = { conversationId: conversation.id, count: ordered.length };
+  }, [conversation.id, ordered.length]);
 
   useEffect(() => {
     const container = topRef.current?.parentElement;
@@ -132,6 +146,8 @@ export function ConversationPane({
   return (
     <Pane
       aria-label={t("inbox.title")}
+      contentRef={scrollRef}
+      contentTestId="conversation-scroll"
       className={cn("min-w-0 flex-1", className)}
       title={
         <div className="flex min-w-0 flex-col">
@@ -321,8 +337,6 @@ export function ConversationPane({
             ))}
           </div>
         ) : null}
-
-        <div ref={bottomRef} />
       </div>
     </Pane>
   );
