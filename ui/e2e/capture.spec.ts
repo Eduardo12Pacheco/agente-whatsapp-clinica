@@ -146,10 +146,22 @@ async function choosePersona(page: Page, id: string): Promise<void> {
 
 async function capture(page: Page, name: string): Promise<void> {
   for (const theme of ["light", "dark"] as const) {
-    await page.evaluate((value) => {
-      document.documentElement.setAttribute("data-theme", value);
-      window.localStorage.setItem("clinic-theme", value);
-    }, theme);
+    // Switch through the real toggle so React state, the DOM attribute and the
+    // toggle icon stay in sync; setting data-theme directly left a stale icon.
+    const toggle = page.getByTestId("theme-toggle");
+    const current = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    if (current !== theme) {
+      if (await toggle.count()) {
+        await toggle.click();
+        await page.mouse.move(0, 0);
+      } else {
+        await page.evaluate((value) => {
+          document.documentElement.setAttribute("data-theme", value);
+          window.localStorage.setItem("clinic-theme", value);
+        }, theme);
+      }
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await page.waitForTimeout(120);
     await page.screenshot({
       path: join(SHOTS, `${name}-${theme}.png`),
