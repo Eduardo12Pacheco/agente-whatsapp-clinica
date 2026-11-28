@@ -36,6 +36,12 @@ export function approvalRuleLabel(rule: string | null | undefined): string {
   return hasKey(`rule.${code}`) ? t(`rule.${code}` as I18nKey) : t("rule.unknown");
 }
 
+/** Spanish label for a policy deny code (the machine code stays secondary). */
+export function denyCodeLabel(code: string | null | undefined): string {
+  const key = code ?? "";
+  return hasKey(`deny.${key}`) ? t(`deny.${key}` as I18nKey) : t("deny.unknown");
+}
+
 export function toolDecisionLabel(decision: string | null | undefined): string {
   if (decision === "allow") return t("inbox.event.allow");
   if (decision === "approval") return t("inbox.event.approval");
@@ -48,6 +54,58 @@ export function policyDecisionLabel(decision: string | null | undefined): string
   if (decision === "deny") return t("trace.policy.deny");
   if (decision === "approval") return t("trace.policy.approval");
   return t("trace.policy.approval");
+}
+
+/** Spanish label for an audit event key; the raw key stays as secondary mono. */
+export function auditEventLabel(event: string | null | undefined): string {
+  const key = event ?? "";
+  return hasKey(`audit.event.${key}`)
+    ? t(`audit.event.${key}` as I18nKey)
+    : t("audit.event.unknown");
+}
+
+const FAKE_MODEL_IDS = new Set(["fake", "scripted", "free", "demo_booking", "demo_policy"]);
+
+/** Human model label for traces: never expose the fake provider or its scripts. */
+export function traceModelLabel(model: string | null | undefined): string {
+  const name = (model ?? "").trim();
+  if (!name) return t("topbar.modelUnavailable");
+  const normalized = name.toLowerCase();
+  if (FAKE_MODEL_IDS.has(normalized) || normalized.startsWith("fake")) {
+    return t("topbar.modelDemo");
+  }
+  return t("traces.chip.model", { model: name });
+}
+
+type BranchOption = { code: string; name: string };
+type ServiceOption = { code: string; name: string };
+type PractitionerOption = { id: string; name: string };
+
+/** Resolve a branch code to its catalogue name (null when the catalogue is absent). */
+export function clinicBranchName(
+  code: string | null | undefined,
+  branches: readonly BranchOption[] | undefined,
+): string | null {
+  if (!code) return null;
+  return branches?.find((branch) => branch.code === code)?.name ?? null;
+}
+
+/** Resolve a service code to its catalogue name. */
+export function clinicServiceName(
+  code: string | null | undefined,
+  services: readonly ServiceOption[] | undefined,
+): string | null {
+  if (!code) return null;
+  return services?.find((service) => service.code === code)?.name ?? null;
+}
+
+/** Resolve a practitioner id to the catalogue name. */
+export function clinicPractitionerName(
+  id: string | null | undefined,
+  practitioners: readonly PractitionerOption[] | undefined,
+): string | null {
+  if (!id) return null;
+  return practitioners?.find((practitioner) => practitioner.id === id)?.name ?? null;
 }
 
 export function guardrailLabel(code: string): string {

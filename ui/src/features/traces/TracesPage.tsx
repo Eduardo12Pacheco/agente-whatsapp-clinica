@@ -4,6 +4,7 @@ import { Badge } from "@/components/Badge";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { Pane } from "@/components/Pane";
+import { ShortId } from "@/components/ShortId";
 import { Skeleton } from "@/components/Skeleton";
 import { Activity, CircleCheck, CircleX } from "@/components/icons";
 import { t } from "@/i18n/es-EC";
@@ -35,7 +36,11 @@ export function TracesPage() {
             <ErrorBanner onRetry={() => void traces.refetch()} />
           </div>
         ) : items.length === 0 ? (
-          <EmptyState icon={Activity} title={t("traces.emptyTitle")} description={t("traces.emptyBody")} />
+          <EmptyState
+            icon={Activity}
+            title={t("traces.emptyTitle")}
+            description={t("traces.emptyBody")}
+          />
         ) : (
           <RunList items={items} selectedRunId={runId} />
         )}
@@ -52,11 +57,9 @@ export function TracesPage() {
                 ) : (
                   <CircleX className="size-3" aria-hidden="true" />
                 )}
-                {detail.data.status === "ok"
-                  ? t("traces.status.ok")
-                  : t("traces.status.error")}
+                {detail.data.status === "ok" ? t("traces.status.ok") : t("traces.status.error")}
               </Badge>
-              <span className="type-mono type-caption text-text-subtle">{detail.data.run_id}</span>
+              <ShortId value={detail.data.run_id} />
             </div>
           ) : null}
         </header>

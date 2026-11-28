@@ -40,6 +40,7 @@ const conversation: ConversationDetail = {
     phone: "+593 99 000 1001",
     email: "maria@example.com",
     preferred_branch: "URD",
+    preferred_branch_name: "Urdesa",
     insurer: "Seguros Andinos Demo",
     guardian_name: null,
     guardian_cedula: null,
@@ -152,6 +153,27 @@ describe("ConversationPane states", () => {
       <ConversationPane conversation={conversation} role="recepcion" currentUserId={null} />,
     );
     expect(screen.getAllByLabelText("Cargando mensajes").length).toBeGreaterThan(0);
+  });
+
+  it("shows only the short conversation id with tooltip and copy (DESIGN §10)", async () => {
+    const longId = "conv_01M8S5B600S6HBBX9TP2D90NAT";
+    mockFetch({
+      [`GET /api/v1/conversations/${longId}/messages`]: () =>
+        json({ items: [], next_cursor: null }),
+      [`GET /api/v1/conversations/${longId}/agent-context`]: () =>
+        json({ conversation_id: longId, tool_calls: [], policy_decisions: [] }),
+      [`POST /api/v1/conversations/${longId}/read`]: () => json({}, 204),
+    });
+    renderWithQuery(
+      <ConversationPane
+        conversation={{ ...conversation, id: longId }}
+        role="recepcion"
+        currentUserId={null}
+      />,
+    );
+    const short = await screen.findByTitle(longId);
+    expect(short).toHaveTextContent("conv_01M");
+    expect(screen.queryByText(longId)).not.toBeInTheDocument();
   });
 
   it("renders the empty conversation state", async () => {
@@ -335,6 +357,8 @@ describe("context tab states", () => {
 
   it("PatientTab confirms verification instead of the contradictory phone hint", () => {
     renderWithQuery(<PatientTab conversation={conversation} role="recepcion" />);
+    expect(screen.getByText("Urdesa")).toBeInTheDocument();
+    expect(screen.getByText("12 mar 1988")).toBeInTheDocument();
     expect(
       screen.getByText("Identidad verificada (cédula + fecha de nacimiento)"),
     ).toBeInTheDocument();

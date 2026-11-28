@@ -26,7 +26,7 @@ test.describe("traces", () => {
     await expect(page.getByText(/Fecha y hora:/)).toBeVisible({ timeout: 30_000 });
 
     await page.goto(`${server.baseURL}/trazas`);
-    const run = page.getByRole("link", { name: /conv_/ }).first();
+    const run = page.getByTestId("trace-run-link").first();
     await expect(run).toBeVisible({ timeout: 10_000 });
     await run.click();
 

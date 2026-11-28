@@ -1,5 +1,6 @@
 import { Drawer } from "@/components/Drawer";
 import { t } from "@/i18n/es-EC";
+import { auditEventLabel } from "@/lib/labels";
 
 import type { AuditEntry } from "./queries";
 
@@ -26,10 +27,14 @@ export function AuditDrawer({
       open={open}
       onOpenChange={onOpenChange}
       title={entry ? t("audit.drawerTitle", { seq: entry.seq }) : t("pages.auditoria.title")}
-      description={entry?.event}
+      description={entry ? auditEventLabel(entry.event) : undefined}
     >
       {entry ? (
         <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <span className="type-caption text-text-subtle">{t("audit.col.event")}</span>
+            <span className="font-mono type-small text-text">{entry.event}</span>
+          </div>
           <div className="flex flex-col gap-1">
             <span className="type-caption text-text-subtle">{t("audit.details")}</span>
             <Code>{JSON.stringify(entry.details, null, 2)}</Code>

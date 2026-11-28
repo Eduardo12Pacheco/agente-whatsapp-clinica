@@ -98,8 +98,9 @@ describe("TracesPage states", () => {
     );
     renderPage();
 
-    await user.click(await screen.findByRole("link", { name: /conv_01/ }));
+    await user.click((await screen.findAllByTestId("trace-run-link"))[0]!);
     expect(await screen.findByText("Entrada del mensaje")).toBeInTheDocument();
+    expect(screen.getByText("Modelo demo · determinista")).toBeInTheDocument();
     expect(screen.getByText("Modelo de lenguaje")).toBeInTheDocument();
     expect(screen.queryByText(/state fields updated/)).not.toBeInTheDocument();
     const bars = screen.getAllByTestId("trace-duration-bar");
@@ -127,6 +128,26 @@ describe("TracesPage states", () => {
     expect(screen.queryByText("-719208178 ms")).not.toBeInTheDocument();
     expect(screen.queryByText("-12 ms")).not.toBeInTheDocument();
     expect(screen.getAllByText("<1 s").length).toBeGreaterThan(0);
+  });
+
+  it("shortens conversation and run ids with tooltip and copy (DESIGN §10)", async () => {
+    const longConversation = "conv_01M8S5B600S6HBBX9TP2D90NAT";
+    const longRun = "run_01M8S5B600S6HBBX9TP2D90NAT";
+    const longTrace = {
+      ...trace,
+      conversation_id: longConversation,
+      run_id: longRun,
+    };
+    mockFetch((url) =>
+      url.pathname.endsWith(`/${longRun}`)
+        ? json(longTrace)
+        : json({ items: [longTrace], next_cursor: null }),
+    );
+    renderPage(`/trazas/${longRun}`);
+    expect(await screen.findByTitle(longConversation)).toHaveTextContent("conv_01M");
+    expect(screen.getByTitle(longRun)).toHaveTextContent("run_01M");
+    expect(screen.queryByText(longConversation)).not.toBeInTheDocument();
+    expect(screen.queryByText(longRun)).not.toBeInTheDocument();
   });
 
   it("shows policy decisions and avoids rendering raw cédulas", async () => {

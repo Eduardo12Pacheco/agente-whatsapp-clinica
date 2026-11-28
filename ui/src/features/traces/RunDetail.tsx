@@ -6,7 +6,13 @@ import { Card, CardHeader } from "@/components/Card";
 import { TraceTimeline, type TraceStep } from "@/components/TraceTimeline";
 import { t } from "@/i18n/es-EC";
 import { formatDuration, formatNumber } from "@/lib/format";
-import { approvalRuleLabel, policyDecisionLabel, toolLabel } from "@/lib/labels";
+import {
+  approvalRuleLabel,
+  denyCodeLabel,
+  policyDecisionLabel,
+  toolLabel,
+  traceModelLabel,
+} from "@/lib/labels";
 
 import type { TraceRecord } from "./queries";
 
@@ -41,7 +47,7 @@ export function RunDetail({ trace }: { trace: TraceRecord }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="neutral">{t("traces.chip.model", { model: trace.model })}</Badge>
+        <Badge tone="neutral">{traceModelLabel(trace.model)}</Badge>
         <Badge tone="neutral">{t("traces.chip.tokens", { count: formatNumber(tokens) })}</Badge>
         <Badge tone="neutral">{formatDuration(trace.duration_ms)}</Badge>
         <Badge tone="neutral">{t("traces.chip.nodes", { count: steps.length })}</Badge>
@@ -75,7 +81,10 @@ export function RunDetail({ trace }: { trace: TraceRecord }) {
                   </span>
                 ) : null}
                 {decision.code ? (
-                  <span className="type-caption text-text-muted">{decision.code}</span>
+                  <span className="type-caption text-text-muted">
+                    {denyCodeLabel(decision.code)}{" "}
+                    <span className="font-mono text-text-subtle">{decision.code}</span>
+                  </span>
                 ) : null}
               </div>
             ))}

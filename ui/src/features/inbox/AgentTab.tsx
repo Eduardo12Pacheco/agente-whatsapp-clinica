@@ -6,7 +6,8 @@ import { Activity, Bot } from "@/components/icons";
 import { Skeleton } from "@/components/Skeleton";
 import { t, type I18nKey } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
-import { approvalRuleLabel, policyDecisionLabel, toolLabel } from "@/lib/labels";
+import { formatMetric, formatPercentValue } from "@/lib/format";
+import { approvalRuleLabel, denyCodeLabel, policyDecisionLabel, toolLabel } from "@/lib/labels";
 
 import { useAgentContext, type ConversationDetail } from "./queries";
 
@@ -68,7 +69,7 @@ export function AgentTab({
   }
   const data = context.data;
   if (!data) return null;
-  const confidence = Math.round((data.retrieval?.confidence ?? 0) * 100);
+  const confidence = Math.max(0, Math.min(100, (data.retrieval?.confidence ?? 0) * 100));
   const sources = data.retrieval?.sources ?? [];
   const empty = !data.intent && data.tool_calls.length === 0 && data.policy_decisions.length === 0;
   if (empty) {
@@ -96,12 +97,12 @@ export function AgentTab({
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between type-caption text-text-subtle">
           <span>{t("inbox.agent.confidence")}</span>
-          <span className="tabular">{confidence} %</span>
+          <span className="tabular">{formatPercentValue(confidence)}</span>
         </div>
         <div
           role="progressbar"
           aria-label={t("inbox.agent.confidence")}
-          aria-valuenow={confidence}
+          aria-valuenow={Math.round(confidence)}
           aria-valuemin={0}
           aria-valuemax={100}
           className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]"
@@ -125,7 +126,7 @@ export function AgentTab({
                   {source.title}
                 </span>
                 <span className="shrink-0 tabular type-caption text-text-subtle">
-                  {source.score.toFixed(3)}
+                  {formatMetric(source.score)}
                 </span>
               </li>
             ))}
@@ -196,9 +197,16 @@ export function AgentTab({
                   <span className="font-mono text-text-subtle">{decision.tool ?? ""}</span>
                 </span>
                 <span className="text-text-subtle">
-                  {decision.code ??
-                    policyDecisionLabel(decision.decision) ??
-                    (decision.rule ? approvalRuleLabel(decision.rule) : null)}
+                  {policyDecisionLabel(decision.decision)}
+                  {decision.code ? (
+                    <>
+                      {" "}
+                      <span className="font-mono type-caption">{denyCodeLabel(decision.code)}</span>
+                    </>
+                  ) : null}
+                  {!decision.code && decision.rule ? (
+                    <> {approvalRuleLabel(decision.rule)}</>
+                  ) : null}
                 </span>
               </li>
             ))}

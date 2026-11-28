@@ -80,7 +80,10 @@ function renderPage() {
 }
 
 const verifyOk = () => json({ ok: true, count: 1284, first_broken_seq: null, reason: null });
-const list = (items = [entry]) => () => json({ items, next_cursor: null });
+const list =
+  (items = [entry]) =>
+  () =>
+    json({ items, next_cursor: null });
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -124,7 +127,8 @@ describe("AuditPage states", () => {
     });
     renderPage();
 
-    expect(await screen.findByText("approval.requested")).toBeInTheDocument();
+    expect(await screen.findByText("Aprobación solicitada")).toBeInTheDocument();
+    expect(screen.getByText("approval.requested")).toBeInTheDocument();
     expect(screen.getByText("bbbbbbbb")).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Evento"), "approval.requested");

@@ -13,6 +13,7 @@ import { ShortId } from "@/components/ShortId";
 import { t, type I18nKey } from "@/i18n/es-EC";
 import { useAuth } from "@/lib/auth";
 import { formatDayTime } from "@/lib/format";
+import { auditEventLabel } from "@/lib/labels";
 import { cn } from "@/lib/cn";
 
 import { AuditDrawer } from "./AuditDrawer";
@@ -155,13 +156,18 @@ export function AuditPage() {
                       ) : (
                         <>
                           {actorLabel(entry.actor_type)}
-                          <span className="ml-2 type-caption text-text-muted">
+                          <span className="ml-2 font-mono type-caption text-text-muted">
                             {entry.actor_id}
                           </span>
                         </>
                       )}
                     </TD>
-                    <TD className="type-mono">{entry.event}</TD>
+                    <TD>
+                      <span className="block text-text">{auditEventLabel(entry.event)}</span>
+                      <span className="block font-mono type-caption text-text-muted">
+                        {entry.event}
+                      </span>
+                    </TD>
                     <TD>
                       {entry.conversation_id ? (
                         <span
