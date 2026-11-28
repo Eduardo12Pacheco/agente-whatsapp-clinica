@@ -529,25 +529,25 @@ Whisper de `https://huggingface.co/Systran/faster-whisper-small`; fuentes de npm
 |---|---|---|---|
 | `docs/assets/hero-light.svg` | asset propio (generado) | MIT | 8706413831ad21272a9f1c4ea722c5103e2aae6a8f1b9a767d66cc8e5f210c58 |
 | `docs/assets/hero-dark.svg` | asset propio (generado) | MIT | a3fb6e5208380831176f2481a279c9462eaec862266e900bab79d132faec781d |
-| `docs/assets/demo.gif` | asset propio (generado) | MIT | ab4011d7b6f0ee3318eeaf774a42eec1b57eeea26137b972867cd5955525e5ec |
-| `docs/assets/screenshots/agenda-dark.png` | captura Playwright | MIT | adab74ffcec99b4867a5e94540faa90b366982218b50e5087e3d71bfff7a1c2d |
-| `docs/assets/screenshots/agenda-light.png` | captura Playwright | MIT | a001c1006f65f39706279f80f5d17800445f68ba19941cd7dbe5f00c30ba4ab4 |
-| `docs/assets/screenshots/ajustes-dark.png` | captura Playwright | MIT | 59307a4bcf4d920234cd99062e9525b43b7f736cfe329135640952650c299302 |
-| `docs/assets/screenshots/ajustes-light.png` | captura Playwright | MIT | cb9b737eb04ae9871e70389f2563cfe4a96387f0204d713059dfa0a367b5da7d |
-| `docs/assets/screenshots/aprobaciones-dark.png` | captura Playwright | MIT | c5903a01507851dfb1deb8d5797b44bb7512623daf4a4d36d9267322609e11d6 |
-| `docs/assets/screenshots/aprobaciones-light.png` | captura Playwright | MIT | 28ce586358926c93394a95912044d2c741df7a3a698eaba5ab70c6e9592aa6cf |
-| `docs/assets/screenshots/auditoria-dark.png` | captura Playwright | MIT | 9f26743d8ab69d6b5c8fc7d25744d61f9e961410bc59035f63db78dda489fe59 |
-| `docs/assets/screenshots/auditoria-light.png` | captura Playwright | MIT | be9adbe855647a073f1e353e18f5997ba7a5b19ca3876053afe1ab6f60bc6127 |
-| `docs/assets/screenshots/bandeja-dark.png` | captura Playwright | MIT | c788c8eb9db52ee4c2a4c2c500fe38aee38dd8e429a4b80971ff9481a2e87e16 |
-| `docs/assets/screenshots/bandeja-light.png` | captura Playwright | MIT | f73266c64ee636499142e46a943703e244dd9ce7afc3e06a1e8b5436c23fb4e3 |
-| `docs/assets/screenshots/evaluacion-dark.png` | captura Playwright | MIT | 7c4202e089b8dacdee3f199fc0d2a41c33604e2ebfc5d834d0643594a5735227 |
-| `docs/assets/screenshots/evaluacion-light.png` | captura Playwright | MIT | 3fb5c92b13a3d0f64c5c0f1bd12d5d01e1a61ded6ca9727ce35759bf5e110324 |
-| `docs/assets/screenshots/pacientes-dark.png` | captura Playwright | MIT | fb77670433a211e6e8b470041eedbe01e0302c0b77a66bb7e532d679f5838d1b |
-| `docs/assets/screenshots/pacientes-light.png` | captura Playwright | MIT | be94100abd0b1ab21b63db00ebec6cee5871e1f9cf20f4b27d372b71f8d87e0b |
-| `docs/assets/screenshots/simulador-dark.png` | captura Playwright | MIT | 982b5169cc2a6a8868d95d0a55dfaa3e277e24111af475300a5582b922a6eaa6 |
-| `docs/assets/screenshots/simulador-light.png` | captura Playwright | MIT | b6a8e8de07008b15e8ac67450ac29550d8774c47c04dfbd41154be58e32d67e2 |
-| `docs/assets/screenshots/trazas-dark.png` | captura Playwright | MIT | 109b470ac818db70db89a143789c4af3f518ce7bc278b41da800359ffbe63dcb |
-| `docs/assets/screenshots/trazas-light.png` | captura Playwright | MIT | 5ef2bfef9a5545a0be72841f2fb5620db6bbc24c0c4c0dee7c5bf3c3ed03c2e7 |
+| `docs/assets/demo.gif` | asset propio (generado) | MIT | 9d673785faf92a15350ee3406ec28b085eea75cccd27333bc9453de0ccef2c3e |
+| `docs/assets/screenshots/agenda-dark.png` | captura Playwright | MIT | 36bd98e86bfe1786cb4bdf7fcef97cf86a5b152591d85e046444851199bbcde2 |
+| `docs/assets/screenshots/agenda-light.png` | captura Playwright | MIT | fd2831729c20adff6b3212fd6f92f6d75820bc1b2ad33ce7e416672d6e96e9c0 |
+| `docs/assets/screenshots/ajustes-dark.png` | captura Playwright | MIT | 044e6990b0850dd2edacce957a6984f4c8a2640e842c9576d69edae52dd54dd8 |
+| `docs/assets/screenshots/ajustes-light.png` | captura Playwright | MIT | 1388b6e2b9fec03a80fdb128cc49283f6886b56716d0ecd5ef25dec08d86c522 |
+| `docs/assets/screenshots/aprobaciones-dark.png` | captura Playwright | MIT | a76853dcffb8a3791d6e1fcf71be8c379532353ef0af7896a7b4878b86d9f72c |
+| `docs/assets/screenshots/aprobaciones-light.png` | captura Playwright | MIT | 10028f8af746746bdfecf93b2ae6d2de6e648d721f3dfe6e98b58545840a85dc |
+| `docs/assets/screenshots/auditoria-dark.png` | captura Playwright | MIT | a667564a9b2a352d369252aa1fc0fec7352e7fe52b08530cf5ec0b9c0d18a0f5 |
+| `docs/assets/screenshots/auditoria-light.png` | captura Playwright | MIT | 3967a762b6b6b95ad88ad9968e90c3f130e31c5f7da2729733f0c1fc94de235e |
+| `docs/assets/screenshots/bandeja-dark.png` | captura Playwright | MIT | d61eabc7a14071a4bf3f624058140c3f430fe3dec1fe7d4183dc02411457ed44 |
+| `docs/assets/screenshots/bandeja-light.png` | captura Playwright | MIT | 4d6868984938ec062c539011032342f61bc243ce84128091a00f57f5d2c464ed |
+| `docs/assets/screenshots/evaluacion-dark.png` | captura Playwright | MIT | e62d59644575ebc48af337d71af974fa4216fd3afeb1bad4e2f43d4923080dd0 |
+| `docs/assets/screenshots/evaluacion-light.png` | captura Playwright | MIT | e6be293e1be370ce09f35eb28cabbe3ea0f953da498bf078f9606a7b6486e4f7 |
+| `docs/assets/screenshots/pacientes-dark.png` | captura Playwright | MIT | 680c46b6107f12edb2ae2ae74ebfc48a287d2681dc045beb90628af520621bea |
+| `docs/assets/screenshots/pacientes-light.png` | captura Playwright | MIT | c8c51970882076fa9856b54d1699b46eb36130a223b8be4c85ffd84fab679e4a |
+| `docs/assets/screenshots/simulador-dark.png` | captura Playwright | MIT | e6eecca49222b63b2d3c0d27b6a56c8170ad767c6bd22ba32976a8ec805bdf5a |
+| `docs/assets/screenshots/simulador-light.png` | captura Playwright | MIT | a6aae87ce116d99a8c4ef806aaf88c4eb75b47b1d0fd5a287b93482f02cb25b4 |
+| `docs/assets/screenshots/trazas-dark.png` | captura Playwright | MIT | 73fe54ddd491f32ee59e2c5f5a2bea681d38d164c4e52a6d00e25554fecfcb59 |
+| `docs/assets/screenshots/trazas-light.png` | captura Playwright | MIT | f6201b31bc80fe5a4b18c7362c89fe047bbe57c37bf530f32d4d626e37765157 |
 | `sample_data/pdf/cuidados-post-extraccion.pdf` | PDF sintético generado | MIT | 2a0c1368f71755ecabfbd70f0b449d88269daa06551730405c4cd97e8e0126b8 |
 | `sample_data/pdf/guia-de-seguros.pdf` | PDF sintético generado | MIT | a576fcd1c77a3cfb2ca9a52f64cde5553825b40063e45f8ea8d3d63d5cb3fcd1 |
 | `sample_data/pdf/lista-de-precios.pdf` | PDF sintético generado | MIT | a3b7dfdf147d8839c5eb5f262f059d092f4ffc307f288b1655fa4a695c570003 |
