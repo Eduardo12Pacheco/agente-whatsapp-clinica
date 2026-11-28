@@ -53,8 +53,8 @@ jobs:
           - os: macos-latest
             python-version: "3.12"
     env:
-      # uv-managed macOS builds ship a sqlite3 without loadable extensions, which
-      # sqlite-vec needs; use the interpreter from setup-python on macOS instead.
+      # uv-managed and python.org macOS builds of sqlite3 lack loadable extensions,
+      # which sqlite-vec needs; Homebrew's Python is built with them, so macOS uses it.
       UV_PYTHON_PREFERENCE: ${{ matrix.os == 'macos-latest' && 'only-system' || 'managed' }}
     steps:
       - name: Checkout
@@ -63,11 +63,11 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
-      - name: Set up Python on macOS
+      - name: Put Homebrew Python first on macOS
         if: matrix.os == 'macos-latest'
-        uses: actions/setup-python@v7.1.0
-        with:
-          python-version: ${{ matrix.python-version }}
+        run: |
+          brew install "python@${{ matrix.python-version }}"
+          echo "$(brew --prefix "python@${{ matrix.python-version }}")/bin" >> "$GITHUB_PATH"
       - name: Sync dependencies
         run: uv sync --python ${{ matrix.python-version }} --group dev --extra openai --frozen
       - name: TEMP sqlite extension diagnostic
