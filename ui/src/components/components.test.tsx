@@ -321,7 +321,8 @@ describe("Card, Switch, Avatar and TraceTimeline", () => {
       </>,
     );
     expect(screen.getByText("MF")).toBeInTheDocument();
-    expect(screen.getByText("ingest")).toBeInTheDocument();
+    expect(screen.getByText("Entrada del mensaje")).toBeInTheDocument();
+    expect(screen.getByText(/Mensaje recibido \(texto\)/)).toBeInTheDocument();
     expect(screen.getAllByText("<1 s").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /JSON/ })).toBeInTheDocument();
   });

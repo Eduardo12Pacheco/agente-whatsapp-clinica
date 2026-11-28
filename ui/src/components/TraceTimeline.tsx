@@ -4,7 +4,9 @@ import { ChevronDown, ChevronRight, CircleCheck, CircleX } from "./icons";
 
 import { t } from "@/i18n/es-EC";
 import { cn } from "@/lib/cn";
+import type { TraceStepView } from "@/lib/decisions";
 import { formatDuration } from "@/lib/format";
+import { traceStepDetail } from "@/lib/labels";
 
 export type TraceStep = {
   node: string;
@@ -14,7 +16,7 @@ export type TraceStep = {
   data?: unknown;
 };
 
-/** Vertical trace timeline with relative duration bars (DESIGN §4). */
+/** Vertical trace timeline with relative duration bars and Spanish steps (DESIGN §4/T28). */
 export function TraceTimeline({ steps }: { steps: TraceStep[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const slowest = Math.max(1, ...steps.map((step) => step.durationMs));
@@ -22,10 +24,14 @@ export function TraceTimeline({ steps }: { steps: TraceStep[] }) {
     <ol className="flex flex-col gap-2" data-testid="trace-timeline">
       {steps.map((step, index) => {
         const open = openIndex === index;
+        const view: TraceStepView = { node: step.node, status: step.status, data: step.data };
+        const detail = traceStepDetail(view);
         return (
           <li
             key={`${step.node}-${index}`}
-            className="flex flex-col gap-1 rounded-[var(--radius-card)] border border-[var(--border)] p-3"
+            id={`paso-${index}`}
+            data-testid="trace-step"
+            className="flex scroll-mt-24 flex-col gap-1 rounded-[var(--radius-card)] border border-[var(--border)] p-3"
           >
             <div className="flex items-center gap-2">
               {step.status === "ok" ? (
@@ -33,7 +39,7 @@ export function TraceTimeline({ steps }: { steps: TraceStep[] }) {
               ) : (
                 <CircleX className="size-4 text-[var(--danger)]" aria-hidden="true" />
               )}
-              <span className="type-small font-medium text-text">{step.node}</span>
+              <span className="type-small font-medium text-text">{detail.title}</span>
               <span className="ml-auto tabular type-caption text-text-subtle">
                 {formatDuration(step.durationMs)}
               </span>
@@ -45,7 +51,10 @@ export function TraceTimeline({ steps }: { steps: TraceStep[] }) {
                 style={{ width: `${Math.max(2, (step.durationMs / slowest) * 100)}%` }}
               />
             </div>
-            {step.summary ? <p className="type-caption text-text-muted">{step.summary}</p> : null}
+            <p className="type-caption text-text-muted">{detail.description}</p>
+            {detail.code ? (
+              <p className="font-mono type-caption text-text-subtle">{detail.code}</p>
+            ) : null}
             {step.data !== undefined ? (
               <button
                 type="button"

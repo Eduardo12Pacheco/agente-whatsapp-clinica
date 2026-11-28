@@ -94,15 +94,14 @@ describe("TracesPage states", () => {
   it("lists runs and opens the timeline with a proportional duration bar", async () => {
     const user = userEvent.setup();
     mockFetch((url) =>
-      url.pathname.endsWith("/run_01")
-        ? json(trace)
-        : json({ items: [trace], next_cursor: null }),
+      url.pathname.endsWith("/run_01") ? json(trace) : json({ items: [trace], next_cursor: null }),
     );
     renderPage();
 
     await user.click(await screen.findByRole("link", { name: /conv_01/ }));
-    expect(await screen.findByText("ingest")).toBeInTheDocument();
-    expect(screen.getByText("agent")).toBeInTheDocument();
+    expect(await screen.findByText("Entrada del mensaje")).toBeInTheDocument();
+    expect(screen.getByText("Modelo de lenguaje")).toBeInTheDocument();
+    expect(screen.queryByText(/state fields updated/)).not.toBeInTheDocument();
     const bars = screen.getAllByTestId("trace-duration-bar");
     expect(bars[0]).toHaveStyle({ width: "20%" });
     expect(bars[1]).toHaveStyle({ width: "100%" });
@@ -124,7 +123,7 @@ describe("TracesPage states", () => {
         : json({ items: [trace], next_cursor: null }),
     );
     renderPage("/trazas/run_01");
-    expect(await screen.findByText("ingest")).toBeInTheDocument();
+    expect(await screen.findByText("Entrada del mensaje")).toBeInTheDocument();
     expect(screen.queryByText("-719208178 ms")).not.toBeInTheDocument();
     expect(screen.queryByText("-12 ms")).not.toBeInTheDocument();
     expect(screen.getAllByText("<1 s").length).toBeGreaterThan(0);
@@ -132,12 +131,11 @@ describe("TracesPage states", () => {
 
   it("shows policy decisions and avoids rendering raw cédulas", async () => {
     mockFetch((url) =>
-      url.pathname.endsWith("/run_01")
-        ? json(trace)
-        : json({ items: [trace], next_cursor: null }),
+      url.pathname.endsWith("/run_01") ? json(trace) : json({ items: [trace], next_cursor: null }),
     );
     renderPage("/trazas/run_01");
-    expect(await screen.findByText("verify_identity")).toBeInTheDocument();
+    expect(await screen.findByText("Verificar identidad")).toBeInTheDocument();
+    expect(screen.getByText("Permitido")).toBeInTheDocument();
     expect(document.body.innerHTML).not.toMatch(/\b28\d{8}\b/);
   });
 });

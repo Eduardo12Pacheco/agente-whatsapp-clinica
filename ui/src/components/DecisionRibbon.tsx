@@ -119,7 +119,7 @@ export function DecisionRibbon({
     >
       <span className="sr-only">{t("decision.label")}</span>
       <div
-        className="hidden flex-wrap items-center gap-1 @min-[700px]:flex"
+        className="hidden flex-wrap items-center gap-1 @min-[640px]:flex"
         data-testid={`${testId}-full`}
       >
         <Chip
@@ -192,7 +192,7 @@ export function DecisionRibbon({
         </Chip>
       </div>
       <div
-        className="flex flex-wrap items-center gap-1 type-caption text-text-muted @min-[700px]:hidden"
+        className="flex flex-wrap items-center gap-1 type-caption text-text-muted @min-[640px]:hidden"
         data-testid={`${testId}-compact`}
       >
         <Chip

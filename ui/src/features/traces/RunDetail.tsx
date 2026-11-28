@@ -1,8 +1,12 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router";
+
 import { Badge } from "@/components/Badge";
 import { Card, CardHeader } from "@/components/Card";
 import { TraceTimeline, type TraceStep } from "@/components/TraceTimeline";
 import { t } from "@/i18n/es-EC";
 import { formatDuration, formatNumber } from "@/lib/format";
+import { approvalRuleLabel, policyDecisionLabel, toolLabel } from "@/lib/labels";
 
 import type { TraceRecord } from "./queries";
 
@@ -24,7 +28,13 @@ function decisionTone(decision: string): "success" | "danger" | "warning" {
 
 /** Trace header chips, timeline and redacted policy decisions (S65). */
 export function RunDetail({ trace }: { trace: TraceRecord }) {
+  const location = useLocation();
   const steps = toTimelineSteps(trace);
+  useEffect(() => {
+    const anchor = location.hash.replace("#", "");
+    if (!anchor) return;
+    document.getElementById(anchor)?.scrollIntoView({ block: "center" });
+  }, [location.hash, trace.run_id]);
   const decisions = trace.policy?.decisions ?? [];
   const tokens = (trace.input_tokens ?? 0) + (trace.output_tokens ?? 0);
 
@@ -32,9 +42,7 @@ export function RunDetail({ trace }: { trace: TraceRecord }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="neutral">{t("traces.chip.model", { model: trace.model })}</Badge>
-        <Badge tone="neutral">
-          {t("traces.chip.tokens", { count: formatNumber(tokens) })}
-        </Badge>
+        <Badge tone="neutral">{t("traces.chip.tokens", { count: formatNumber(tokens) })}</Badge>
         <Badge tone="neutral">{formatDuration(trace.duration_ms)}</Badge>
         <Badge tone="neutral">{t("traces.chip.nodes", { count: steps.length })}</Badge>
       </div>
@@ -55,11 +63,15 @@ export function RunDetail({ trace }: { trace: TraceRecord }) {
                 key={`${decision.tool}-${index}`}
                 className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-2 last:border-0 last:pb-0"
               >
-                <span className="type-mono type-small text-text">{decision.tool}</span>
-                <Badge tone={decisionTone(decision.decision)}>{decision.decision}</Badge>
+                <span className="type-small text-text">{toolLabel(decision.tool)}</span>
+                <span className="type-mono type-caption text-text-subtle">{decision.tool}</span>
+                <Badge tone={decisionTone(decision.decision)}>
+                  {policyDecisionLabel(decision.decision)}
+                </Badge>
                 {decision.rule ? (
                   <span className="type-caption text-text-muted">
-                    {t("traces.policyRule")}: {decision.rule}
+                    {t("traces.policyRule")}: {approvalRuleLabel(decision.rule)}{" "}
+                    <span className="font-mono text-text-subtle">{decision.rule}</span>
                   </span>
                 ) : null}
                 {decision.code ? (
