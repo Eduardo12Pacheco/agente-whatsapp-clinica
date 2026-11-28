@@ -1,0 +1,11 @@
+# Gitleaks configuration. The default ruleset stays fully enabled.
+[extend]
+useDefault = true
+
+# Fake credentials used as literal request fixtures in the API integration tests.
+# An allowlist entry only exempts a finding when both the path and the value match.
+[[allowlists]]
+description = "Fake credentials used as request fixtures in API integration tests"
+condition = "AND"
+paths = ['''^tests/integration/api/test_(roles_matrix|settings)\.py$''']
+regexes = ['''otra-clave-123''', '''sk-test-secret-1234567890''']
