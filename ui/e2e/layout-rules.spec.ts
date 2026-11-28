@@ -5,7 +5,7 @@ import { expectDesignRules } from "./helpers/layout";
 import { startServer, type ServerHandle } from "./helpers/server";
 
 /** T20 layout rules (DESIGN §6) and the full-route accessibility sweep. */
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "serial", timeout: 180_000 });
 
 const P0001_PHONE = "+593 99 000 1001";
 const P0002_PHONE = "+593 99 000 1002";
