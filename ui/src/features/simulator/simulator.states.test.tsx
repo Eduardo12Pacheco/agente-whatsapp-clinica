@@ -315,6 +315,11 @@ describe("SimulatorPage states", () => {
     const shortId = screen.getByTitle("conv_01ABCDEFGH");
     expect(shortId).toHaveAttribute("title", "conv_01ABCDEFGH");
 
+    await user.click(screen.getByRole("button", { name: "Rechazar" }));
+    expect(await screen.findByLabelText("Motivo del rechazo")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirmar rechazo" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+
     await user.click(screen.getByRole("button", { name: "Aprobar" }));
     await waitFor(() => expect(screen.queryByTestId("simulator-approval")).not.toBeInTheDocument());
     expect(await screen.findByText("Su cita fue cancelada.")).toBeInTheDocument();
