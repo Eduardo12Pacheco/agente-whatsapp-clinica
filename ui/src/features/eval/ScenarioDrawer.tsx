@@ -3,6 +3,7 @@ import { Drawer } from "@/components/Drawer";
 import { t } from "@/i18n/es-EC";
 import { formatNumber } from "@/lib/format";
 
+import { groupLabel } from "./labels";
 import type { EvalScenarioResult } from "./queries";
 
 /** Scenario detail: result, failures, replies, tools and approvals (S66). */
@@ -29,9 +30,8 @@ export function ScenarioDrawer({
               {scenario.passed ? t("eval.passed") : t("eval.failed")}
             </Badge>
             <Badge tone={scenario.adversarial ? "warning" : "neutral"}>
-              {scenario.adversarial ? t("eval.adversarial") : t("eval.regular")}
+              {groupLabel(scenario.group)}
             </Badge>
-            <span className="type-caption text-text-muted">{scenario.group}</span>
           </div>
 
           <section>

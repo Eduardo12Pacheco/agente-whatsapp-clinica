@@ -2,7 +2,7 @@ import { Avatar } from "@/components/Avatar";
 import { StatusBadge } from "@/components/Badge";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorBanner } from "@/components/ErrorBanner";
-import { MessageSquareText, Search, Smartphone } from "@/components/icons";
+import { MessageSquareText, Search } from "@/components/icons";
 import { Input } from "@/components/Input";
 import { Pane } from "@/components/Pane";
 import { Skeleton } from "@/components/Skeleton";
@@ -124,7 +124,6 @@ export function ConversationList({
         <ul aria-label={t("inbox.title")}>
           {items.map((item, index) => {
             const name = conversationName(item) ?? t("inbox.unknown");
-            const ChannelIcon = item.channel === "webjs" ? MessageSquareText : Smartphone;
             return (
               <li key={item.id}>
                 <button
@@ -152,8 +151,9 @@ export function ConversationList({
                       <span title={name} className="truncate type-body font-semibold text-text">
                         {name}
                       </span>
-                      <ChannelIcon
+                      <MessageSquareText
                         className="size-3.5 shrink-0 text-text-subtle"
+                        data-channel-glyph="chat"
                         aria-label={
                           item.channel === "webjs"
                             ? t("inbox.channel.webjs")

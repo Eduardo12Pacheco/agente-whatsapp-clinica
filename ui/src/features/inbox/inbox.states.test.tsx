@@ -9,7 +9,7 @@ import { ConversationList } from "./ConversationList";
 import { ConversationPane } from "./ConversationPane";
 import { countByFilter } from "./filters";
 import { PatientTab } from "./PatientTab";
-import type { ConversationDetail } from "./queries";
+import type { ConversationDetail, ConversationSummary } from "./queries";
 import { TicketTab } from "./TicketTab";
 
 const conversation: ConversationDetail = {
@@ -122,6 +122,22 @@ describe("ConversationList states", () => {
     renderWithQuery(<ConversationList {...base} loading={false} error onRetry={onRetry} />);
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(onRetry).toHaveBeenCalled();
+  });
+
+  it("uses a chat glyph for the channel, not a phone outline", () => {
+    renderWithQuery(
+      <ConversationList
+        {...base}
+        items={[conversation as unknown as ConversationSummary]}
+        counts={countByFilter([conversation as unknown as ConversationSummary])}
+        loading={false}
+        error={false}
+      />,
+    );
+
+    const channel = screen.getByLabelText("Simulador");
+    expect(channel).toHaveAttribute("data-channel-glyph", "chat");
+    expect(channel.getAttribute("class") ?? "").toContain("lucide-message-square-text");
   });
 });
 

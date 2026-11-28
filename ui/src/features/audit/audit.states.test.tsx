@@ -19,17 +19,27 @@ vi.mock("@/lib/auth", () => ({
   }),
 }));
 
+const conversationId = "conv_01M8S5B64W3HVW4W80W3XFY3EO";
+
 const entry = {
   seq: 3,
   ts: "2026-12-01T09:05:00-05:00",
   actor_type: "agent",
   actor_id: "conversation",
   event: "approval.requested",
-  conversation_id: "conv_01",
+  conversation_id: conversationId,
   target: "P0001",
   details: { rule: "cancel_lt_24h" },
   prev_hash: "a".repeat(64),
   hash: "b".repeat(64),
+};
+
+const patientEntry = {
+  ...entry,
+  seq: 4,
+  actor_type: "patient",
+  actor_id: conversationId,
+  event: "message.inbound",
 };
 
 type Handler = (url: URL, init?: RequestInit) => Response | Promise<Response>;
@@ -70,7 +80,7 @@ function renderPage() {
 }
 
 const verifyOk = () => json({ ok: true, count: 1284, first_broken_seq: null, reason: null });
-const list = () => json({ items: [entry], next_cursor: null });
+const list = (items = [entry]) => () => json({ items, next_cursor: null });
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -109,13 +119,13 @@ describe("AuditPage states", () => {
   it("renders rows, filters by event and opens the event drawer", async () => {
     const user = userEvent.setup();
     mockFetch({
-      "GET /api/v1/audit": list,
+      "GET /api/v1/audit": list(),
       "GET /api/v1/audit/verify": verifyOk,
     });
     renderPage();
 
     expect(await screen.findByText("approval.requested")).toBeInTheDocument();
-    expect(screen.getByText("bbbbbbbbbbbb")).toBeInTheDocument();
+    expect(screen.getByText("bbbbbbbb")).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Evento"), "approval.requested");
     await waitFor(() => {
@@ -131,7 +141,7 @@ describe("AuditPage states", () => {
 
   it("shows the chain count but no verify/export controls for recepcion", async () => {
     mockFetch({
-      "GET /api/v1/audit": list,
+      "GET /api/v1/audit": list(),
       "GET /api/v1/audit/verify": verifyOk,
     });
     renderPage();
@@ -143,12 +153,38 @@ describe("AuditPage states", () => {
   it("shows verify and export controls for admins", async () => {
     auth.role = "admin";
     mockFetch({
-      "GET /api/v1/audit": list,
+      "GET /api/v1/audit": list(),
       "GET /api/v1/audit/verify": verifyOk,
     });
     renderPage();
     expect(await screen.findByText("Cadena íntegra · 1.284 eventos")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Verificar cadena" })).toBeInTheDocument();
     expect(screen.getByText("Exportar CSV")).toBeInTheDocument();
+  });
+
+  it("shortens conversation and hash ids with tooltip and copy (DESIGN §9)", async () => {
+    mockFetch({
+      "GET /api/v1/audit": list(),
+      "GET /api/v1/audit/verify": verifyOk,
+    });
+    renderPage();
+
+    const shortConversation = await screen.findByTitle(conversationId);
+    expect(shortConversation).toHaveTextContent("conv_01M");
+    expect(screen.queryByText(conversationId)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "conv_01M" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "bbbbbbbb" })).toBeInTheDocument();
+  });
+
+  it("never shows the conversation id as the patient actor", async () => {
+    mockFetch({
+      "GET /api/v1/audit": list([patientEntry]),
+      "GET /api/v1/audit/verify": verifyOk,
+    });
+    renderPage();
+
+    expect(await screen.findByText("message.inbound")).toBeInTheDocument();
+    expect(screen.getByText("Paciente")).toBeInTheDocument();
+    expect(screen.queryByText(conversationId)).not.toBeInTheDocument();
   });
 });

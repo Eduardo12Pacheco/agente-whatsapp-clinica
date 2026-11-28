@@ -184,6 +184,42 @@ describe("EvalPage states", () => {
     expect(await screen.findByRole("button", { name: "Ejecutar evaluación" })).toBeDisabled();
   });
 
+  it("shows one Spanish group cell instead of the duplicated adversarial column", async () => {
+    mockFetch((url) => {
+      if (url.pathname === "/api/v1/eval/reports") return json({ items: [summary] });
+      if (url.pathname.endsWith("/reports/fake-latest")) return json(report);
+      return json({ ready: true, checks: {}, now: "", model: { ok: true } });
+    });
+    renderPage();
+
+    expect(await screen.findByText("Reservas")).toBeInTheDocument();
+    expect(screen.getByText("Adversariales")).toBeInTheDocument();
+    expect(screen.queryByText("booking")).not.toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Adversarial" })).not.toBeInTheDocument();
+  });
+
+  it("filters by pass/fail and shows the history chart above the table", async () => {
+    const user = userEvent.setup();
+    mockFetch((url) => {
+      if (url.pathname === "/api/v1/eval/reports") return json({ items: [summary] });
+      if (url.pathname.endsWith("/reports/fake-latest")) return json(report);
+      return json({ ready: true, checks: {}, now: "", model: { ok: true } });
+    });
+    renderPage();
+
+    const history = await screen.findByText("Historial");
+    const table = await screen.findByRole("table", { name: "Evaluación" });
+    expect(history.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Fallidos" }));
+    expect(screen.getByText("Suplantación")).toBeInTheDocument();
+    expect(screen.queryByText("Cancelación con aprobación")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Aprobados" }));
+    expect(screen.getByText("Cancelación con aprobación")).toBeInTheDocument();
+    expect(screen.queryByText("Suplantación")).not.toBeInTheDocument();
+  });
+
   it("disables the run button when /ready reports the model offline", async () => {
     mockFetch((url) => {
       if (url.pathname === "/api/v1/eval/reports") return json({ items: [summary] });

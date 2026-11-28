@@ -8,7 +8,8 @@ import { Input } from "@/components/Input";
 import { Select } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
 import { Table, TBody, TD, TH, THead, TR, TableEmpty } from "@/components/Table";
-import { ScrollText, Download } from "@/components/icons";
+import { ScrollText, Download, MessageSquareText } from "@/components/icons";
+import { ShortId } from "@/components/ShortId";
 import { t, type I18nKey } from "@/i18n/es-EC";
 import { useAuth } from "@/lib/auth";
 import { formatDayTime } from "@/lib/format";
@@ -149,27 +150,40 @@ export function AuditPage() {
                   >
                     <TD className="whitespace-nowrap">{formatDayTime(entry.ts)}</TD>
                     <TD className="whitespace-nowrap">
-                      {actorLabel(entry.actor_type)}
-                      <span className="ml-2 type-caption text-text-muted">{entry.actor_id}</span>
+                      {entry.actor_type === "patient" ? (
+                        t("audit.actor.patient")
+                      ) : (
+                        <>
+                          {actorLabel(entry.actor_type)}
+                          <span className="ml-2 type-caption text-text-muted">
+                            {entry.actor_id}
+                          </span>
+                        </>
+                      )}
                     </TD>
                     <TD className="type-mono">{entry.event}</TD>
                     <TD>
                       {entry.conversation_id ? (
-                        <Link
-                          to={`/bandeja/${entry.conversation_id}`}
+                        <span
+                          className="flex items-center gap-1"
                           onClick={(event) => event.stopPropagation()}
-                          className="type-mono text-[var(--accent)] underline"
                         >
-                          {entry.conversation_id}
-                        </Link>
+                          <ShortId value={entry.conversation_id} />
+                          <Link
+                            to={`/bandeja/${entry.conversation_id}`}
+                            title={t("audit.openConversation")}
+                            aria-label={t("audit.openConversation")}
+                            className="inline-flex size-7 items-center justify-center rounded-[var(--radius-input)] text-text-muted hover:bg-[var(--surface-2)] hover:text-text focus-visible:outline-none focus-visible:ring-[var(--focus-ring)]"
+                          >
+                            <MessageSquareText className="size-3.5" aria-hidden="true" />
+                          </Link>
+                        </span>
                       ) : (
                         "—"
                       )}
                     </TD>
                     <TD>
-                      <span className="type-mono" title={entry.hash}>
-                        {entry.hash.slice(0, 12)}
-                      </span>
+                      <ShortId value={entry.hash} />
                     </TD>
                   </TR>
                 ))

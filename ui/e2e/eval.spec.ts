@@ -36,8 +36,11 @@ test.describe("evaluation", () => {
     await expect(page.getByText("0", { exact: true }).first()).toBeVisible();
 
     await expect(page.getByText("1–20 de 60")).toBeVisible({ timeout: 20_000 });
-    await page.getByLabel("Filtro").click();
-    await page.getByRole("option", { name: "Adversariales", exact: true }).click();
+    await page.getByRole("button", { name: "Adversariales", exact: true }).click();
+    await expect(page.getByText("1–19 de 19")).toBeVisible();
+    await page.getByRole("button", { name: "Fallidos", exact: true }).click();
+    await expect(page.getByText("0–0 de 0")).toBeVisible();
+    await page.getByRole("button", { name: "Todos", exact: true }).first().click();
     await expect(page.getByText("1–19 de 19")).toBeVisible();
 
     await page.getByRole("row", { name: /A01/ }).first().click();

@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { FlaskConical, Play } from "@/components/icons";
 import { useReady } from "@/api/queries";
 import { t } from "@/i18n/es-EC";
+import { cn } from "@/lib/cn";
 import { useAuth } from "@/lib/auth";
 import { formatDayTime } from "@/lib/format";
 
@@ -23,12 +24,65 @@ import {
   type EvalScenarioResult,
 } from "./queries";
 
+type ResultFilter = "all" | "passed" | "failed";
+type KindFilter = "all" | "adversarial" | "regular";
+
+const RESULT_FILTERS: { value: ResultFilter; label: string }[] = [
+  { value: "all", label: t("eval.filter.all") },
+  { value: "passed", label: t("eval.filter.passed") },
+  { value: "failed", label: t("eval.filter.failed") },
+];
+
+const KIND_FILTERS: { value: KindFilter; label: string }[] = [
+  { value: "all", label: t("eval.filter.all") },
+  { value: "adversarial", label: t("eval.filter.adversarial") },
+  { value: "regular", label: t("eval.filter.regular") },
+];
+
+function FilterPills<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="type-caption text-text-subtle">{label}</span>
+      <div className="flex flex-wrap gap-1" role="group" aria-label={label}>
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={value === option.value}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "inline-flex h-7 items-center rounded-[var(--radius-pill)] px-2.5 type-caption transition-colors",
+              value === option.value
+                ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                : "bg-[var(--surface-2)] text-text-muted hover:text-text",
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Evaluación: last-report KPIs, scenario table, history and a fake/current run (S66). */
 export function EvalPage() {
   const { user } = useAuth();
   const ready = useReady();
   const [selectedReportId, setSelectedReportId] = useState<string | undefined>(undefined);
   const [selectedScenario, setSelectedScenario] = useState<EvalScenarioResult | null>(null);
+  const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
+  const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [running, setRunning] = useState(false);
   const [runId, setRunId] = useState<string | undefined>(undefined);
   const [progress, setProgress] = useState<EvalProgress | null>(null);
@@ -42,6 +96,16 @@ export function EvalPage() {
   const reportId = selectedReportId ?? (finished ? runId : undefined) ?? latest?.id;
   const report = useEvalReport(reportId);
   const runEval = useRunEval();
+  const filteredScenarios = useMemo(() => {
+    const scenarios = report.data?.scenarios ?? [];
+    return scenarios.filter((scenario) => {
+      if (resultFilter === "passed" && !scenario.passed) return false;
+      if (resultFilter === "failed" && scenario.passed) return false;
+      if (kindFilter === "adversarial" && !scenario.adversarial) return false;
+      if (kindFilter === "regular" && scenario.adversarial) return false;
+      return true;
+    });
+  }, [report.data, resultFilter, kindFilter]);
 
   useEffect(() => {
     if (!running || typeof EventSource === "undefined") return;
@@ -173,19 +237,35 @@ export function EvalPage() {
 
             <StatCards metrics={report.data?.metrics ?? latest.metrics} />
 
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <FilterPills
+                label={t("eval.filter.result")}
+                value={resultFilter}
+                options={RESULT_FILTERS}
+                onChange={setResultFilter}
+              />
+              <FilterPills
+                label={t("eval.filter.kind")}
+                value={kindFilter}
+                options={KIND_FILTERS}
+                onChange={setKindFilter}
+              />
+            </div>
+
+            <HistoryCharts reports={reports.data?.items ?? []} />
+
             {report.isError ? (
               <ErrorBanner onRetry={() => void report.refetch()} />
             ) : report.isLoading ? (
               <Skeleton lines={6} label={t("eval.loading")} />
             ) : report.data ? (
               <ScenarioTable
-                scenarios={report.data.scenarios}
+                key={`${reportId}-${resultFilter}-${kindFilter}`}
+                scenarios={filteredScenarios}
                 selectedId={selectedScenario?.id}
                 onSelect={setSelectedScenario}
               />
             ) : null}
-
-            <HistoryCharts reports={reports.data?.items ?? []} />
           </>
         )}
       </div>
