@@ -11,6 +11,8 @@ import {
   formatNumber,
   formatPercent,
   formatPercentValue,
+  formatShortDateTime,
+  formatLatencyAxis,
   shortId,
 } from "./format";
 
@@ -69,5 +71,22 @@ describe("shortId", () => {
   it("keeps the first eight characters of an id", () => {
     expect(shortId("conv_01M8S5B600S6HBBX9TP2D90NAT")).toBe("conv_01M");
     expect(shortId("run_01")).toBe("run_01");
+  });
+});
+
+
+describe("chart formatting", () => {
+  it("labels history points with distinct date and time", () => {
+    const first = formatShortDateTime("2026-11-23T03:28:34Z");
+    const second = formatShortDateTime("2026-11-23T03:30:05Z");
+    expect(first).toBe("22 nov, 22:28");
+    expect(second).toBe("22 nov, 22:30");
+    expect(first).not.toBe(second);
+  });
+
+  it("keeps a single millisecond unit on the latency axis", () => {
+    expect(formatLatencyAxis(0)).toBe("0 ms");
+    expect(formatLatencyAxis(2_500)).toBe("2.500 ms");
+    expect(formatLatencyAxis(9_804.6)).toBe("9.805 ms");
   });
 });

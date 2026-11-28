@@ -61,6 +61,19 @@ export function formatDateTime(value: string | Date): string {
 export function formatDayTime(value: string | Date): string {
   return formatDateTime(value);
 }
+/** "22 nov, 22:30" for chart axes that need date and time without the year. */
+export function formatShortDateTime(value: string | Date): string {
+  const parts = clinicParts(value);
+  return `${parts.day} ${MONTHS_SHORT[parts.month - 1] ?? ""}, ${pad(parts.hours)}:${pad(
+    parts.minutes,
+  )}`;
+}
+
+/** One fixed unit for a latency axis: "9.804 ms" (T31/WP-8). */
+export function formatLatencyAxis(ms: number): string {
+  const safe = Number.isFinite(ms) ? Math.max(0, ms) : 0;
+  return `${formatNumber(Math.round(safe))} ms`;
+}
 
 /** "1 dic 2026" in clinic-local time; date-only values stay on the intended day. */
 export function formatDate(value: string | Date): string {

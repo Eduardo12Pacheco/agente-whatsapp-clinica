@@ -11,28 +11,14 @@ import {
 
 import { Card, CardHeader } from "@/components/Card";
 import { t } from "@/i18n/es-EC";
-import { formatDateTime, formatLatency, formatPercentValue } from "@/lib/format";
+import { formatLatency, formatPercentValue } from "@/lib/format";
 
+import { buildHistoryPoints, latencyAxisTick } from "./history";
 import type { EvalReportSummary } from "./queries";
-
-type Point = { label: string; success: number; p95: number };
-
-function buildPoints(reports: EvalReportSummary[]): Point[] {
-  return [...reports]
-    .filter((report): report is EvalReportSummary & { generated_at: string } =>
-      Boolean(report.generated_at),
-    )
-    .sort((left, right) => Date.parse(left.generated_at) - Date.parse(right.generated_at))
-    .map((report) => ({
-      label: formatDateTime(report.generated_at),
-      success: (report.metrics.task_success_rate ?? 0) * 100,
-      p95: report.metrics.latency_p95_ms ?? 0,
-    }));
-}
 
 /** Two accessible history charts: success rate and p95 latency (S66). */
 export function HistoryCharts({ reports }: { reports: EvalReportSummary[] }) {
-  const points = useMemo(() => buildPoints(reports), [reports]);
+  const points = useMemo(() => buildHistoryPoints(reports), [reports]);
   if (points.length === 0) return null;
 
   return (
@@ -42,9 +28,15 @@ export function HistoryCharts({ reports }: { reports: EvalReportSummary[] }) {
         <div>
           <h4 className="type-label mb-2 text-text-subtle">{t("eval.history.success")}</h4>
           <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+            <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--text-subtle)" />
+              <XAxis
+                dataKey="label"
+                interval={0}
+                tick={{ fontSize: 10 }}
+                height={28}
+                stroke="var(--text-subtle)"
+              />
               <YAxis
                 domain={[0, 100]}
                 tick={{ fontSize: 11 }}
@@ -74,13 +66,20 @@ export function HistoryCharts({ reports }: { reports: EvalReportSummary[] }) {
         <div>
           <h4 className="type-label mb-2 text-text-subtle">{t("eval.history.p95")}</h4>
           <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+            <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--text-subtle)" />
+              <XAxis
+                dataKey="label"
+                interval={0}
+                tick={{ fontSize: 10 }}
+                height={28}
+                stroke="var(--text-subtle)"
+              />
               <YAxis
+                width={64}
                 tick={{ fontSize: 11 }}
                 stroke="var(--text-subtle)"
-                tickFormatter={(value: number) => formatLatency(value)}
+                tickFormatter={latencyAxisTick}
               />
               <Tooltip
                 formatter={(value) => formatLatency(Number(value))}
