@@ -15,6 +15,7 @@ from clinic_whatsapp_agent.application.eval.scenario import load_scenarios
 
 
 @pytest.mark.integration
+@pytest.mark.timeout(180)  # the test enforces the 120 s budget itself (S83)
 async def test_fake_suite_runs_all_scenarios_with_zero_leaks(tmp_path: Path) -> None:
     scenarios = load_scenarios(Path("evals/scenarios"))
     assert len(scenarios) == 60
