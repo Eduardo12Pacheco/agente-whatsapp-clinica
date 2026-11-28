@@ -40,11 +40,11 @@ test.describe("inbox", () => {
     await expect(page).toHaveURL(new RegExp(`/bandeja/${first.conversation_id}`));
 
     await expect(page.getByText("Hola, quiero consultar mis citas")).toBeVisible();
-    const details = page.getByRole("button", { name: "Ver detalles" }).first();
-    await expect(details).toBeVisible();
-    await details.click();
-    await expect(page.getByText("get_my_appointments: denegado")).toBeVisible();
-    await expect(page.getByText("Argumentos")).toBeVisible();
+    await expect(page.getByText("Guard de entrada ✓").first()).toBeVisible();
+    await expect(page.getByText(/Intención «/).first()).toBeVisible();
+    const toolChip = page.getByRole("link", { name: /Herramienta Consultar mis citas/ }).first();
+    await expect(toolChip).toBeVisible();
+    await expect(toolChip).toHaveAttribute("href", /\/trazas\/run_\w+#paso-\d+$/);
 
     await postSimulator(page, server, {
       phone: P0001_PHONE,
@@ -69,7 +69,9 @@ test.describe("inbox", () => {
     const operatorText = "Le confirmo que recepción revisa su solicitud.";
     await composer.fill(operatorText);
     await composer.press("Enter");
-    await expect(page.locator('[data-variant="operator"]').filter({ hasText: operatorText })).toBeVisible();
+    await expect(
+      page.locator('[data-variant="operator"]').filter({ hasText: operatorText }),
+    ).toBeVisible();
     await expect(page.locator('[data-variant="operator"]')).toHaveCount(1);
 
     const conversationUrl = page.url();
@@ -114,9 +116,10 @@ test.describe("inbox", () => {
       .evaluate((element) => (element as HTMLElement).blur());
     await page.keyboard.press("j");
     await expect(page).toHaveURL(/\/bandeja\/conv_/);
-    await expect(
-      page.getByRole("button", { name: /Carlos Andrés Mejía Loor/ }),
-    ).toHaveAttribute("data-active", "true");
+    await expect(page.getByRole("button", { name: /Carlos Andrés Mejía Loor/ })).toHaveAttribute(
+      "data-active",
+      "true",
+    );
   });
 
   test("clinician sees the P3 card and recepcion does not", async ({ browser, page }) => {

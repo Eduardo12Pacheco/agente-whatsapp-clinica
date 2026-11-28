@@ -134,7 +134,7 @@ test.describe("screenshots and demo media", () => {
     await capture(page, "auditoria");
 
     await page.goto(`${server.baseURL}/trazas/${runId}`);
-    await expect(page.getByText("ingest", { exact: true })).toBeVisible();
+    await expect(page.getByText("Entrada del mensaje", { exact: true })).toBeVisible();
     await capture(page, "trazas");
 
     await page.goto(`${server.baseURL}/evaluacion`);

@@ -78,7 +78,7 @@ test.describe("clinic journeys", () => {
 
     await page.goto(`${server.baseURL}/aprobaciones`);
     await expect(page.getByText("Riesgo alto")).toBeVisible();
-    await expect(page.getByText("Regla: cancel_lt_24h")).toBeVisible();
+    await expect(page.getByText("Regla: Cancelación con menos de 24 h")).toBeVisible();
     await page.getByRole("button", { name: "Aprobar" }).click();
     await expect(page.getByTestId("approval-card")).toHaveCount(0, { timeout: 15_000 });
 
@@ -119,9 +119,9 @@ test.describe("clinic journeys", () => {
     ).toBeVisible();
 
     await conversationPane.getByRole("button", { name: "Devolver al agente" }).click();
-    await expect(
-      conversationPane.getByRole("button", { name: "Tomar conversación" }),
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(conversationPane.getByRole("button", { name: "Tomar conversación" })).toBeVisible({
+      timeout: 10_000,
+    });
   });
 
   test("media: voice notes are transcribed and locations pick the nearest branch", async ({

@@ -30,9 +30,10 @@ test.describe("traces", () => {
     await expect(run).toBeVisible({ timeout: 10_000 });
     await run.click();
 
-    await expect(page.getByText("ingest", { exact: true })).toBeVisible();
-    await expect(page.getByText("agent", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText("tool_gate", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Entrada del mensaje", { exact: true })).toBeVisible();
+    await expect(page.getByText("Modelo de lenguaje", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Herramienta", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/state fields updated/)).toHaveCount(0);
 
     const bars = page.locator('[data-testid="trace-duration-bar"]');
     await expect(bars.first()).toBeVisible();

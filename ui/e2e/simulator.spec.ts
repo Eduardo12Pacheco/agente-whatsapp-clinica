@@ -28,7 +28,27 @@ test.describe("whatsapp simulator", () => {
     await page.getByRole("button", { name: /Agendar con verificación/ }).click();
     await expect(page.getByText(/Fecha y hora:/)).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Verificado · P0002")).toBeVisible();
+    await expect(page.getByText("Cadena de decisión")).toBeVisible();
+    await expect(page.getByText("Guard de entrada ✓").first()).toBeVisible();
+    await expect(page.getByText(/Herramienta Buscar horarios/).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Abrir en Bandeja" })).toBeVisible();
+  });
+
+  test("shows the live decision chain and approves an inline request", async ({ page }) => {
+    await page.getByRole("button", { name: /Cancelación con aprobación/ }).click();
+    const card = page.getByTestId("simulator-approval");
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card.getByText("Aprobación pendiente")).toBeVisible();
+    await expect(card.getByText(/Cancelación con menos de 24 h/)).toBeVisible();
+    await expect(page.getByText("Cadena de decisión")).toBeVisible();
+    await expect(page.getByText(/Herramienta Cancelar cita · aprobación/).first()).toBeVisible();
+    await expect(page.getByText("Sin eventos todavía.")).toHaveCount(0);
+
+    await card.getByRole("button", { name: "Aprobar" }).click();
+    await expect(page.getByTestId("simulator-approval")).toHaveCount(0, {
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/Su cita fue cancelada/)).toBeVisible({ timeout: 15_000 });
   });
 
   test("voice and location presets produce patient bubbles and answers", async ({ page }) => {
@@ -37,9 +57,9 @@ test.describe("whatsapp simulator", () => {
 
     await page.getByRole("button", { name: "Adjuntar" }).click();
     await page.getByRole("menuitem", { name: "Nota de voz: horarios del sábado" }).click();
-    await expect(
-      page.getByText("Transcripción: ¿A qué hora abren los sábados?"),
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("Transcripción: ¿A qué hora abren los sábados?")).toBeVisible({
+      timeout: 10_000,
+    });
     await expect(page.locator('[data-sender="agent"]').first()).toBeVisible();
 
     await page.getByRole("button", { name: "Adjuntar" }).click();
