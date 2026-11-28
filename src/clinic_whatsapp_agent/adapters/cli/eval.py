@@ -208,7 +208,14 @@ def eval_command(  # noqa: PLR0912, PLR0913, PLR0915 - CLI surface mirrors the p
     model: str = typer.Option("fake", "--model", help="fake, ollama or openai."),
     group: str | None = typer.Option(None, "--group", help="Only run one scenario group."),
     scenario: str | None = typer.Option(None, "--scenario", help="Only run one scenario id."),
-    out: Path | None = typer.Option(None, "--out", help="Report path (eval-report.json)."),
+    out: Path | None = typer.Option(
+        None,
+        "--out",
+        help=(
+            "Report path. Defaults to <data dir>/eval/<mode>.json; pass an evals/reports "
+            "path to refresh the committed report deliberately."
+        ),
+    ),
     gate: bool = typer.Option(False, "--gate", help="Exit 1 unless the fake suite is perfect."),
     write_docs: bool = typer.Option(
         False, "--write-docs", help="Regenerate docs/EVAL.md from evals/reports/*.json."
@@ -279,7 +286,7 @@ def eval_command(  # noqa: PLR0912, PLR0913, PLR0915 - CLI surface mirrors the p
         version=__version__,
     )
     _print_groups(report)
-    target = out or (reports_dir / _report_file(selected_mode))
+    target = out or (base.home / "eval" / _report_file(selected_mode))
     write_report(target, report)
     typer.echo(f"Reporte escrito: {target}")
     if gate:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -144,6 +145,22 @@ def test_cli_gate_exits_one_with_a_sabotaged_factory(
 
     assert result.exit_code == 1, result.output
     assert "gate:" in result.output
+
+
+def test_default_eval_run_writes_to_the_data_dir_and_keeps_the_committed_report(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    committed = Path("evals/reports/fake-latest.json")
+    before = hashlib.sha256(committed.read_bytes()).hexdigest()
+    home = tmp_path / "home"
+    monkeypatch.setenv("CLINIC_HOME", str(home))
+    monkeypatch.setattr(eval_module, "EvalHarnessFactory", lambda *a, **k: _FakeFactory())
+
+    result = CliRunner().invoke(app, ["eval", "--model", "fake", "--limit", "1"])
+
+    assert result.exit_code == 0, result.output
+    assert (home / "eval" / "fake-latest.json").is_file()
+    assert hashlib.sha256(committed.read_bytes()).hexdigest() == before
 
 
 def _report_with_leak() -> Mapping[str, Any]:
