@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Badge, RiskBadge, StatusBadge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card, CardHeader } from "@/components/Card";
+import { CountdownRing } from "@/components/CountdownRing";
 import { DecisionRibbon } from "@/components/DecisionRibbon";
 import { EmptyState } from "@/components/EmptyState";
 import { Inbox } from "@/components/icons";
@@ -93,6 +94,8 @@ function InlineApproval({
   const [reason, setReason] = useState("");
   const [error, setError] = useState(false);
   const expires = approval.expires_at ? new Date(approval.expires_at).getTime() : now;
+  const requested = approval.requested_at ? new Date(approval.requested_at).getTime() : expires;
+  const total = Math.max(1, expires - requested);
   const remaining = Math.max(0, expires - now);
   const busy = approve.isPending || reject.isPending;
   const submitReject = () => {
@@ -121,14 +124,21 @@ function InlineApproval({
         {approvalRuleLabel(approval.rule)} ·{" "}
         <span className="font-mono text-text-subtle">{approval.rule ?? "—"}</span>
       </p>
-      <Volatile
-        className={cn(
-          "tabular type-mono text-text",
-          remaining < 5 * 60 * 1000 && "text-[var(--danger)]",
-        )}
-      >
-        {t("approvals.countdown", { countdown: formatCountdown(remaining) })}
-      </Volatile>
+      <div className="flex items-center gap-2">
+        <CountdownRing
+          remaining={remaining}
+          total={total}
+          testId="simulator-countdown-ring"
+        />
+        <Volatile
+          className={cn(
+            "tabular type-mono text-text",
+            remaining < 5 * 60 * 1000 && "text-[var(--danger)]",
+          )}
+        >
+          {t("approvals.countdown", { countdown: formatCountdown(remaining) })}
+        </Volatile>
+      </div>
       {rejecting ? (
         <div className="flex flex-col gap-2">
           <Textarea
@@ -240,7 +250,7 @@ export function OperatorView({
             {recent.length === 0 ? (
               <p className="type-small text-text-muted">{t("simulator.operator.eventsEmpty")}</p>
             ) : (
-              <ul className="flex flex-col gap-1">
+              <ul data-testid="operator-events" className="flex flex-col gap-1">
                 {recent.map((event, index) => (
                   <li
                     key={`${event.type}-${index}`}
