@@ -34,7 +34,7 @@ data classification, permissions, human approvals, guardrails, auditing and eval
 - **A complete product.** Typed SDK, `clinic-wa` CLI, REST + SSE API, React console, simulator,
   reminders, unofficial WhatsApp sidecar, bundles and installers.
 
-> **Release `v0.1.0` pending:** it is not published yet. Until then, install from source with `git clone https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica.git && uv sync --group dev --extra openai && uv run clinic-wa serve --demo --fake`.
+> **Release `v0.1.0` pending:** it is not published yet. Until then, install from source with `git clone https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica.git && cd agente-whatsapp-clinica && uv sync --group dev --extra openai && uv run clinic-wa serve --demo --fake`.
 
 ## Quickstart
 

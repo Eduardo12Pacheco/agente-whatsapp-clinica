@@ -207,6 +207,9 @@ def test_readme_states_the_pending_release_and_source_install() -> None:
         assert "git clone" in text
         assert "uv sync --group dev --extra openai" in text
         assert "clinic-wa serve --demo --fake" in text
+        source = next(line for line in text.splitlines() if "git clone" in line)
+        assert "cd agente-whatsapp-clinica" in source
+        assert source.count(" && ") <= 3
 
 
 def test_readme_does_not_claim_unbuilt_bundles_were_ci_tested() -> None:
