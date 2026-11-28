@@ -293,6 +293,7 @@ describe("AgendaPage states", () => {
     );
     renderPage();
 
+    expect(await screen.findByLabelText("Sede")).toHaveTextContent("Todas");
     await user.click(await screen.findByLabelText("Sede"));
     expect(await screen.findByRole("option", { name: "Todas" })).toBeInTheDocument();
   });

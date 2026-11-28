@@ -18,18 +18,21 @@ import { WeekGrid } from "./WeekGrid";
 import { useAgenda, useClinicCatalog } from "./queries";
 import { addDays, mondayOf, weekDates } from "./weekMath";
 
+const ALL_BRANCHES = "all";
+
 /** Agenda: read-only practitioner week view with shading and a drawer (S63). */
 export function AgendaPage() {
   const [params, setParams] = useSearchParams();
   const clock = useClock();
   const catalog = useClinicCatalog();
   const [practitionerId, setPractitionerId] = useState("D01");
-  const [branch, setBranch] = useState("");
+  const [branch, setBranch] = useState(ALL_BRANCHES);
   const [selected, setSelected] = useState<PatientAppointment | null>(null);
 
   const defaultWeek = clock.data?.now ? mondayOf(clock.data.now) : null;
   const week = params.get("week") ?? defaultWeek;
-  const agenda = useAgenda({ week, practitionerId, branch });
+  const branchFilter = branch === ALL_BRANCHES ? "" : branch;
+  const agenda = useAgenda({ week, practitionerId, branch: branchFilter });
   const data = agenda.data;
 
   const practitionerOptions = useMemo(
@@ -42,7 +45,7 @@ export function AgendaPage() {
   );
   const branchOptions = useMemo(
     () => [
-      { value: "", label: t("agenda.allBranches") },
+      { value: ALL_BRANCHES, label: t("agenda.allBranches") },
       ...(catalog.data?.branches ?? []).map((item) => ({
         value: item.code,
         label: `${item.code} · ${item.name}`,
@@ -139,7 +142,7 @@ export function AgendaPage() {
           <WeekGrid
             data={data}
             practitionerId={practitionerId}
-            branch={branch}
+            branch={branchFilter}
             nowIso={clock.data?.now}
             onOpen={setSelected}
             onToday={resetWeek}
