@@ -742,11 +742,13 @@ class ConversationService:
         self, conversation: Conversation, value: Mapping[str, Any], now: datetime
     ) -> ConversationStatus:
         handoff = value.get("handoff")
-        if isinstance(handoff, dict) and handoff:
-            return ConversationStatus.HUMAN
         verification = verification_from_dict(value.get("verification"))
+        # S17: a lockout keeps the conversation blocked (only P0 questions are
+        # answered) even though it also opens a human handoff ticket.
         if verification.status is VerificationStatus.LOCKED and is_locked(verification, now):
             return ConversationStatus.LOCKED
+        if isinstance(handoff, dict) and handoff:
+            return ConversationStatus.HUMAN
         return ConversationStatus.BOT
 
     @staticmethod

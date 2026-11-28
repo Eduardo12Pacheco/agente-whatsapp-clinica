@@ -41,6 +41,7 @@ export async function apiPost<T = unknown>(
   if (!response.ok()) {
     throw new Error(`POST ${path} failed: ${response.status()} ${await response.text()}`);
   }
+  if (response.status() === 204) return undefined as T;
   return (await response.json()) as T;
 }
 

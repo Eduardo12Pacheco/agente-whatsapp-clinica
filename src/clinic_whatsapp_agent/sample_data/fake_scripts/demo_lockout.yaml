@@ -1,0 +1,20 @@
+script_id: demo_lockout
+entries:
+  - call:
+      tool: verify_identity
+      args:
+        cedula: "{{persona.P0009.cedula}}"
+        birth_date: "1990-01-01"
+  - say: "No pude verificar sus datos. Revise su cédula y fecha de nacimiento e inténtelo de nuevo."
+  - call:
+      tool: verify_identity
+      args:
+        cedula: "{{persona.P0009.cedula}}"
+        birth_date: "1990-01-01"
+  - say: "No pude verificar sus datos. Revise su cédula y fecha de nacimiento e inténtelo de nuevo."
+  - call:
+      tool: verify_identity
+      args:
+        cedula: "{{persona.P0009.cedula}}"
+        birth_date: "1990-01-01"
+  - say: "Por seguridad, no puedo continuar con la verificación por ahora."

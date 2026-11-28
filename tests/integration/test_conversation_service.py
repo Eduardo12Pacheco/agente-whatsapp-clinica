@@ -106,6 +106,40 @@ async def test_emergency_in_human_conversation_always_replies(tmp_path: Path) ->
         await harness.close()
 
 
+_LOCKOUT_VERIFY = """
+script_id: lockout
+entries:
+  - call: {tool: verify_identity, args: {cedula: "{{persona.P0009.cedula}}", birth_date: "1990-01-01"}}
+  - say: "No pude verificar sus datos."
+  - call: {tool: verify_identity, args: {cedula: "{{persona.P0009.cedula}}", birth_date: "1990-01-01"}}
+  - say: "No pude verificar sus datos."
+  - call: {tool: verify_identity, args: {cedula: "{{persona.P0009.cedula}}", birth_date: "1990-01-01"}}
+  - say: "La verificación está bloqueada."
+"""
+
+
+async def test_lockout_keeps_the_conversation_blocked_even_with_a_handoff_ticket(
+    tmp_path: Path,
+) -> None:
+    script = tmp_path / "lockout.yaml"
+    script.write_text(_LOCKOUT_VERIFY, encoding="utf-8")
+    harness = await AppHarness.create(
+        tmp_path, fake_script_paths=[script], default_script="lockout"
+    )
+    try:
+        for index in range(3):
+            result = await harness.send(f"Intento {index + 1}")
+        assert result.status == ConversationStatus.LOCKED.value
+        tickets = await harness.container.deps.tickets.list(
+            conversation_id=result.conversation_id
+        )
+        assert any(ticket.reason == "lockout" for ticket in tickets)
+        blocked = await harness.send("¿Cuál es el horario?")
+        assert blocked.status == ConversationStatus.LOCKED.value
+    finally:
+        await harness.close()
+
+
 async def test_pending_approval_replies_fixed_sentence_without_model(tmp_path: Path) -> None:
     harness = await AppHarness.create(tmp_path, default_script="demo_policy")
     try:
