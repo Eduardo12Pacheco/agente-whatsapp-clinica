@@ -314,8 +314,8 @@ herramienta.
   comprueba Ollama y los modelos.
 - Docker Compose compila localmente `app` y el sidecar; los puertos del bloque 21000–21099 se enlazan
   solo a loopback.
-- Los bundles PyInstaller y los instaladores se prueban en su propio runner; el estado pendiente por
-  el bloqueo de facturación de GitHub Actions está en [PACKAGING.md](PACKAGING.md).
+- Los bundles PyInstaller y los instaladores se prueban en su propio runner; el estado de
+  verificación está en [PACKAGING.md](PACKAGING.md).
 - Las capturas y el GIF son un paso explícito: `make media` ejecuta `pnpm --dir ui capture` y
   sobrescribe `docs/assets/`. La suite por defecto (`pnpm --dir ui e2e`) excluye las pruebas
   `@capture`, así que puede ejecutarse sin ensuciar el árbol de trabajo.

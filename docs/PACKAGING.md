@@ -102,8 +102,7 @@ La nota de licencias completa —incluida la *bootloader exception* de PyInstall
 
 ## Estado de verificación
 
-`PENDING (external)`: el host de desarrollo es Linux y GitHub Actions está bloqueado por el límite de
-facturación de la cuenta, así que en esta ronda solo se construyó y smoke-testeó el bundle Linux.
-Los bundles `windows-x64` y `macos-arm64`, el smoke de sus instaladores y la publicación del Release
-quedan para cuando CI pueda ejecutar la matriz; no se creó ningún tag en ese estado. El bundle Linux,
-el wheel, el sdist y el flujo de instalación POSIX sí se verificaron localmente.
+Release `v0.1.0` publicada el 2026-11-28. El workflow de release construye los bundles
+`linux-x64`, `macos-arm64` y `windows-x64`, ejecuta su smoke y el de sus instaladores en cada
+sistema, y solo entonces publica el Release con el wheel, el sdist, el bundle de Compose y
+`SHA256SUMS`.
