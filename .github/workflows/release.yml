@@ -304,8 +304,8 @@ jobs:
         uses: orhun/git-cliff-action@v4.9.1
         with:
           config: cliff.toml
-          args: --latest --strip header
-          output: RELEASE_NOTES.md
+          # git-cliff-action v4 has no `output` input; the file comes from --output.
+          args: --latest --strip header --output RELEASE_NOTES.md
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
