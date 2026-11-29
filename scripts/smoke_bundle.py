@@ -40,6 +40,8 @@ def _run(executable: Path, *args: str, env: dict[str, str]) -> subprocess.Comple
         [str(executable), *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
         timeout=STEP_TIMEOUT_S,
         env=env,
@@ -139,6 +141,8 @@ def main() -> int:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 env=server_env,
             )
             try:
