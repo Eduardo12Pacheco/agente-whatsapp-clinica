@@ -34,7 +34,7 @@ agentes**: clasificación, permisos, aprobaciones humanas, guardrails, auditorí
 - **Producto completo.** SDK tipado, CLI `clinic-wa`, API REST + SSE, consola React, simulador,
   recordatorios, sidecar de WhatsApp no oficial, bundles e instaladores.
 
-> **Release `v0.1.0` pendiente:** todavía no está publicado. Mientras tanto, instale desde el código fuente con `git clone https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica.git && cd agente-whatsapp-clinica && uv sync --group dev --extra openai && uv run clinic-wa serve --demo --fake`.
+> **Desde el código fuente:** `git clone https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica.git && cd agente-whatsapp-clinica && uv sync --group dev --extra openai && uv run clinic-wa serve --demo --fake`.
 
 ## Inicio rápido
 
@@ -154,15 +154,14 @@ simulada.
 
 ## Limitaciones
 
-- El release `v0.1.0` no está publicado todavía (CI bloqueada por facturación y sin assets): instale
-  desde el código fuente con `uv sync --group dev --extra openai` hasta que se publique.
 - El canal `webjs` es **no oficial**, usa `whatsapp-web.js` y puede hacer que WhatsApp bloquee el
   número; está apagado por defecto y exige confirmar el riesgo. La Cloud API solo está documentada.
 - Todos los datos son sintéticos y la clínica es ficticia; no hay datos reales ni asesoría clínica.
 - El alcance es una sola clínica: no hay multitenencia, pagos ni despliegue en la nube.
 - El modelo por defecto es un 7B local: su comportamiento real se publica en la tabla de evaluación y
   no se oculta ni se mezcla con la suite determinista.
-- La voz requiere la extra `[voice]`; los bundles de Windows y macOS nunca se compilaron (no hay runners).
+- La voz requiere la extra `[voice]`. Los bundles de Linux x64, macOS arm64 y Windows x64 se
+  construyen y prueban en CI en cada release.
 
 ## Licencia
 
