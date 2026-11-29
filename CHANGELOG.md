@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.0] - 2026-11-23
 
-> Note: `0.1.0` is **not published** yet — there is no tag or GitHub Release (CI is billing-blocked).
-> This section describes the working tree that will become the release.
+> Published on GitHub Releases on 2026-11-28 with Linux x64, macOS arm64 and Windows x64 bundles
+> built and tested in CI.
 
 ### Added
 

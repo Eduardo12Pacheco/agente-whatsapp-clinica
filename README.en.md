@@ -34,7 +34,7 @@ data classification, permissions, human approvals, guardrails, auditing and eval
 - **A complete product.** Typed SDK, `clinic-wa` CLI, REST + SSE API, React console, simulator,
   reminders, unofficial WhatsApp sidecar, bundles and installers.
 
-> **Release `v0.1.0` pending:** it is not published yet. Until then, install from source with `git clone https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica.git && cd agente-whatsapp-clinica && uv sync --group dev --extra openai && uv run clinic-wa serve --demo --fake`.
+> **From source:** `git clone https://github.com/Eduardo12Pacheco/agente-whatsapp-clinica.git && cd agente-whatsapp-clinica && uv sync --group dev --extra openai && uv run clinic-wa serve --demo --fake`.
 
 ## Quickstart
 
@@ -151,8 +151,6 @@ gate and the `ollama` row is the author's real measurement, never mixed with the
 
 ## Limitations
 
-- Release `v0.1.0` is not published yet (CI is billing-blocked and there are no assets): install from
-  source with `uv sync --group dev --extra openai` until it ships.
 - The `webjs` channel is **unofficial**, uses `whatsapp-web.js` and may get the number blocked by
   WhatsApp; it is off by default and requires an explicit risk acknowledgement. The Cloud API is
   documented only.
@@ -160,7 +158,8 @@ gate and the `ollama` row is the author's real measurement, never mixed with the
 - Scope is one clinic: no multi-tenancy, payments or cloud deployment.
 - The default model is a local 7B: its real behaviour is published in the evaluation table and is
   never hidden or mixed with the deterministic suite.
-- Voice requires the optional `[voice]` extra; the Windows and macOS bundles were never built (no runners).
+- Voice requires the optional `[voice]` extra. The Linux x64, macOS arm64 and Windows x64 bundles
+  are built and tested in CI for every release.
 
 ## License
 
