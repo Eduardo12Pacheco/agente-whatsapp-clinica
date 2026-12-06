@@ -38,7 +38,9 @@ async def _request_cancellation(api_env: ApiEnv) -> str:
 
 async def test_approve_cancellation(api_env: ApiEnv) -> None:
     approval_id = await _request_cancellation(api_env)
-    patient_appointments = await api_env.container.deps.appointments.list_for_patient("P0001")
+    patient_appointments = await api_env.container.deps.appointments.list_for_patient(
+        "P0001", now=api_env.clock.now()
+    )
     target = patient_appointments[0]
     async with api_env.client() as client:
         await api_env.login(client, "recepcion")
@@ -57,7 +59,9 @@ async def test_approve_expired_approval_is_refused_and_keeps_appointment(
     api_env: ApiEnv,
 ) -> None:
     approval_id = await _request_cancellation(api_env)
-    appointments = await api_env.container.deps.appointments.list_for_patient("P0001")
+    appointments = await api_env.container.deps.appointments.list_for_patient(
+        "P0001", now=api_env.clock.now()
+    )
     target = appointments[0]
     api_env.clock.advance(timedelta(minutes=16))
 
@@ -81,7 +85,9 @@ async def test_approve_expired_approval_is_refused_and_keeps_appointment(
 
 async def test_reject_keeps_appointment(api_env: ApiEnv) -> None:
     approval_id = await _request_cancellation(api_env)
-    appointments = await api_env.container.deps.appointments.list_for_patient("P0001")
+    appointments = await api_env.container.deps.appointments.list_for_patient(
+        "P0001", now=api_env.clock.now()
+    )
     target = appointments[0]
     async with api_env.client() as client:
         await api_env.login(client, "recepcion")
