@@ -9,6 +9,10 @@ updates:
         dependency-type: development
       python-runtime:
         dependency-type: production
+    ignore:
+      # av >= 16 breaks faster-whisper's decode_audio; keep it on 15.x until faster-whisper supports it.
+      - dependency-name: av
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /sidecar
     schedule:
