@@ -50,7 +50,11 @@ async def test_roles_matrix(api_env: ApiEnv) -> None:
 
         users = await api_env.container.users.list()
         admin_user = next(item for item in users if item.role == "admin")
-        appointment = (await api_env.container.deps.appointments.list_for_patient("P0001"))[0]
+        appointment = (
+            await api_env.container.deps.appointments.list_for_patient(
+                "P0001", now=api_env.clock.now()
+            )
+        )[0]
 
         cases = [
             RouteCase("GET", "/api/v1/conversations", _ALL),

@@ -15,10 +15,10 @@ const PINNED_DEPENDENCIES: Record<string, string> = {
   react: "19.3.1",
   "react-dom": "19.3.1",
   "react-router": "8.5.2",
-  "@tanstack/react-query": "5.108.3",
-  "lucide-react": "1.77.0",
+  "@tanstack/react-query": "5.108.4",
+  "lucide-react": "1.81.0",
   cmdk: "1.1.1",
-  recharts: "3.11.0",
+  recharts: "3.11.1",
 };
 
 const PINNED_DEV: Record<string, string> = {
@@ -29,7 +29,7 @@ const PINNED_DEV: Record<string, string> = {
   vitest: "5.1.1",
   "@playwright/test": "1.65.1",
   eslint: "10.15.0",
-  "typescript-eslint": "8.73.0",
+  "typescript-eslint": "8.74.0",
 };
 
 describe("UI toolchain pins", () => {

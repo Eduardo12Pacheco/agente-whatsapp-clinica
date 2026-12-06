@@ -212,8 +212,8 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | @remix-run/route-pattern | 0.22.1 | MIT |
 | @standard-schema/spec | 1.1.0 | MIT |
 | @standard-schema/utils | 0.3.0 | MIT |
-| @tanstack/query-core | 5.108.3 | MIT |
-| @tanstack/react-query | 5.108.3 | MIT |
+| @tanstack/query-core | 5.108.4 | MIT |
+| @tanstack/react-query | 5.108.4 | MIT |
 | @types/d3-array | 3.2.2 | MIT |
 | @types/d3-color | 3.1.3 | MIT |
 | @types/d3-ease | 3.0.2 | MIT |
@@ -246,7 +246,7 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | get-nonce | 1.0.1 | MIT |
 | immer | 11.2.10 | MIT |
 | internmap | 2.0.3 | ISC |
-| lucide-react | 1.77.0 | ISC |
+| lucide-react | 1.81.0 | ISC |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 | react-is | 17.0.2 | MIT |
@@ -255,7 +255,7 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | react-remove-scroll-bar | 2.3.8 | MIT |
 | react-router | 8.5.2 | MIT |
 | react-style-singleton | 2.2.3 | MIT |
-| recharts | 3.11.0 | MIT |
+| recharts | 3.11.1 | MIT |
 | redux | 5.0.1 | MIT |
 | redux-thunk | 3.1.0 | MIT |
 | reselect | 5.2.0 | MIT |
