@@ -82,7 +82,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
       - name: Set up Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -103,7 +103,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
       - name: Set up Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
       - name: Set up pnpm
@@ -138,7 +138,7 @@ jobs:
         with:
           enable-cache: true
       - name: Set up Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
       - name: Set up pnpm
@@ -211,7 +211,7 @@ jobs:
       - name: Audit dependencies
         run: uvx pip-audit -r audit.txt --disable-pip --no-deps
       - name: Set up Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
       - name: Set up pnpm
@@ -259,7 +259,7 @@ jobs:
         with:
           enable-cache: true
       - name: Set up Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
       - name: Set up pnpm
