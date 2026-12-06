@@ -18,7 +18,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any, TypeVar
 
-from sqlalchemy import Select, delete, func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -377,9 +377,7 @@ class SqlAppointmentRepository(_Repository):
         now: datetime | None = None,
     ) -> builtins.list[Appointment]:
         def body(session: Session) -> builtins.list[Appointment]:
-            statement: Select[tuple[AppointmentTable]] = select(AppointmentTable).where(
-                AppointmentTable.patient_id == patient_id
-            )
+            statement = select(AppointmentTable).where(AppointmentTable.patient_id == patient_id)
             if not include_past:
                 statement = statement.where(AppointmentTable.start_at >= (now or _utcnow()))
             rows = session.scalars(statement.order_by(AppointmentTable.start_at)).all()

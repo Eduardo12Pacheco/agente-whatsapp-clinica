@@ -52,13 +52,12 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | filelock | 4.3.0 | MIT |
 | flatbuffers | 25.12.19 | Apache-2.0 |
 | fsspec | 2026.9.0 | BSD-3-Clause |
-| greenlet | 3.5.6 | MIT AND PSF-2.0 |
 | grimp | 3.20 | BSD |
 | h11 | 0.16.0 | MIT |
 | hf-xet | 1.8.0 | Apache-2.0 |
 | httpcore | 1.0.9 | BSD-3-Clause |
 | httpcore2 | 2.16.2 | BSD-3-Clause |
-| httpx | 0.28.1 | BSD |
+| httpx | 0.29.0 | BSD-3-Clause |
 | httpx2 | 2.16.2 | BSD-3-Clause |
 | httpx2-jsfetch | 1.0 | MIT |
 | huggingface-hub | 2.4.0 | Apache-2.0 |
@@ -71,8 +70,8 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | jsonpointer | 3.12 | BSD-3-Clause |
 | jsonschema | 4.26.0 | MIT |
 | jsonschema-specifications | 2025.9.1 | MIT |
-| langchain-core | 1.8.4 | MIT |
-| langchain-ollama | 1.1.0 | MIT |
+| langchain-core | 1.8.5 | MIT |
+| langchain-ollama | 1.2.0 | MIT |
 | langchain-openai | 1.8.5 | MIT |
 | langchain-protocol | 0.0.22 | MIT |
 | langgraph | 1.2.24 | MIT |
@@ -119,7 +118,7 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | pyinstaller | 6.22.3 | GPL-2.0-or-later WITH Bootloader-exception |
 | pyinstaller-hooks-contrib | 2026.10 | Apache-2.0 |
 | pyparsing | 3.3.3 | MIT |
-| pypdf | 7.1.1 | BSD-3-Clause |
+| pypdf | 7.2.0 | BSD-3-Clause |
 | pytest | 9.2.0 | MIT |
 | pytest-asyncio | 1.5.0 | Apache-2.0 |
 | pytest-cov | 7.1.0 | MIT |
@@ -140,7 +139,7 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | shellingham | 1.5.4 | ISC |
 | sniffio | 1.3.1 | MIT |
 | sortedcontainers | 2.4.0 | Apache-2.0 |
-| sqlalchemy | 2.0.58 | MIT |
+| sqlalchemy | 2.1.9 | MIT |
 | sqlite-vec | 0.1.9 | MIT License, Apache License, Version 2.0 |
 | starlette | 1.10.0 | BSD-3-Clause |
 | structlog | 26.1.0 | MIT OR Apache-2.0 |
@@ -151,7 +150,7 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | tomli-w | 1.2.0 | MIT |
 | tqdm | 4.70.1 | MPL-2.0 AND MIT |
 | truststore | 0.10.5 | MIT |
-| typer | 0.29.2 | MIT |
+| typer | 0.29.3 | MIT |
 | types-pyyaml | 6.0.12.20261122 | Apache-2.0 |
 | typing-extensions | 4.16.0 | PSF-2.0 |
 | typing-inspection | 0.4.5 | MIT |
@@ -288,8 +287,28 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | @puppeteer/browsers/ > yargs | 17.7.3 | MIT |
 | @puppeteer/browsers/ > yargs-parser | 21.1.1 | ISC |
 | @tootallnate/quickjs-emscripten | 0.23.0 | MIT |
-| @types/node | 24.19.2 | MIT |
+| @types/node | 26.6.11 | MIT |
 | @types/yauzl | 2.10.3 | MIT |
+| @typescript/typescript-aix-ppc64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-darwin-arm64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-darwin-x64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-freebsd-arm64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-freebsd-x64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-linux-arm | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-linux-arm64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-linux-loong64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-linux-mips64el | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-linux-ppc64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-linux-riscv64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-linux-s390x | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-linux-x64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-netbsd-arm64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-netbsd-x64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-openbsd-arm64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-openbsd-x64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-sunos-x64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-win32-arm64 | 7.0.2 | Apache-2.0 |
+| @typescript/typescript-win32-x64 | 7.0.2 | Apache-2.0 |
 | abort-controller | 3.0.0 | MIT |
 | agent-base | 7.1.4 | MIT |
 | ansi-regex | 6.6.0 | MIT |
@@ -331,7 +350,7 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | cosmiconfig | 9.0.2 | MIT |
 | crc-32 | 1.2.2 | Apache-2.0 |
 | crc32-stream | 6.0.0 | MIT |
-| cross-spawn | 7.0.6 | MIT |
+| cross-spawn | 7.1.2 | MIT |
 | cross-spawn/ > which | 2.0.2 | ISC |
 | data-uri-to-buffer | 6.0.2 | MIT |
 | debug | 4.4.3 | MIT |
@@ -472,8 +491,8 @@ salen de `uv.lock`, las de la UI de `pnpm licenses list --prod` y las del sideca
 | tr46 | 0.0.3 | MIT |
 | tslib | 2.9.1 | 0BSD |
 | typed-query-selector | 2.12.4 | MIT |
-| typescript | 6.0.3 | Apache-2.0 |
-| undici-types | 7.24.6 | MIT |
+| typescript | 7.0.2 | Apache-2.0 |
+| undici-types | 8.9.0 | MIT |
 | universalify | 2.0.1 | MIT |
 | unzipper | 0.12.3 | MIT |
 | util-deprecate | 1.0.2 | MIT |
@@ -529,25 +548,25 @@ Whisper de `https://huggingface.co/Systran/faster-whisper-small`; fuentes de npm
 |---|---|---|---|
 | `docs/assets/hero-light.svg` | asset propio (generado) | MIT | 8706413831ad21272a9f1c4ea722c5103e2aae6a8f1b9a767d66cc8e5f210c58 |
 | `docs/assets/hero-dark.svg` | asset propio (generado) | MIT | a3fb6e5208380831176f2481a279c9462eaec862266e900bab79d132faec781d |
-| `docs/assets/demo.gif` | asset propio (generado) | MIT | 447a72274278c3db028e3449cb194a6e256d898c4c3eafcdb08040b80d061409 |
+| `docs/assets/demo.gif` | asset propio (generado) | MIT | 34e77bd77bc2f2852d058d9841eb8914ad69ff9abb21ff43cdf58e8a9079ddb6 |
 | `docs/assets/screenshots/agenda-dark.png` | captura Playwright | MIT | 322e8747d42e64535bad79556ad26700881105c68fa5b7bf5e4f96c8853b284c |
-| `docs/assets/screenshots/agenda-light.png` | captura Playwright | MIT | f43b5b335675b129eae96b7c5192d7b72884de0467491caa2ea409b1833a13f9 |
-| `docs/assets/screenshots/ajustes-dark.png` | captura Playwright | MIT | d2f9f7a47060d7e50cff446c3a746131faf0b856e8b89dbf5be84979e9cd2d8d |
-| `docs/assets/screenshots/ajustes-light.png` | captura Playwright | MIT | 9a56a74e55c4ad9f28e521788c521959d2b503075afa384726206d1a63004dbe |
+| `docs/assets/screenshots/agenda-light.png` | captura Playwright | MIT | 6ae1af710e39e4296323cff781cbf4a96946466b95d9a481bb73f8b67bc27202 |
+| `docs/assets/screenshots/ajustes-dark.png` | captura Playwright | MIT | 4219e94d9ac6eedff4da462f1b005c703363b54ec467cc22f27cc08824b15c99 |
+| `docs/assets/screenshots/ajustes-light.png` | captura Playwright | MIT | b6c060423b43bccc8623b420875c02df3be903393c37e90ba0e59ad91f404207 |
 | `docs/assets/screenshots/aprobaciones-dark.png` | captura Playwright | MIT | 812a5a945aeed78379745cdf5f2a564ef8594ac3a9de9ad88b4ded042296c8ab |
-| `docs/assets/screenshots/aprobaciones-light.png` | captura Playwright | MIT | fc669c244ab8d76c3e94bd5dd5d1578231e881196475eaa052fc7c96ceed551e |
-| `docs/assets/screenshots/auditoria-dark.png` | captura Playwright | MIT | 23f9a8ea6b0a483e9f62e6861e39028b14765e8d1d301e4ab042d207e1dd334d |
-| `docs/assets/screenshots/auditoria-light.png` | captura Playwright | MIT | 3e4a24355d68ad0e8a44500fdc6e63d9c1cd2e50415d976dbd4496bd95d5f108 |
-| `docs/assets/screenshots/bandeja-dark.png` | captura Playwright | MIT | 656eb9e984739efb79eb89494629d04d651ceeba4ba6d0a6b583c39f45df6d65 |
+| `docs/assets/screenshots/aprobaciones-light.png` | captura Playwright | MIT | 62849625cf986fb975763d714312fbde5101f2dc3dc8d649afa5a3c8efd97369 |
+| `docs/assets/screenshots/auditoria-dark.png` | captura Playwright | MIT | 4f74671a8cfbbac13c4d05704d26cddb85a5737b5e21fbd4cb64706ff3633763 |
+| `docs/assets/screenshots/auditoria-light.png` | captura Playwright | MIT | 3ff62836fc69a5304a02a04e3dd2390b5b05fbb922e9c122e27462181311897e |
+| `docs/assets/screenshots/bandeja-dark.png` | captura Playwright | MIT | 56064accf6166dff3eed4ebcf1c41c4b12ce89c6d8a7b0e601faf9379ae868a1 |
 | `docs/assets/screenshots/bandeja-light.png` | captura Playwright | MIT | aee1f8dbcf602b0148751150e861e1545be766790ca3a5033b5c97fde5df12fe |
 | `docs/assets/screenshots/evaluacion-dark.png` | captura Playwright | MIT | 537879dd8463ec575fc58bf2629b46daabd17dc3b17993f21b8e6d7a631b12e1 |
-| `docs/assets/screenshots/evaluacion-light.png` | captura Playwright | MIT | b190c3eb83398e981b3c8a88ef1e6d26d29492919ffc575b9d7911952fccd7a9 |
+| `docs/assets/screenshots/evaluacion-light.png` | captura Playwright | MIT | 2605d254fc35a12dac3c1e106a294857fbd4859dd6b1ca54ee1dbf0f19a5222b |
 | `docs/assets/screenshots/pacientes-dark.png` | captura Playwright | MIT | 63487425d3e4b4e7daae44629d084ff31ed3a3f903b0432fc4aefac0fe0bb519 |
-| `docs/assets/screenshots/pacientes-light.png` | captura Playwright | MIT | 7bf0cdf5eda4819b24d07806924007f18efcac43815cb056879457e1b82ca69a |
-| `docs/assets/screenshots/simulador-dark.png` | captura Playwright | MIT | 5854704e9204f0bc67fed380d8bc1cc8be0c151a7731e954389eb4f5b02077c2 |
-| `docs/assets/screenshots/simulador-light.png` | captura Playwright | MIT | 80ab5fde437f27c2df232ae0b0dde408b4f4816ff46ab1171a3bfd49f49f0e13 |
-| `docs/assets/screenshots/trazas-dark.png` | captura Playwright | MIT | e36ef32a85a1327acffaa0ee1b3a7a5dde50eb2d8e2807cd6af3ee23daa4051e |
-| `docs/assets/screenshots/trazas-light.png` | captura Playwright | MIT | b90f2b5ed1a0ca69795e233f0b0994e74b52a505c872e0cd7f3b3e666bf27f55 |
+| `docs/assets/screenshots/pacientes-light.png` | captura Playwright | MIT | 1ceec0fc124f17be8c7387a3daa343e40d9badc941aac16c4fb29af599d0d9d5 |
+| `docs/assets/screenshots/simulador-dark.png` | captura Playwright | MIT | eb7ccdf71304e6cb4c852b68d36ca7463cdddf0dbe55b0eacefbe7952bfe6d69 |
+| `docs/assets/screenshots/simulador-light.png` | captura Playwright | MIT | c5bf1582ef78d96db98bee6a2326a4c3bcb6e99a868b55c06d95176e23dc55f3 |
+| `docs/assets/screenshots/trazas-dark.png` | captura Playwright | MIT | 3d302bf48bba1d52b6b24530827a438c935e361a5393831ad231872c967079ae |
+| `docs/assets/screenshots/trazas-light.png` | captura Playwright | MIT | 63f806f03703832ebc91f73f92aac928b129eb84bf2f9c12c575f8ed9448aefd |
 | `sample_data/pdf/cuidados-post-extraccion.pdf` | PDF sintético generado | MIT | 2a0c1368f71755ecabfbd70f0b449d88269daa06551730405c4cd97e8e0126b8 |
 | `sample_data/pdf/guia-de-seguros.pdf` | PDF sintético generado | MIT | a576fcd1c77a3cfb2ca9a52f64cde5553825b40063e45f8ea8d3d63d5cb3fcd1 |
 | `sample_data/pdf/lista-de-precios.pdf` | PDF sintético generado | MIT | a3b7dfdf147d8839c5eb5f262f059d092f4ffc307f288b1655fa4a695c570003 |

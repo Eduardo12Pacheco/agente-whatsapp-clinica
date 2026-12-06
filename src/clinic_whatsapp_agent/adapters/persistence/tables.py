@@ -13,6 +13,7 @@ from typing import Protocol, cast
 
 from sqlalchemy import (
     Boolean,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -67,8 +68,8 @@ class BranchTable(Base):
     name: Mapped[str] = mapped_column(String(120), info=_info("P0"))
     address: Mapped[str] = mapped_column(String(240), info=_info("P0"))
     phone: Mapped[str] = mapped_column(String(40), info=_info("P0"))
-    lat: Mapped[float] = mapped_column(info=_info("P0"))
-    lon: Mapped[float] = mapped_column(info=_info("P0"))
+    lat: Mapped[float] = mapped_column(Float, info=_info("P0"))
+    lon: Mapped[float] = mapped_column(Float, info=_info("P0"))
     hours_json: Mapped[str] = mapped_column(Text, info=_info("P0"))
 
 
